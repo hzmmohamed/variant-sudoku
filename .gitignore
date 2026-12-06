@@ -5,3 +5,5 @@ dist/
 packages/app/public/canvaskit.wasm
 .expo/
 packages/app/dist/
+packages/app/android/
+packages/app/ios/
