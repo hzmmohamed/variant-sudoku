@@ -20,10 +20,12 @@ export interface Snack {
 interface SnackbarApi {
   readonly show: (snack: Snack) => void
   readonly hide: () => void
-  readonly current: (Snack & { readonly key: number }) | undefined
 }
 
-const Ctx = createContext<SnackbarApi>({ show: () => undefined, hide: () => undefined, current: undefined })
+// Two contexts: the API never changes (safe in effect deps); the current
+// message changes and only the slot listens to it.
+const Ctx = createContext<SnackbarApi>({ show: () => undefined, hide: () => undefined })
+const CurrentCtx = createContext<(Snack & { readonly key: number }) | undefined>(undefined)
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<(Snack & { key: number }) | undefined>()
@@ -38,14 +40,19 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     if (!snack.sticky) timer.current = setTimeout(() => setCurrent(undefined), snack.action ? 6000 : 4000)
   }, [])
   useEffect(() => () => timer.current && clearTimeout(timer.current), [])
-  const api = useMemo(() => ({ show, hide, current }), [show, hide, current])
-  return <Ctx.Provider value={api}>{children}</Ctx.Provider>
+  const api = useMemo(() => ({ show, hide }), [show, hide])
+  return (
+    <Ctx.Provider value={api}>
+      <CurrentCtx.Provider value={current}>{children}</CurrentCtx.Provider>
+    </Ctx.Provider>
+  )
 }
 
 export const useSnackbar = () => useContext(Ctx)
 
 export function SnackbarSlot({ theme }: { theme: Theme }) {
-  const { current, hide } = useSnackbar()
+  const { hide } = useSnackbar()
+  const current = useContext(CurrentCtx)
   if (!current) return null
   return (
     <Animated.View key={current.key} entering={SlideInDown.duration(200).withInitialValues({ originY: 12 }).springify().damping(30)} exiting={FadeOut.duration(160)} style={[styles.bar, { backgroundColor: theme.ink }]} accessibilityLiveRegion="polite">

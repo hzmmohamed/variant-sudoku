@@ -127,11 +127,14 @@ function Shell() {
     },
     [openPuzzle, snack],
   )
+  // The launch link is handled once; later links arrive as "url" events.
+  const handleLinkRef = useRef(handleLink)
+  handleLinkRef.current = handleLink
   useEffect(() => {
-    void Linking.getInitialURL().then(handleLink)
-    const sub = Linking.addEventListener("url", ({ url }) => handleLink(url))
+    void Linking.getInitialURL().then((url) => handleLinkRef.current(url))
+    const sub = Linking.addEventListener("url", ({ url }) => handleLinkRef.current(url))
     return () => sub.remove()
-  }, [handleLink])
+  }, [])
   useIncomingLinks(handleLink)
 
   const save = useCallback((saved: SavedPuzzle) => {
