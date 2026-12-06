@@ -10,9 +10,12 @@ runs:
     - shell: bash
       run: |
         df -h /; free -m
-        # ~30 GB of preinstalled toolchains we don't use; timed per directory.
-        for d in /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
-          /opt/hostedtoolcache /usr/share/swift /usr/local/share/boost /usr/local/julia* \
+        # Preinstalled toolchains we don't use, ~20 GB (14 GB free -> ~33 GB;
+        # the build needs ~18 GB with its caches). Skipped because they're slow
+        # to delete (many small files): /usr/local/lib/android (72 s, 12 GB) and
+        # /opt/hostedtoolcache (35 s, 6 GB). Timed, to retune if the image grows.
+        for d in /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+          /usr/share/swift /usr/local/share/boost /usr/local/julia* \
           /usr/local/share/powershell /usr/share/miniconda /opt/az /opt/microsoft; do
           [ -e "$d" ] || continue
           t=$SECONDS; sudo rm -rf "$d"
