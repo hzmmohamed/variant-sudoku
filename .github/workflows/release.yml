@@ -3,8 +3,11 @@ name: release
 # On every merge to main:
 #   1. deploy the room server (Worker + Durable Objects + TURN + R2 + web app)
 #      to Cloudflare with Alchemy, stage "prod";
-#   2. build a signed APK pointing at it and publish it as the "latest"
-#      GitHub release (phones download it from there).
+#   2. build an APK signed with the release key, pointing at it, and publish
+#      it as GitHub release v0.1.N (cellmates-0.1.N.apk + cellmates.apk, so
+#      .../releases/latest/download/cellmates.apk always works);
+#   3. rebuild our F-Droid repo with it and deploy that to GitHub Pages
+#      (https://hzmmohamed.github.io/variant-sudoku/fdroid/repo).
 #
 # Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (deploy);
 #          VS_KEYSTORE_B64, VS_KEYSTORE_PASSWORD, VS_KEY_ALIAS, VS_KEY_PASSWORD
@@ -73,9 +76,10 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.VS_KEYSTORE_B64 }}
         run: |
+          # A debug-signed release can't be updated by later ones: refuse.
           if [ -z "$KEYSTORE" ]; then
-            echo "::warning::no VS_KEYSTORE_B64 secret: building with the debug key (run scripts/make-signing-key.sh)"
-            exit 0
+            echo "::error::no VS_KEYSTORE_B64 secret (run scripts/make-signing-key.sh)"
+            exit 1
           fi
           printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "path=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
@@ -97,15 +101,55 @@ jobs:
           nix develop ../..#mobile -c ccache --show-stats
           mv android/app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/cellmates-$VS_VERSION_NAME.apk"
           echo "VS_VERSION_NAME=$VS_VERSION_NAME" >> "$GITHUB_ENV"
+      - name: Check the APK is signed with the release key
+        run: |
+          # shellcheck disable=SC2016 # $ANDROID_HOME expands inside the dev shell
+          certs="$(nix develop .#mobile -c sh -c 'apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"; "$apksigner" verify --print-certs cellmates-*.apk')"
+          echo "$certs" | grep -E "DN|SHA-256"
+          if echo "$certs" | grep -q "CN=Android Debug"; then echo "::error::the APK is debug-signed"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: cellmates-*.apk
-      - name: Publish as the "latest" release
+      - name: Publish release v${{ env.VS_VERSION_NAME }}
         env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ needs.deploy.outputs.url }}
         run: |
-          notes="Cellmates $VS_VERSION_NAME ($(git rev-parse --short HEAD)), room server $URL"
+          v="$VS_VERSION_NAME"
+          cp "cellmates-$v.apk" cellmates.apk
+          notes="Cellmates $v ($(git rev-parse --short HEAD)), room server $URL. Install from our F-Droid repo to get updates: https://hzmmohamed.github.io/variant-sudoku/"
+          # The old rolling "latest" prerelease, from before versioned releases.
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest cellmates-*.apk --title "Cellmates $VS_VERSION_NAME" --notes "$notes" --prerelease --target "$GITHUB_SHA"
+          gh release create "v$v" "cellmates-$v.apk" cellmates.apk --title "Cellmates $v" --notes "$notes" --latest --target "$GITHUB_SHA"
+
+  fdroid:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apks
+      - name: Install fdroidserver
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fdroidserver
+      - name: Build the F-Droid repo
+        env:
+          VS_KEYSTORE_B64: ${{ secrets.VS_KEYSTORE_B64 }}
+          VS_KEYSTORE_PASSWORD: ${{ secrets.VS_KEYSTORE_PASSWORD }}
+          VS_KEY_ALIAS: ${{ secrets.VS_KEY_ALIAS }}
+          VS_KEY_PASSWORD: ${{ secrets.VS_KEY_PASSWORD }}
+        run: scripts/fdroid-repo.sh apks site https://hzmmohamed.github.io/variant-sudoku
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4

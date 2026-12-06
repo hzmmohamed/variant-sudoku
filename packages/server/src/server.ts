@@ -60,7 +60,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
     if (m && secret && /^[a-z0-9]{8,64}$/.test(secret)) {
       const proto = (req.headers["x-forwarded-proto"] as string | undefined) ?? "http"
       const origin = `${proto}://${req.headers.host ?? "localhost"}`
-      const appUrl = `variantsudoku://join?s=${encodeURIComponent(origin)}&r=${m[1]}&k=${secret}`
+      const appUrl = `cellmates://join?s=${encodeURIComponent(origin)}&r=${m[1]}&k=${secret}`
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(joinPage(appUrl))
       return
     }

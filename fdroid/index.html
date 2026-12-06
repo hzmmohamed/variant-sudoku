@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellmates</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: light dark; --bg: #F6F4EF; --ink: #1C1A17; --ink2: #5D5850; --line: #DAD5CB; --surface: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #171614; --ink: #ECE8E0; --ink2: #B3ADA2; --line: #3A3732; --surface: #211F1C; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 40px 16px; }
+  img { width: 96px; height: 96px; border-radius: 24px; }
+  h1 { margin: 16px 0 4px; font-size: 32px; }
+  p { color: var(--ink2); }
+  .btn { display: block; text-align: center; padding: 14px; border-radius: 10px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; margin: 12px 0; }
+  .btn.alt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  code { word-break: break-all; font-size: 13px; }
+  ol { color: var(--ink2); padding-left: 20px; }
+</style>
+</head>
+<body><main>
+  <img src="icon.png" alt="">
+  <h1>Cellmates</h1>
+  <p>Variant sudoku, solved together: one shared board, a call alongside, puzzles from SudokuPad and f-puzzles.</p>
+  <a class="btn" href="@ADD@">Add the repo to F-Droid</a>
+  <a class="btn alt" href="https://github.com/hzmmohamed/variant-sudoku/releases/latest/download/cellmates.apk">Download the APK</a>
+  <ol>
+    <li>On your phone, with <a href="https://f-droid.org/">F-Droid</a> installed, tap the first button. (Or in F-Droid: Settings → Repositories → + and paste the address below.)</li>
+    <li>Search for Cellmates and install it. F-Droid keeps it updated.</li>
+  </ol>
+  <p>Repository: <code>@REPO@</code><br>Fingerprint: <code>@FP@</code></p>
+  <p><a href="https://github.com/hzmmohamed/variant-sudoku">Source code</a> · MIT licence</p>
+</main></body>
+</html>

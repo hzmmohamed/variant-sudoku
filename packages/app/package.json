@@ -1,6 +1,7 @@
 {
   "name": "@variant-sudoku/app",
   "version": "1.0.0",
+  "license": "MIT",
   "main": "index.ts",
   "dependencies": {
     "@config-plugins/react-native-webrtc": "^15.0.2",

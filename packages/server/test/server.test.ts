@@ -139,7 +139,7 @@ describe("room server", () => {
     const res = await fetch(`http://127.0.0.1:${running.port}/j/room00004?k=secret0004`)
     const html = await res.text()
     assert.strictEqual(res.status, 200)
-    assert.include(html, "variantsudoku://join?s=http%3A%2F%2F127.0.0.1")
+    assert.include(html, "cellmates://join?s=http%3A%2F%2F127.0.0.1")
     assert.include(html, "r=room00004&#38;k=secret0004")
     assert.strictEqual((await fetch(`http://127.0.0.1:${running.port}/j/room00004`)).status, 404)
   })

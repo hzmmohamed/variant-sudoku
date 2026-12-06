@@ -27,8 +27,9 @@ module.exports = (config) =>
     let gradle = c.modResults.contents
     if (!gradle.includes("VS_KEYSTORE")) {
       gradle = gradle.replace(/signingConfigs \{/, RELEASE_CONFIG)
+      // Anchor on buildTypes: signingConfigs (above) has a "release {" too.
       gradle = gradle.replace(
-        /(release \{[\s\S]*?)signingConfig signingConfigs\.debug/,
+        /(buildTypes \{[\s\S]*?release \{[\s\S]*?)signingConfig signingConfigs\.debug/,
         '$1signingConfig System.getenv("VS_KEYSTORE") ? signingConfigs.release : signingConfigs.debug',
       )
     }

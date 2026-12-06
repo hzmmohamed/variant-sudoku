@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.variantsudoku.app",
+      "package": "io.github.hzmmohamed.cellmates",
       "intentFilters": [
         {
           "action": "VIEW",
@@ -85,6 +85,6 @@
         }
       ]
     ],
-    "scheme": "variantsudoku"
+    "scheme": "cellmates"
   }
 }

@@ -34,7 +34,7 @@ export default {
     const secret = url.searchParams.get("k")
     if (join && secret && /^[a-z0-9]{8,64}$/.test(secret)) {
       const invite = `${url.origin}/j/${join[1]}?k=${secret}`
-      const appUrl = `variantsudoku://join?s=${encodeURIComponent(url.origin)}&r=${join[1]}&k=${secret}`
+      const appUrl = `cellmates://join?s=${encodeURIComponent(url.origin)}&r=${join[1]}&k=${secret}`
       const webUrl = `${url.origin}/?invite=${encodeURIComponent(invite)}`
       return new Response(joinPage(appUrl, webUrl), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
     }
