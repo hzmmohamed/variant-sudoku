@@ -1,2 +1,5 @@
 packages:
   - packages/*
+allowBuilds:
+  # esbuild: postinstall only checks its platform binary (server bundle).
+  esbuild: true

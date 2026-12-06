@@ -1,0 +1,118 @@
+import { afterEach, assert, describe, it } from "@effect/vitest"
+import { mkdtempSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { type ClientMessage, parseServerMessage, type ServerMessage, type SolveEvent } from "@variant-sudoku/core"
+import WebSocket from "ws"
+import { startServer } from "../src/server"
+
+type Running = Awaited<ReturnType<typeof startServer>>
+let running: Running | undefined
+afterEach(async () => {
+  await running?.close()
+  running = undefined
+})
+
+/** A test client that collects server messages and can wait for one. */
+const client = async (port: number) => {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`)
+  const inbox: Array<ServerMessage> = []
+  const waiters: Array<() => void> = []
+  ws.on("message", (d) => {
+    inbox.push(parseServerMessage(d.toString()))
+    waiters.splice(0).forEach((w) => w())
+  })
+  await new Promise<void>((r) => ws.on("open", () => r()))
+  const next = async <T extends ServerMessage["_tag"]>(tag: T): Promise<Extract<ServerMessage, { _tag: T }>> => {
+    for (;;) {
+      const i = inbox.findIndex((m) => m._tag === tag)
+      if (i >= 0) return inbox.splice(i, 1)[0] as Extract<ServerMessage, { _tag: T }>
+      await new Promise<void>((r) => waiters.push(r))
+    }
+  }
+  return { send: (m: ClientMessage) => ws.send(JSON.stringify(m)), next, inbox, close: () => ws.close() }
+}
+
+const ev = (t: number, actor: string, cell: number, digit: string): SolveEvent => ({
+  stamp: { t: `${String(t).padStart(13, "0")}.0000`, actor },
+  op: { _tag: "SetValue", cells: [cell], digit },
+})
+const puzzle = { rows: 9, cols: 9, meta: { source: "f-puzzles", title: "Room test" }, givens: [], regions: [], constraints: [], drawing: [] }
+
+describe("room server", () => {
+  it("creates a room, relays edits, presence and signals, and replays history to late joiners", async () => {
+    running = await startServer({ port: 0, host: "127.0.0.1" })
+    const a = await client(running.port)
+    a.send({ _tag: "Hello", room: "room00001", secret: "secret0001", actor: "alice", name: "Alice", puzzle, events: [ev(1, "alice", 3, "4")] })
+    const wa = await a.next("Welcome")
+    assert.deepStrictEqual(wa.peers, [])
+    assert.strictEqual(wa.events.length, 1)
+
+    const b = await client(running.port)
+    b.send({ _tag: "Hello", room: "room00001", secret: "secret0001", actor: "bob", name: "Bob" })
+    const wb = await b.next("Welcome")
+    assert.deepStrictEqual((wb.puzzle as typeof puzzle).meta.title, "Room test")
+    assert.deepStrictEqual(wb.events, [ev(1, "alice", 3, "4")])
+    assert.deepStrictEqual(wb.peers, [{ actor: "alice", name: "Alice" }])
+    assert.deepStrictEqual(await a.next("PeerJoined"), { _tag: "PeerJoined", actor: "bob", name: "Bob" })
+
+    b.send({ _tag: "Events", events: [ev(2, "bob", 4, "5"), ev(1, "alice", 3, "4")] })
+    const relayed = await a.next("Events")
+    assert.deepStrictEqual(relayed.events, [ev(2, "bob", 4, "5")]) // the duplicate is dropped
+
+    a.send({ _tag: "Presence", selection: [10, 11], ping: 11 })
+    assert.deepStrictEqual(await b.next("Presence"), { _tag: "Presence", actor: "alice", selection: [10, 11], ping: 11 })
+
+    a.send({ _tag: "Signal", to: "bob", data: { type: "offer", sdp: "x" } })
+    assert.deepStrictEqual(await b.next("Signal"), { _tag: "Signal", from: "alice", data: { type: "offer", sdp: "x" } })
+
+    b.close()
+    assert.deepStrictEqual(await a.next("PeerLeft"), { _tag: "PeerLeft", actor: "bob" })
+
+    const c = await client(running.port)
+    c.send({ _tag: "Hello", room: "room00001", secret: "secret0001", actor: "carol", name: "Carol" })
+    assert.strictEqual((await c.next("Welcome")).events.length, 2)
+    a.close()
+    c.close()
+  })
+
+  it("rejects a wrong secret and unknown rooms", async () => {
+    running = await startServer({ port: 0, host: "127.0.0.1" })
+    const a = await client(running.port)
+    a.send({ _tag: "Hello", room: "room00002", secret: "secret0002", actor: "alice", name: "A", puzzle })
+    await a.next("Welcome")
+    const b = await client(running.port)
+    b.send({ _tag: "Hello", room: "room00002", secret: "wrongwrong", actor: "bob", name: "B" })
+    assert.strictEqual((await b.next("Error")).reason, "Wrong invite secret")
+    const c = await client(running.port)
+    c.send({ _tag: "Hello", room: "nosuchroom", secret: "secret0003", actor: "carol", name: "C" })
+    assert.strictEqual((await c.next("Error")).reason, "This room has ended or never existed")
+    a.close(); b.close(); c.close()
+  })
+
+  it("keeps rooms on disk across restarts", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "vs-rooms-"))
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
+    const a = await client(running.port)
+    a.send({ _tag: "Hello", room: "room00003", secret: "secret0003", actor: "alice", name: "A", puzzle, events: [ev(5, "alice", 1, "9")] })
+    await a.next("Welcome")
+    a.close()
+    await new Promise((r) => setTimeout(r, 50))
+    await running.close()
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
+    const b = await client(running.port)
+    b.send({ _tag: "Hello", room: "room00003", secret: "secret0003", actor: "bob", name: "B" })
+    assert.deepStrictEqual((await b.next("Welcome")).events, [ev(5, "alice", 1, "9")])
+    b.close()
+  })
+
+  it("serves the join page for invite links", async () => {
+    running = await startServer({ port: 0, host: "127.0.0.1" })
+    const res = await fetch(`http://127.0.0.1:${running.port}/j/room00004?k=secret0004`)
+    const html = await res.text()
+    assert.strictEqual(res.status, 200)
+    assert.include(html, "variantsudoku://join?s=http%3A%2F%2F127.0.0.1")
+    assert.include(html, "r=room00004&#38;k=secret0004")
+    assert.strictEqual((await fetch(`http://127.0.0.1:${running.port}/j/room00004`)).status, 404)
+  })
+})
