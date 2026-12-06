@@ -21,3 +21,33 @@ jobs:
         run: nix develop -c pnpm install --frozen-lockfile
       - name: Typecheck and test
         run: nix develop -c pnpm check
+
+  # On pull requests: prove the APK still builds (same path as release.yml,
+  # debug-signed, no secrets), and attach it for testing.
+  apk:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: DeterminateSystems/nix-installer-action@v19
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-mobile-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: gradle-
+      - name: Install
+        run: nix develop .#mobile -c pnpm install --frozen-lockfile
+      - name: Build the APK (debug-signed)
+        working-directory: packages/app
+        env:
+          EXPO_PUBLIC_ROOM_SERVER: ${{ vars.ROOM_SERVER_URL }}
+        run: nix develop ../..#mobile -c pnpm android:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-pr-${{ github.event.number }}
+          path: packages/app/android/app/build/outputs/apk/release/app-release.apk
