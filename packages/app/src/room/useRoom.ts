@@ -64,7 +64,7 @@ export const useRoom = (options: RoomOptions) => {
 
     const connect = () => {
       setStatus(attempt === 0 ? "connecting" : "reconnecting")
-      const ws = new WebSocket(roomSocketUrl(invite.server))
+      const ws = new WebSocket(roomSocketUrl(invite.server, invite.room))
       socket.current = ws
       ws.onopen = () => {
         const o = latest.current
@@ -100,6 +100,7 @@ export const useRoom = (options: RoomOptions) => {
             o.onEvents?.(msg.events)
             break
           case "PeerJoined":
+            if (msg.actor === actor) break // our own other connection, not a partner
             setPeers((ps) => [...ps.filter((p) => p.actor !== msg.actor), { actor: msg.actor, name: msg.name }])
             break
           case "PeerLeft":

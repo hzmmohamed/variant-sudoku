@@ -4,10 +4,14 @@
  */
 import { randomId } from "@variant-sudoku/core"
 import { useCallback, useEffect, useState } from "react"
+import { Platform } from "react-native"
 import { store } from "./storage/store"
 import type { Settings } from "./storage/types"
 
-const DEFAULT_SERVER = process.env.EXPO_PUBLIC_ROOM_SERVER ?? ""
+// Build-time default; the web app served by the room server uses its own origin.
+const DEFAULT_SERVER =
+  process.env.EXPO_PUBLIC_ROOM_SERVER ||
+  (Platform.OS === "web" && typeof location !== "undefined" && location.protocol.startsWith("http") ? location.origin : "")
 
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings | undefined>()

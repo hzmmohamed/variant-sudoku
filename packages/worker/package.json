@@ -1,0 +1,30 @@
+{
+  "name": "@variant-sudoku/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@effect/platform-node": "4.2.0",
+    "@variant-sudoku/core": "workspace:*",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.0",
+    "ws": "8.23.1"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:web": "cd ../app && pnpm web:setup && CI=1 EXPO_PUBLIC_ROOM_SERVER= npx expo export --platform web --output-dir dist && cp public/canvaskit.wasm dist/",
+    "deploy": "pnpm build:web && alchemy deploy --stage prod",
+    "dev": "pnpm build:web && alchemy dev",
+    "destroy": "alchemy destroy --stage prod"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "@effect/vitest": "4.2.0",
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260730.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

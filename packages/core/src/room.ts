@@ -72,7 +72,7 @@ const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
  * (Hermes) does not, so the app installs one at startup (src/polyfills.ts).
  */
 export const randomId = (length: number): string => {
-  const crypto = globalThis.crypto as Crypto | undefined
+  const crypto = (globalThis as { crypto?: Crypto }).crypto
   if (typeof crypto?.getRandomValues !== "function") {
     throw new Error("randomId needs a secure random source (crypto.getRandomValues), and this platform has none")
   }
@@ -112,5 +112,18 @@ export const parseInvite = (text: string): Invite | undefined => {
   return m && secret ? { server: m[1]!, room: m[2]!, secret } : undefined
 }
 
-/** WebSocket URL of a room server. */
-export const roomSocketUrl = (server: string): string => server.replace(/^http/, "ws").replace(/\/+$/, "") + "/ws"
+/**
+ * WebSocket URL of a room on a room server. The room id rides in the query so
+ * a Cloudflare Worker can route to the room's Durable Object before the
+ * Hello arrives; the Node server ignores it.
+ */
+export const roomSocketUrl = (server: string, room?: string): string =>
+  server.replace(/^http/, "ws").replace(/\/+$/, "") + "/ws" + (room ? `?room=${encodeURIComponent(room)}` : "")
+
+/** ICE servers for calls, as served by a room server's `/turn` endpoint. */
+export interface IceConfig {
+  readonly iceServers: ReadonlyArray<{ readonly urls: string | ReadonlyArray<string>; readonly username?: string; readonly credential?: string }>
+}
+
+/** Public STUN only: what a room server without TURN hands out. */
+export const STUN_ONLY: IceConfig = { iceServers: [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }] }

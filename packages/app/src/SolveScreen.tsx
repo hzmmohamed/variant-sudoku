@@ -139,7 +139,13 @@ export function SolveScreen({ saved: initial, theme, settings, joinWithMic, onSa
 
   // Call: in by default once someone else is in the room.
   const [inCall, setInCall] = useState(true)
-  const call = useCall({ actor: settings.actor, peer: room.peers[0]?.actor, enabled: inCall && room.status === "connected", sendSignal: room.sendSignal })
+  const call = useCall({
+    actor: settings.actor,
+    peer: room.peers[0]?.actor,
+    enabled: inCall && room.status === "connected",
+    sendSignal: room.sendSignal,
+    ...(invite ? { server: invite.server } : {}),
+  })
   callSignal.current = (from, data) => void call.handleSignal(from, data as never)
   useEffect(() => {
     if (joinWithMic === false) call.setMuted(true)

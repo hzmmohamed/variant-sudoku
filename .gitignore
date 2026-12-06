@@ -10,3 +10,6 @@ packages/app/ios/
 packages/server/dist/
 packages/server/rooms/
 *.apk
+packages/worker/.local/
+.alchemy/
+packages/worker/.alchemy/

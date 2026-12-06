@@ -11,6 +11,7 @@ describe("invites", () => {
     assert.isUndefined(parseInvite("https://sudokupad.app/abc123"))
     assert.strictEqual(roomSocketUrl("https://rooms.example.org"), "wss://rooms.example.org/ws")
     assert.strictEqual(roomSocketUrl("http://127.0.0.1:8787"), "ws://127.0.0.1:8787/ws")
+    assert.strictEqual(roomSocketUrl("https://r.example.org", "abc123defg"), "wss://r.example.org/ws?room=abc123defg")
   })
 })
 

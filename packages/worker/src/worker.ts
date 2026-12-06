@@ -1,0 +1,145 @@
+/**
+ * Cloudflare Worker: the room server on the edge.
+ *
+ *   /ws?room=<id>   WebSocket → that room's Durable Object (hibernating sockets)
+ *   /j/<id>?k=…     invite page (open in the app, or join in this browser)
+ *   /turn           short-lived Cloudflare TURN credentials for calls
+ *   /health         liveness
+ *   anything else   the web app (static assets, served before the Worker)
+ */
+import { joinPage, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
+import { DurableObject } from "cloudflare:workers"
+import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
+
+export interface Env {
+  readonly ROOMS: DurableObjectNamespace<Room>
+  readonly TURN_KEY_ID?: string
+  readonly TURN_KEY?: string
+}
+
+const ROOM_ID = /^[a-z0-9]{6,32}$/
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url)
+    if (url.pathname === "/ws") {
+      const room = url.searchParams.get("room") ?? ""
+      if (!ROOM_ID.test(room)) return new Response("missing or bad ?room=", { status: 400 })
+      if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket upgrade", { status: 426 })
+      return env.ROOMS.getByName(room).fetch(request)
+    }
+    const join = /^\/j\/([a-z0-9]{6,32})$/.exec(url.pathname)
+    const secret = url.searchParams.get("k")
+    if (join && secret && /^[a-z0-9]{8,64}$/.test(secret)) {
+      const invite = `${url.origin}/j/${join[1]}?k=${secret}`
+      const appUrl = `variantsudoku://join?s=${encodeURIComponent(url.origin)}&r=${join[1]}&k=${secret}`
+      const webUrl = `${url.origin}/?invite=${encodeURIComponent(invite)}`
+      return new Response(joinPage(appUrl, webUrl), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
+    }
+    if (url.pathname === "/turn") return turn(env)
+    if (url.pathname === "/health") return new Response("ok\n")
+    return new Response("not found\n", { status: 404 })
+  },
+} satisfies ExportedHandler<Env>
+
+/** Mint TURN credentials (valid 6 h) from the stack's TURN key; STUN only without one. */
+const turn = async (env: Env): Promise<Response> => {
+  const headers = { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" }
+  if (!env.TURN_KEY_ID || !env.TURN_KEY) return new Response(JSON.stringify(STUN_ONLY), { headers })
+  const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.TURN_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ ttl: 6 * 3600 }),
+  })
+  if (!res.ok) return new Response(JSON.stringify(STUN_ONLY), { headers })
+  return new Response(await res.text(), { headers })
+}
+
+/**
+ * One Durable Object per room. Sockets hibernate between messages; each
+ * socket's member info is its attachment, the puzzle and log are in SQLite.
+ */
+export class Room extends DurableObject<Env> {
+  private readonly store: RoomStore
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env)
+    const sql = ctx.storage.sql
+    sql.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    sql.exec("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT UNIQUE NOT NULL, json TEXT NOT NULL)")
+    this.store = {
+      meta: () => {
+        const rows = sql.exec<{ key: string; value: string }>("SELECT key, value FROM meta").toArray()
+        const get = (k: string) => rows.find((r) => r.key === k)?.value
+        const secretHash = get("secretHash")
+        const puzzle = get("puzzle")
+        return secretHash && puzzle ? { secretHash, puzzle: JSON.parse(puzzle) as unknown } : undefined
+      },
+      create: (secretHash, puzzle) => {
+        sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES ('secretHash', ?), ('puzzle', ?)", secretHash, JSON.stringify(puzzle))
+      },
+      events: () => sql.exec<{ json: string }>("SELECT json FROM events ORDER BY seq").toArray().map((r) => JSON.parse(r.json) as SolveEvent),
+      append: (events) => {
+        const fresh: Array<SolveEvent> = []
+        for (const e of events) {
+          const k = `${e.stamp.t}|${e.stamp.actor}`
+          const cursor = sql.exec("INSERT OR IGNORE INTO events (k, json) VALUES (?, ?)", k, JSON.stringify(e))
+          if (cursor.rowsWritten > 0) fresh.push(e)
+        }
+        return fresh
+      },
+    }
+  }
+
+  private conn(ws: WebSocket): Conn {
+    const attachment = () => (ws.deserializeAttachment() as { id: string; member?: Member } | null) ?? { id: "" }
+    return {
+      id: attachment().id,
+      send: (text) => {
+        try {
+          ws.send(text)
+        } catch {
+          // socket already closing
+        }
+      },
+      close: (code, reason) => ws.close(code, reason),
+      member: () => attachment().member,
+      setMember: (member) => ws.serializeAttachment({ ...attachment(), member }),
+    }
+  }
+
+  private deps(room: string): RoomDeps {
+    return { room, store: this.store, conns: () => this.ctx.getWebSockets().map((ws) => this.conn(ws)), hash: sha256 }
+  }
+
+  /** The room id is the object's name (the Worker addresses it with getByName). */
+  private roomId(): string {
+    return this.ctx.id.name ?? ""
+  }
+
+  override async fetch(_request: Request): Promise<Response> {
+    const pair = new WebSocketPair()
+    this.ctx.acceptWebSocket(pair[1])
+    // A stable id per socket, kept across hibernation (see Conn in roomLogic).
+    pair[1].serializeAttachment({ id: crypto.randomUUID() })
+    return new Response(null, { status: 101, webSocket: pair[0] })
+  }
+
+  override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    const text = typeof message === "string" ? message : new TextDecoder().decode(message)
+    await handleMessage(this.deps(this.roomId()), this.conn(ws), text)
+  }
+
+  override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
+    handleClose(this.deps(this.roomId()), this.conn(ws))
+    try {
+      ws.close(code, reason)
+    } catch {
+      // already closed
+    }
+  }
+
+  override async webSocketError(ws: WebSocket): Promise<void> {
+    handleClose(this.deps(this.roomId()), this.conn(ws))
+  }
+}
