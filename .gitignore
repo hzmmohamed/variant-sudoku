@@ -9,3 +9,4 @@ packages/app/android/
 packages/app/ios/
 packages/server/dist/
 packages/server/rooms/
+*.apk
