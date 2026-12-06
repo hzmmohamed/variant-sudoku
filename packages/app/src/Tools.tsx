@@ -41,12 +41,17 @@ function DigitPad({ solve, theme }: { solve: Solve; theme: Theme }) {
     ["↷", solve.pressRedo, "Redo"],
     ["⌫", solve.pressDelete, "Delete"],
   ]
-  const rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]
+  // Digits the puzzle uses: 1..size for grids up to 9 (a 6×6 shows 1–6).
+  const size = Math.min(9, Math.max(solve.puzzle.rows, solve.puzzle.cols))
+  const rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]].map((r) => r.map((d) => (Number(d) <= size ? d : "")))
   return (
     <View style={{ gap: 6 }}>
       {rows.map((row, r) => (
         <View key={r} style={{ flexDirection: "row", gap: 6 }}>
-          {row.map((d) => (
+          {row.map((d, i) =>
+            d === "" ? (
+              <View key={`blank${i}`} style={[s.key, { opacity: 0 }]} />
+            ) : (
             <Pressable
               key={d}
               onPress={() => solve.pressKey(d)}
@@ -56,7 +61,8 @@ function DigitPad({ solve, theme }: { solve: Solve; theme: Theme }) {
             >
               <Text style={s.keyText}>{d}</Text>
             </Pressable>
-          ))}
+            ),
+          )}
           <Pressable onPress={fn[r]![1]} style={({ pressed }) => [s.key, s.keyFn, pressed && s.keyPressed]} accessibilityLabel={fn[r]![2]}>
             <Text style={s.keyFnText}>{fn[r]![0]}</Text>
           </Pressable>

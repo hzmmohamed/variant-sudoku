@@ -103,3 +103,9 @@ export const inverseOps = (before: ReadonlyArray<CellView>, ops: ReadonlyArray<S
   }
   return out
 }
+
+/** Solved: matches the setter's solution when there is one, otherwise every cell is filled. */
+export const isSolved = (view: ReadonlyArray<CellView>, solution?: string): boolean =>
+  solution !== undefined && solution.length === view.length
+    ? view.every((c, i) => c.value === solution[i])
+    : view.every((c) => c.value !== null)

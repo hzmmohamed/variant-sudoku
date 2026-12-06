@@ -15,6 +15,7 @@ import {
   opsForDelete,
   opsForKey,
   type Puzzle,
+  type SolveEvent,
   type SolveOp,
   SolveState,
 } from "@variant-sudoku/core"
@@ -38,9 +39,28 @@ export interface Chain {
 
 const NO_CHAIN: Chain = { on: false, a: 3, b: 5, next: "a", cells: [] }
 
-export const useSolve = (puzzle: Puzzle, actor = "me") => {
-  const state = useMemo(() => new SolveState(puzzle), [puzzle])
+export interface SolveOptions {
+  readonly actor?: string
+  /** Events already written on this puzzle (from the library). */
+  readonly events?: ReadonlyArray<SolveEvent>
+  /** Called after every change with the full history and the new view. */
+  readonly onChange?: (history: Array<SolveEvent>, view: Array<CellView>) => void
+}
+
+export const useSolve = (puzzle: Puzzle, { actor = "me", events, onChange }: SolveOptions = {}) => {
   const clock = useMemo(() => makeClock(actor), [actor])
+  const state = useMemo(() => {
+    const s = new SolveState(puzzle)
+    for (const e of events ?? []) {
+      s.apply(e)
+      clock.observe(e.stamp)
+    }
+    return s
+    // Loaded once per puzzle; later changes flow through `apply`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [puzzle, clock])
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
   const undo = useRef<Array<UndoEntry>>([])
   const redo = useRef<Array<UndoEntry>>([])
   const [version, setVersion] = useState(0)
@@ -55,6 +75,7 @@ export const useSolve = (puzzle: Puzzle, actor = "me") => {
     (ops: ReadonlyArray<SolveOp>) => {
       for (const op of ops) state.apply({ stamp: clock.next(), op })
       setVersion((v) => v + 1)
+      onChangeRef.current?.(state.history(), state.view())
     },
     [state, clock],
   )

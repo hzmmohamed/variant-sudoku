@@ -1,0 +1,36 @@
+import type { Puzzle, SolveEvent } from "@variant-sudoku/core"
+
+/**
+ * A puzzle in the library, with everything written on it.
+ *
+ * Interim format until sync lands: the event list here becomes the EventLog
+ * journal, and `SavedPuzzle` the library index over it.
+ */
+export interface SavedPuzzle {
+  readonly id: string
+  readonly puzzle: Puzzle
+  readonly events: ReadonlyArray<SolveEvent>
+  readonly createdAt: number
+  readonly updatedAt: number
+  /** Cells holding a digit (givens included), for the library's progress line. */
+  readonly filled: number
+  readonly solved: boolean
+}
+
+export interface Store {
+  readonly list: () => Promise<Array<SavedPuzzle>>
+  readonly get: (id: string) => Promise<SavedPuzzle | undefined>
+  readonly put: (saved: SavedPuzzle) => Promise<void>
+}
+
+/** Stable id for a puzzle: from its link when it has one, so re-importing reopens it. */
+export const puzzleId = (puzzle: Puzzle): string => {
+  const key = puzzle.meta.origin ?? `${puzzle.meta.title ?? ""}|${puzzle.meta.author ?? ""}|${JSON.stringify(puzzle.givens)}`
+  // FNV-1a, 32-bit, as hex.
+  let h = 0x811c9dc5
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, "0")
+}
