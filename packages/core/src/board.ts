@@ -87,6 +87,16 @@ export const SolveOp = Schema.Union([
   /** Colours are palette indices; a cell can hold several, like SudokuPad. */
   Schema.TaggedStruct("SetColour", { cells: Cells, colour: Schema.Number, on: Schema.Boolean }),
   Schema.TaggedStruct("ClearColours", { cells: Cells }),
+  /**
+   * Pen: draw (points) or erase (null) the stroke with this id. Points are
+   * [row, col] in cell units, snapped to cell centres and corners by the app.
+   * `cells` is unused (empty) for pen ops.
+   */
+  Schema.TaggedStruct("SetPen", {
+    cells: Cells,
+    id: Schema.String,
+    points: Schema.NullOr(Schema.Array(Schema.Tuple([Schema.Number, Schema.Number]))),
+  }),
 ])
 export type SolveOp = typeof SolveOp.Type
 
@@ -107,6 +117,12 @@ interface CellState {
   readonly markFloor: Partial<Record<MarkMode, Stamp>>
   readonly colours: Map<number, Register<boolean>>
   colourFloor?: Stamp
+}
+
+export interface PenStroke {
+  readonly id: string
+  readonly points: ReadonlyArray<readonly [number, number]>
+  readonly actor: string
 }
 
 export interface CellView {
@@ -133,6 +149,7 @@ const liveKeys = <K>(map: Map<K, Register<boolean>>, floor: Stamp | undefined): 
 export class SolveState {
   private readonly cells: Array<CellState>
   private readonly given: Map<CellIndex, string>
+  private readonly pen = new Map<string, Register<ReadonlyArray<readonly [number, number]> | null>>()
   private readonly seen = new Set<string>()
   private readonly log: Array<SolveEvent> = []
 
@@ -152,6 +169,10 @@ export class SolveState {
     this.seen.add(key)
     this.log.push(event)
     const { stamp, op } = event
+    if (op._tag === "SetPen") {
+      writeRegister(this.pen, op.id, op.points, stamp)
+      return true
+    }
     for (const index of op.cells) {
       const cell = this.cells[index]
       if (cell === undefined) continue
@@ -187,6 +208,14 @@ export class SolveState {
       centre: liveKeys(cell.marks.centre, cell.markFloor.centre).sort(sortDigits),
       colours: liveKeys(cell.colours, cell.colourFloor).sort((a, b) => a - b),
     }
+  }
+
+  /** Pen strokes currently drawn, oldest first. */
+  penStrokes(): Array<PenStroke> {
+    return [...this.pen]
+      .filter(([, reg]) => reg.value !== null)
+      .sort(([, a], [, b]) => compareStamps(a.stamp, b.stamp))
+      .map(([id, reg]) => ({ id, points: reg.value!, actor: reg.stamp.actor }))
   }
 
   /** All cells, row-major. */

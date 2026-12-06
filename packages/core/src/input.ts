@@ -9,7 +9,7 @@
  * - Colour: the same toggle for colour index n.
  * Givens are never targeted.
  */
-import type { CellView, MarkMode, SolveOp } from "./board"
+import type { CellView, MarkMode, PenStroke, SolveOp } from "./board"
 import type { CellIndex } from "./puzzle"
 
 export type InputMode = "digit" | MarkMode | "colour"
@@ -72,7 +72,11 @@ export const opsForDelete = (
  * with newer stamps, they undo `ops` without rewriting history, so undo works
  * the same for one player or two.
  */
-export const inverseOps = (before: ReadonlyArray<CellView>, ops: ReadonlyArray<SolveOp>): Array<SolveOp> => {
+export const inverseOps = (
+  before: ReadonlyArray<CellView>,
+  ops: ReadonlyArray<SolveOp>,
+  penBefore: ReadonlyArray<PenStroke> = [],
+): Array<SolveOp> => {
   const out: Array<SolveOp> = []
   const restoreMarks = (cells: ReadonlyArray<CellIndex>, mode: MarkMode) => {
     out.push({ _tag: "ClearMarks", cells, mode })
@@ -99,6 +103,11 @@ export const inverseOps = (before: ReadonlyArray<CellView>, ops: ReadonlyArray<S
       case "ClearColours":
         restoreColours(op.cells)
         break
+      case "SetPen": {
+        const prev = penBefore.find((p) => p.id === op.id)
+        out.push({ _tag: "SetPen", cells: [], id: op.id, points: prev ? prev.points : null })
+        break
+      }
     }
   }
   return out
