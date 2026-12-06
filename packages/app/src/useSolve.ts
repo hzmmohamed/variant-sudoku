@@ -1,10 +1,12 @@
 /**
- * Local solve session: wraps core's SolveState with selection, input mode,
- * undo/redo and the alternate-colour chain (decision 2A).
+ * Solve session: wraps core's SolveState with selection, input mode,
+ * undo/redo, the alternate-colour chain (decision 2A), pen strokes, and
+ * remote edits from a shared room.
  *
- * Everything that changes the board goes through `commit`, which stamps ops
- * as SolveEvents. When sync lands, `commit` is also where events go out to
- * the partner, and incoming events are applied with `state.apply`.
+ * Local changes go through `commit`, which stamps ops as SolveEvents and
+ * hands the new events to `onEvents` (the room sends them to the partner).
+ * Remote events come in through `applyRemote`; digits they write flash in
+ * the partner colour for 2 s (decision 4A).
  */
 import {
   type CellIndex,
@@ -14,15 +16,20 @@ import {
   makeClock,
   opsForDelete,
   opsForKey,
+  type PenStroke,
   type Puzzle,
+  randomId,
   type SolveEvent,
   type SolveOp,
   SolveState,
 } from "@variant-sudoku/core"
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+
+export type Mode = InputMode | "pen"
 
 interface UndoEntry {
   readonly before: Array<CellView>
+  readonly penBefore: Array<PenStroke>
   readonly ops: Array<SolveOp>
 }
 
@@ -38,16 +45,19 @@ export interface Chain {
 }
 
 const NO_CHAIN: Chain = { on: false, a: 3, b: 5, next: "a", cells: [] }
+const FLASH_MS = 2000
 
 export interface SolveOptions {
-  readonly actor?: string
+  readonly actor: string
   /** Events already written on this puzzle (from the library). */
   readonly events?: ReadonlyArray<SolveEvent>
-  /** Called after every change with the full history and the new view. */
+  /** Called after every change (local or remote) with the full history and the new view. */
   readonly onChange?: (history: Array<SolveEvent>, view: Array<CellView>) => void
+  /** Called with each batch of new local events (to send to the room). */
+  readonly onEvents?: (events: Array<SolveEvent>) => void
 }
 
-export const useSolve = (puzzle: Puzzle, { actor = "me", events, onChange }: SolveOptions = {}) => {
+export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: SolveOptions) => {
   const clock = useMemo(() => makeClock(actor), [actor])
   const state = useMemo(() => {
     const s = new SolveState(puzzle)
@@ -56,61 +66,109 @@ export const useSolve = (puzzle: Puzzle, { actor = "me", events, onChange }: Sol
       clock.observe(e.stamp)
     }
     return s
-    // Loaded once per puzzle; later changes flow through `apply`.
+    // Loaded once per puzzle; later changes flow through `commit` / `applyRemote`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puzzle, clock])
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
+  const onEventsRef = useRef(onEvents)
+  onEventsRef.current = onEvents
   const undo = useRef<Array<UndoEntry>>([])
   const redo = useRef<Array<UndoEntry>>([])
   const [version, setVersion] = useState(0)
   const [selection, setSelection] = useState<ReadonlyArray<CellIndex>>([])
-  const [mode, setMode] = useState<InputMode>("digit")
+  const [mode, setMode] = useState<Mode>("digit")
   const [chain, setChain] = useState<Chain>(NO_CHAIN)
+  const [flash, setFlash] = useState<ReadonlySet<CellIndex>>(new Set())
+  const flashTimers = useRef(new Map<CellIndex, ReturnType<typeof setTimeout>>())
 
-  // `version` makes the view recompute after every commit.
+  // `version` makes the view recompute after every change.
   const view = useMemo(() => state.view(), [state, version])
+  const pen = useMemo(() => state.penStrokes(), [state, version])
+
+  useEffect(() => () => flashTimers.current.forEach(clearTimeout), [])
+
+  const changed = useCallback(() => {
+    setVersion((v) => v + 1)
+    onChangeRef.current?.(state.history(), state.view())
+  }, [state])
 
   const apply = useCallback(
     (ops: ReadonlyArray<SolveOp>) => {
-      for (const op of ops) state.apply({ stamp: clock.next(), op })
-      setVersion((v) => v + 1)
-      onChangeRef.current?.(state.history(), state.view())
+      const fresh = ops.map((op) => ({ stamp: clock.next(), op }))
+      for (const e of fresh) state.apply(e)
+      changed()
+      onEventsRef.current?.(fresh)
     },
-    [state, clock],
+    [state, clock, changed],
   )
 
   const commit = useCallback(
     (ops: Array<SolveOp>) => {
       if (ops.length === 0) return
-      undo.current.push({ before: state.view(), ops })
+      undo.current.push({ before: state.view(), penBefore: state.penStrokes(), ops })
       redo.current = []
       apply(ops)
     },
     [state, apply],
   )
 
+  /** Events from the room (the partner's edits, or history on join). */
+  const applyRemote = useCallback(
+    (remote: ReadonlyArray<SolveEvent>, { flashDigits = true } = {}) => {
+      const flashed: Array<CellIndex> = []
+      let any = false
+      for (const e of remote) {
+        clock.observe(e.stamp)
+        if (!state.apply(e)) continue
+        any = true
+        if (flashDigits && e.stamp.actor !== actor && e.op._tag === "SetValue" && e.op.digit !== null) flashed.push(...e.op.cells)
+      }
+      if (!any) return
+      changed()
+      if (flashed.length === 0) return
+      setFlash((f) => new Set([...f, ...flashed]))
+      for (const cell of flashed) {
+        const old = flashTimers.current.get(cell)
+        if (old) clearTimeout(old)
+        flashTimers.current.set(
+          cell,
+          setTimeout(() => {
+            flashTimers.current.delete(cell)
+            setFlash((f) => new Set([...f].filter((c) => c !== cell)))
+          }, FLASH_MS),
+        )
+      }
+    },
+    [state, clock, actor, changed],
+  )
+
+  const inputMode: InputMode = mode === "pen" ? "digit" : mode
   const pressKey = useCallback(
-    (key: string) => commit(opsForKey(state.view(), selection, mode, key)),
-    [commit, state, selection, mode],
+    (key: string) => commit(opsForKey(state.view(), selection, inputMode, key)),
+    [commit, state, selection, inputMode],
   )
-  const pressDelete = useCallback(
-    () => commit(opsForDelete(state.view(), selection, mode)),
-    [commit, state, selection, mode],
-  )
+  const pressDelete = useCallback(() => {
+    if (mode === "pen") {
+      // Delete in pen mode clears your own strokes.
+      commit(state.penStrokes().filter((p) => p.actor === actor).map((p) => ({ _tag: "SetPen", cells: [], id: p.id, points: null })))
+      return
+    }
+    commit(opsForDelete(state.view(), selection, inputMode))
+  }, [commit, state, selection, inputMode, mode, actor])
 
   const pressUndo = useCallback(() => {
     const entry = undo.current.pop()
     if (!entry) return
-    const after = state.view()
-    apply(inverseOps(entry.before, entry.ops))
-    redo.current.push({ before: after, ops: entry.ops })
+    const after = { before: state.view(), penBefore: state.penStrokes(), ops: entry.ops }
+    apply(inverseOps(entry.before, entry.ops, entry.penBefore))
+    redo.current.push(after)
   }, [state, apply])
 
   const pressRedo = useCallback(() => {
     const entry = redo.current.pop()
     if (!entry) return
-    undo.current.push({ before: state.view(), ops: entry.ops })
+    undo.current.push({ before: state.view(), penBefore: state.penStrokes(), ops: entry.ops })
     apply(entry.ops)
   }, [state, apply])
 
@@ -145,15 +203,26 @@ export const useSolve = (puzzle: Puzzle, { actor = "me", events, onChange }: Sol
   const setChainOn = useCallback((on: boolean) => setChain((c) => ({ ...c, on, cells: on ? c.cells : [] })), [])
   const setChainNext = useCallback((next: "a" | "b") => setChain((c) => ({ ...c, next })), [])
 
+  const drawPen = useCallback(
+    (points: Array<readonly [number, number]>) => commit([{ _tag: "SetPen", cells: [], id: randomId(10), points }]),
+    [commit],
+  )
+  const erasePen = useCallback((id: string) => commit([{ _tag: "SetPen", cells: [], id, points: null }]), [commit])
+
   /** Long-press a digit key: select every cell that shows it. */
   const selectDigit = useCallback(
     (digit: string) => setSelection(view.flatMap((c, i) => (c.value === digit ? [i] : []))),
     [view],
   )
 
+  const history = useCallback(() => state.history(), [state])
+
   return {
     puzzle,
+    actor,
     view,
+    pen,
+    flash,
     selection,
     setSelection,
     mode,
@@ -167,7 +236,13 @@ export const useSolve = (puzzle: Puzzle, { actor = "me", events, onChange }: Sol
     pressDelete,
     pressUndo,
     pressRedo,
+    drawPen,
+    erasePen,
     selectDigit,
+    applyRemote,
+    history,
+    /** Commit ops as one undoable step (e.g. Start over). */
+    applyOps: commit,
   }
 }
 

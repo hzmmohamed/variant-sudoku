@@ -7,3 +7,9 @@ packages/app/public/canvaskit.wasm
 packages/app/dist/
 packages/app/android/
 packages/app/ios/
+packages/server/dist/
+packages/server/rooms/
+*.apk
+packages/worker/.local/
+.alchemy/
+packages/worker/.alchemy/

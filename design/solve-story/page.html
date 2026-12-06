@@ -1,0 +1,46 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Solve story</h1><span>Round 3 · 1 decision · picked by the agent while you were away</span></div>
+  <nav class="rv-nav"><a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#8A" class="rec">8A Progress curve</a><a href="#8B">8B Digits per minute</a><a href="#appendix">Appendix</a></nav>
+</div></header>
+<main class="rv-wrap">
+<section class="rv-view" id="decide">
+  <p class="rv-lede">After a solve (or any time, from the timer): how the puzzle went. Where you were stuck, where it broke open, who found what, plus a replay you can scrub.</p>
+  <article class="rv-q" data-q="8" data-status="agent">
+    <h3><b>8</b>How should a solve's arc be drawn?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q8" value="A" checked><span><b>8A</b> Progress curve <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q8" value="B"><span><b>8B</b> Digits per minute <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 8A:</b> the curve's shape is the arc: flat means stuck, steep means a break-in, and the bands name them.
+      <span class="rv-principle">Recognition over recall</span></p>
+    <details><summary>What 8A gives up, and why not 8B</summary><ul class="rv-notes">
+      <li><b>8A gives up:</b> exact per-minute pace is harder to read.</li>
+      <li><b>Not 8B:</b> bars show pace but hide progress; a stuck stretch is just empty space.</li>
+    </ul></details>
+  </article>
+  <div class="rv-answer"><output id="rv-answer">8A (picked while you were away)</output><button id="rv-copy">Copy</button></div>
+</section>
+<section class="rv-view" id="compare">
+  <h2>8 · The arc</h2>
+  <div class="rv-strip" data-strip="8"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">8A Progress curve ★</th><th>8B Digits per minute</th></tr></thead>
+    <tbody>
+      <tr><th>Shows being stuck</th><td class="best">Flat line, shaded band</td><td>Empty gap</td></tr>
+      <tr><th>Shows progress</th><td class="best">Height of the curve</td><td class="worst">Not at all</td></tr>
+      <tr><th>Shows pace</th><td>Slope</td><td class="best">Bar height</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="rv-view" id="8A" data-decision="8">
+  <p class="rv-lede"><b>8A Progress curve</b> · digits placed over solving time, stuck and break-in stretches shaded, dots coloured by player · 1 day</p>
+  <div class="rv-state on" data-state="main">{{s8a:key}}</div>
+</section>
+<section class="rv-view" id="8B" data-decision="8">
+  <p class="rv-lede"><b>8B Digits per minute</b> · a bar per minute of solving, busy minutes highlighted · 1 day</p>
+  <div class="rv-state on" data-state="main">{{s8b:key}}</div>
+</section>
+<section class="rv-view" id="appendix">
+  <details><summary>For engineering</summary><p class="rv-notes">Data from packages/core arc.ts (solveArc): solving time squeezes breaks over 10 min; stuck = gaps over 90 s and 3× the median gap; a break-in = 4+ digits within a minute after a stuck stretch. Replay rebuilds the board from the log up to the scrubbed time.</p></details>
+</section>
+</main>
