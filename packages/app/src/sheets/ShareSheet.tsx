@@ -45,7 +45,7 @@ export function ShareSheet({ open, onClose, theme, data }: { open: boolean; onCl
     setBusy(true)
     setError(undefined)
     try {
-      await shareImage(card, CARD_W, CARD_H, data.puzzle.meta.title ?? "Variant Sudoku", shareMessage(data))
+      await shareImage(card, CARD_W, CARD_H, data.puzzle.meta.title ?? "Cellmates", shareMessage(data))
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {

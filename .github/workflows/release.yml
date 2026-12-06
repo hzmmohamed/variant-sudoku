@@ -104,17 +104,17 @@ jobs:
           VS_VERSION_NAME="0.1.$VS_VERSION_CODE"
           export VS_VERSION_CODE VS_VERSION_NAME
           nix develop ../..#mobile -c pnpm android:apk
-          mv android/app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/variant-sudoku-$VS_VERSION_NAME.apk"
+          mv android/app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/cellmates-$VS_VERSION_NAME.apk"
           echo "VS_VERSION_NAME=$VS_VERSION_NAME" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: variant-sudoku-*.apk
+          path: cellmates-*.apk
       - name: Publish as the "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ needs.deploy.outputs.url }}
         run: |
-          notes="Variant Sudoku $VS_VERSION_NAME ($(git rev-parse --short HEAD)), room server $URL"
+          notes="Cellmates $VS_VERSION_NAME ($(git rev-parse --short HEAD)), room server $URL"
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest variant-sudoku-*.apk --title "Variant Sudoku $VS_VERSION_NAME" --notes "$notes" --prerelease --target "$GITHUB_SHA"
+          gh release create latest cellmates-*.apk --title "Cellmates $VS_VERSION_NAME" --notes "$notes" --prerelease --target "$GITHUB_SHA"

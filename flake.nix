@@ -1,5 +1,5 @@
 {
-  description = "Variant Sudoku: collaborative, touch-first variant sudoku";
+  description = "Cellmates: collaborative, touch-first variant sudoku";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 

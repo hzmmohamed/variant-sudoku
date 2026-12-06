@@ -33,7 +33,7 @@ export function FindPuzzlesSheet({ open, onClose, theme }: { open: boolean; onCl
       <SectionLabel theme={theme}>How to bring one back</SectionLabel>
       {[
         "Open a puzzle on one of those sites.",
-        "Copy its link (long-press the “SudokuPad” or “Solve online” link → Copy), or share it to Variant Sudoku.",
+        "Copy its link (long-press the “SudokuPad” or “Solve online” link → Copy), or share it to Cellmates.",
         "Come back here and tap Paste.",
       ].map((step, i) => (
         <Text key={i} style={{ fontSize: 14, lineHeight: 20, color: theme.ink, marginTop: 6 }}>

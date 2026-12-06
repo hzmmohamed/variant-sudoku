@@ -63,7 +63,7 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
         </View>
       )}
       <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 16 }}>
-        <Text style={{ fontSize: 12, color: theme.ink3 }}>Variant Sudoku {appVersion()}</Text>
+        <Text style={{ fontSize: 12, color: theme.ink3 }}>Cellmates {appVersion()}</Text>
         {onFeedback && (
           <Pressable onPress={onFeedback} hitSlop={10}>
             <Text style={{ fontSize: 12, color: theme.me, fontWeight: "600" }}>Send feedback</Text>

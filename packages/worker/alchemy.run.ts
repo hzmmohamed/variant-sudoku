@@ -1,5 +1,5 @@
 /**
- * Cloudflare deployment for Variant Sudoku (Alchemy v2).
+ * Cloudflare deployment for Cellmates (Alchemy v2).
  *
  *   pnpm cf:deploy       build the web app, then deploy (stage: prod)
  *   pnpm cf:destroy      tear the stage down

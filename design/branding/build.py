@@ -208,13 +208,14 @@ def ground_view(vid, ground, name, idea):
 def opt(q, v, label, cost, rec=False):
     tag = '<span class="rv-tag">Recommended</span>' if rec else ""
     cls = ' class="rec"' if rec else ""
-    return f'<label{cls}><input type="radio" name="q{q}" value="{v}"><span><b>{q}{v}</b> {label} <small>· {cost}</small></span>{tag}</label>'
+    chk = " checked" if rec else ""  # round 1 picks = the recommendations
+    return f'<label{cls}><input type="radio" name="q{q}" value="{v}"{chk}><span><b>{q}{v}</b> {label} <small>· {cost}</small></span>{tag}</label>'
 
 
 DECIDE = f'''<section class="rv-view" id="decide">
   <p class="rv-lede">The app is called “Variant Sudoku” and has Expo's placeholder icon. Pick a name, an icon mark and its background.</p>
 
-  <article class="rv-q" data-q="1" data-status="open">
+  <article class="rv-q" data-q="1" data-status="decided">
     <h3><b>1</b>What is the app called?</h3>
     <div class="rv-opts">
       {opt(1, "A", "Cellmates", "1 day", True)}{opt(1, "B", "Pencilmark", "1 day")}{opt(1, "C", "Ninefold", "1 day")}{opt(1, "D", "Duet", "1 day")}
@@ -230,7 +231,7 @@ DECIDE = f'''<section class="rv-view" id="decide">
     </ul></details>
   </article>
 
-  <article class="rv-q" data-q="2" data-status="open">
+  <article class="rv-q" data-q="2" data-status="decided">
     <h3><b>2</b>What does the icon show?</h3>
     <div class="rv-opts">
       {opt(2, "A", "Two marks", "½ day", True)}{opt(2, "B", "Pencil cell", "½ day")}{opt(2, "C", "Thermo", "½ day")}
@@ -244,7 +245,7 @@ DECIDE = f'''<section class="rv-view" id="decide">
     </ul></details>
   </article>
 
-  <article class="rv-q" data-q="3" data-status="open">
+  <article class="rv-q" data-q="3" data-status="decided">
     <h3><b>3</b>What colour is the icon's background?</h3>
     <div class="rv-opts">
       {opt(3, "A", "Paper", "same")}{opt(3, "B", "Ink", "same")}{opt(3, "C", "Selection yellow", "same", True)}
@@ -319,7 +320,7 @@ def main():
     t = TEMPLATE.read_text()
     t = re.sub(r"(/\* kit:start[\s\S]*?\*/)[\s\S]*?(/\* kit:end \*/)", lambda m: m.group(1) + "\n" + KIT + "\n" + m.group(2), t)
     t = t.replace("<title>FEATURE — design review, round 1</title>", "<title>Branding — design review, round 1</title>")
-    t = re.sub(r'<div class="rv-title">[\s\S]*?</div>', '<div class="rv-title"><h1>Name and icon</h1><span>Round 1 · 3 decisions open · design system: design/_kit/kit.css</span></div>', t, count=1)
+    t = re.sub(r'<div class="rv-title">[\s\S]*?</div>', '<div class="rv-title"><h1>Name and icon</h1><span>Round 1 · decided: 1A 2A 3C (decision.md) · design system: design/_kit/kit.css</span></div>', t, count=1)
     t = re.sub(r'<nav class="rv-nav">[\s\S]*?</nav>', f'<nav class="rv-nav">{nav()}</nav>', t, count=1)
     views = [DECIDE, COMPARE]
     views += [name_view(v) for v in NAMES]

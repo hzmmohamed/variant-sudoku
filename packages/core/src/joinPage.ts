@@ -7,7 +7,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 export const joinPage = (appUrl: string, webUrl?: string): string => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Join a puzzle · Variant Sudoku</title>
+<title>Join a puzzle · Cellmates</title>
 <style>
   :root { color-scheme: light dark; --bg: #F6F4EF; --ink: #1C1A17; --dim: #5D5850; --line: #DAD5CB; }
   @media (prefers-color-scheme: dark) { :root { --bg: #171614; --ink: #ECE8E0; --dim: #B3ADA2; --line: #3A3732; } }
@@ -20,7 +20,7 @@ export const joinPage = (appUrl: string, webUrl?: string): string => `<!doctype 
 </style></head>
 <body><main>
   <h1>You're invited to solve a puzzle together</h1>
-  <p>Open it in Variant Sudoku to join the board and the call.</p>
+  <p>Open it in Cellmates to join the board and the call.</p>
   <a class="btn" href="${esc(appUrl)}">Open in the app</a>
   ${webUrl ? `<a class="btn alt" href="${esc(webUrl)}">Join in this browser</a>` : ""}
   <small>No app yet? Ask whoever sent this link for the APK${webUrl ? ", or join in the browser" : ""}.</small>
