@@ -153,7 +153,7 @@ export function ShareCard({ data, options, fonts, boardFonts }: { data: CardData
         </Group>
       ))}
       <Rect x={120} y={1290} width={840} height={1} color={t.line} />
-      <Text x={120} y={1324} text="variant sudoku" font={foot} color={t.ink3} />
+      <Text x={120} y={1324} text="Cellmates · variant sudoku together" font={foot} color={t.ink3} />
       {host && <Text x={960 - foot.measureText(host).width} y={1324} text={host} font={foot} color={t.ink3} />}
     </Group>
   )

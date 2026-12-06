@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Variant Sudoku: an open-source, touch-first, collaborative variant sudoku app.
+Cellmates (repo: variant-sudoku): an open-source, touch-first, collaborative variant sudoku app.
 pnpm workspace, Nix dev shells. `CLAUDE.md` is a symlink to this file.
 
 ## Layout

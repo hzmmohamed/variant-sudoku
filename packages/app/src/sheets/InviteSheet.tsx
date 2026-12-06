@@ -95,7 +95,7 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
             label="Share invite link"
             onPress={() => {
               commitName()
-              void Share.share({ message: `Solve “${title}” with me in Variant Sudoku: ${link}` })
+              void Share.share({ message: `Solve “${title}” with me in Cellmates: ${link}` })
             }}
           />
           <Button

@@ -1,4 +1,6 @@
-# Variant Sudoku (working name)
+# Cellmates
+
+<img src="packages/app/assets/icon.png" width="96" align="right" alt="">
 
 A free/open-source, touch-first variant sudoku app for Android phones and
 tablets, built for solving together. Two people share a board, talk over a

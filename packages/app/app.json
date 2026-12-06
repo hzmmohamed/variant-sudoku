@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Variant Sudoku",
+    "name": "Cellmates",
     "slug": "variant-sudoku",
     "version": "1.0.0",
     "orientation": "default",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F6F4EF",
+        "backgroundColor": "#F3CF55",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -56,8 +56,8 @@
       [
         "@config-plugins/react-native-webrtc",
         {
-          "cameraPermission": "Variant Sudoku uses the camera for optional video while solving together.",
-          "microphonePermission": "Variant Sudoku uses the microphone for voice calls while solving together."
+          "cameraPermission": "Cellmates uses the camera for optional video while solving together.",
+          "microphonePermission": "Cellmates uses the microphone for voice calls while solving together."
         }
       ],
       [
