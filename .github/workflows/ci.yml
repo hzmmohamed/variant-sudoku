@@ -1,0 +1,23 @@
+name: ci
+
+# Typecheck and test every package on every push and pull request.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: DeterminateSystems/nix-installer-action@v19
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+      - name: Install
+        run: nix develop -c pnpm install --frozen-lockfile
+      - name: Typecheck and test
+        run: nix develop -c pnpm check

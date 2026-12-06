@@ -121,6 +121,17 @@ describe("room server", () => {
     b.close()
   })
 
+  it("stores feedback and rejects junk", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "vs-fb-"))
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
+    const post = (body: string) => fetch(`http://127.0.0.1:${running!.port}/feedback`, { method: "POST", body })
+    assert.strictEqual((await post(JSON.stringify({ rating: 5, text: "lovely", where: "library" }))).status, 200)
+    assert.strictEqual((await post(JSON.stringify({ where: "library" }))).status, 400)
+    const { readdirSync } = await import("node:fs")
+    const days = readdirSync(join(dataDir, "feedback"))
+    assert.strictEqual(readdirSync(join(dataDir, "feedback", days[0]!)).length, 1)
+  })
+
   it("serves the join page for invite links", async () => {
     running = await startServer({ port: 0, host: "127.0.0.1" })
     const res = await fetch(`http://127.0.0.1:${running.port}/j/room00004?k=secret0004`)
