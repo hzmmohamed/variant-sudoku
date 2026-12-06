@@ -1,8 +1,8 @@
 /**
  * Cloudflare deployment for Variant Sudoku (Alchemy v2).
  *
- *   pnpm deploy          build the web app, then deploy (stage: prod)
- *   pnpm destroy         tear the stage down
+ *   pnpm cf:deploy       build the web app, then deploy (stage: prod)
+ *   pnpm cf:destroy      tear the stage down
  *
  * One Worker: room server (/ws, one Durable Object per room), invite pages
  * (/j/…), TURN credentials (/turn), and the web app as static assets. A

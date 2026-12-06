@@ -87,8 +87,8 @@ under Settings (⚙ in the library).
 ```sh
 cd packages/worker
 npx alchemy profile edit --profile default --add Cloudflare   # once: OAuth or API token
-pnpm deploy                                                   # builds the web app, deploys stage "prod", prints the URL
-pnpm destroy                                                  # removes the stage
+pnpm cf:deploy                                                # builds the web app, deploys stage "prod", prints the URL
+pnpm cf:destroy                                               # removes the stage
 ```
 
 Then build the APK against it: `EXPO_PUBLIC_ROOM_SERVER=<printed url> pnpm android:apk`.

@@ -15,9 +15,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build:web": "cd ../app && pnpm web:setup && CI=1 EXPO_PUBLIC_ROOM_SERVER= npx expo export --platform web --output-dir dist && cp public/canvaskit.wasm dist/",
-    "deploy": "pnpm build:web && alchemy deploy --stage prod",
-    "dev": "pnpm build:web && alchemy dev",
-    "destroy": "alchemy destroy --stage prod"
+    "cf:deploy": "pnpm build:web && alchemy deploy --stage prod",
+    "cf:dev": "pnpm build:web && alchemy dev",
+    "cf:destroy": "alchemy destroy --stage prod"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",
