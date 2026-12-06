@@ -1,0 +1,189 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Solving screen</h1><span>Round 1 · 4 decisions open · design system: draft (design/_kit/kit.css)</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a>
+    <a href="#1A" class="rec">1A Mode bar</a><a href="#1B">1B Flick keys</a>
+    <a href="#2A" class="rec">2A Alternate</a><a href="#2B">2B Links</a>
+    <a href="#3A" class="rec">3A Call pill</a><a href="#3B">3B Video strip</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">The phone screen where you solve, alone or together on a call. There's no app yet, so there's no "Now" to compare with.</p>
+
+  <article class="rv-q" data-q="1" data-status="open">
+    <h3><b>1</b>How do you switch between digit, corner and centre marks?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Mode bar <small>· 2 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Flick keys <small>· 4 days</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1A:</b> SudokuPad solvers already know modes, and every mode stays on screen instead of hidden in gestures.
+      <span class="rv-principle">Jakob's law</span><span class="rv-principle">Recognition over recall</span></p>
+    <details><summary>What 1A gives up, and why not 1B</summary>
+      <ul class="rv-notes">
+        <li><b>1A gives up:</b> an extra tap whenever you change mode, and the classic mistake of typing a big digit while in corner mode.</li>
+        <li><b>Not 1B:</b> the gestures are invisible until learned, and on small phones a flick can misfire into the wrong mark. It could come later as an optional shortcut on top of 1A.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="open">
+    <h3><b>2</b>How do you colour an alternating chain?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Alternate toggle <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> Draw links <small>· 5 days</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> each tap paints the opposite colour of the last one, and one button swaps the whole chain.
+      <span class="rv-principle">Fewer steps per mark</span><span class="rv-principle">Error recovery</span></p>
+    <details><summary>What 2A gives up, and why not 2B</summary>
+      <ul class="rv-notes">
+        <li><b>2A gives up:</b> the chain is only colours, so the app can't tell you when it contradicts itself.</li>
+        <li><b>Not 2B:</b> it's powerful (the links stay drawn and contradictions get flagged) but takes five times the work, and the lines clutter boards that already have overlays.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="open">
+    <h3><b>3</b>Where does the call live while you solve together?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="A"><span><b>3A</b> Call pill <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="B"><span><b>3B</b> Video strip <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 3A:</b> the board keeps its full size; your partner shows up on the board itself, not in a box above it.
+      <span class="rv-principle">One focal point</span><span class="rv-principle">Fitts's law</span></p>
+    <details><summary>What 3A gives up, and why not 3B</summary>
+      <ul class="rv-notes">
+        <li><b>3A gives up:</b> faces are small. Video is a floating tile you can drag, and it's off by default.</li>
+        <li><b>Not 3B:</b> cells shrink from 41 to 36 px, below a comfortable finger size, for faces you rarely look at.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="4" data-status="open">
+    <h3><b>4</b>Show which player wrote each digit?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q4" value="A"><span><b>4A</b> Flash for 2 s</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q4" value="B"><span><b>4B</b> Always tinted</span></label>
+      <label><input type="radio" name="q4" value="C"><span><b>4C</b> Never</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 4A:</b> you notice your partner's moves as they happen, and the board doesn't stay two-coloured.
+      <span class="rv-principle">Visibility of system status</span></p>
+    <details><summary>More</summary>
+      <ul class="rv-notes">
+        <li>Whatever you pick, the replay always knows who wrote what.</li>
+        <li><b>Not 4B:</b> two inks compete with the setter's colours and with your own colouring.</li>
+        <li><b>Not 4C:</b> a digit appears and you can't tell who put it there or why.</li>
+      </ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · Digit, corner, centre</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">1A Mode bar ★</th><th>1B Flick keys</th></tr></thead>
+    <tbody>
+      <tr><th>Taps for one corner mark</th><td>2 (mode, digit)</td><td class="best">1 flick</td></tr>
+      <tr><th>Learnable by looking</th><td class="best">Yes, all modes visible</td><td class="worst">Needs a tutorial</td></tr>
+      <tr><th>Wrong-mode mistakes</th><td class="worst">Common</td><td>Rare, but flicks misfire</td></tr>
+      <tr><th>Key size</th><td>62 px tall</td><td class="best">70 px tall</td></tr>
+      <tr><th>Cost</th><td class="best">2 days</td><td>4 days</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>2 · Alternating colours</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">2A Alternate ★</th><th>2B Links</th></tr></thead>
+    <tbody>
+      <tr><th>Taps per chain cell</th><td class="best">1</td><td>1 drag</td></tr>
+      <tr><th>Flags contradictions</th><td class="worst">No</td><td class="best">Yes</td></tr>
+      <tr><th>Board clutter</th><td class="best">Colours only</td><td class="worst">Lines over overlays</td></tr>
+      <tr><th>Cost</th><td class="best">1 day</td><td class="worst">5 days</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>3 · The call</h2>
+  <div class="rv-strip" data-strip="3"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">3A Call pill ★</th><th>3B Video strip</th></tr></thead>
+    <tbody>
+      <tr><th>Cell size</th><td class="best">41 px</td><td class="worst">36 px</td></tr>
+      <tr><th>See partner's face</th><td>Small tile, optional</td><td class="best">Always, large</td></tr>
+      <tr><th>Partner's focus visible</th><td class="best">On the board</td><td class="best">On the board</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>4 · Who wrote what</h2>
+  <p class="rv-notes">4A: the orange 8 in <a href="#3A">3A</a> is that 2-second flash. 4B would keep it orange. 4C would draw it blue like your own.</p>
+</section>
+
+<section class="rv-view" id="1A" data-decision="1">
+  <p class="rv-lede"><b>1A Mode bar</b> · pick a mode, then tap digits; drag across the board to select · 2 days</p>
+  <div class="rv-states"><button data-state="digit">Digit, drag-select</button><button data-state="centre">Centre marks</button></div>
+  <div class="rv-state" data-state="digit">{{v1a_digit:key}}</div>
+  <div class="rv-state" data-state="centre">{{v1a_centre}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>Long-press a digit key to select every cell holding that digit (as in SudokuPad).</li>
+    <li>Tablet: the board on the left, mode bar and pad in a column on the right.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1B" data-decision="1">
+  <p class="rv-lede"><b>1B Flick keys</b> · tap a key for a digit, flick ↗ for a corner mark, flick ↓ for a centre mark · 4 days</p>
+  <div class="rv-states"><button data-state="rest">At rest</button><button data-state="flick">Flicking 7 ↗</button></div>
+  <div class="rv-state" data-state="rest">{{v1b_rest:key}}</div>
+  <div class="rv-state" data-state="flick">{{v1b_flick}}</div>
+</section>
+
+<section class="rv-view" id="2A" data-decision="2">
+  <p class="rv-lede"><b>2A Alternate toggle</b> · with Alternate on, each tap paints the opposite colour of the last · 1 day</p>
+  <div class="rv-states"><button data-state="chain">Building a chain</button><button data-state="swap">After swapping A ⇄ B</button></div>
+  <div class="rv-state" data-state="chain">{{v2a:key}}</div>
+  <div class="rv-state" data-state="swap">{{v2a_flip}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>The small numbers show the order you tapped; they fade once you leave Colour mode.</li>
+    <li>Drag-select still works: dragging paints the whole run in the current colour.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2B" data-decision="2">
+  <p class="rv-lede"><b>2B Draw links</b> · drag between cells to link them; the far end gets the opposite colour · 5 days</p>
+  <div class="rv-states"><button data-state="links">Linked chain</button><button data-state="conflict">Contradiction</button></div>
+  <div class="rv-state" data-state="links">{{v2b:key}}</div>
+  <div class="rv-state" data-state="conflict">{{v2b_conflict}}</div>
+</section>
+
+<section class="rv-view" id="3A" data-decision="3">
+  <p class="rv-lede"><b>3A Call pill</b> · the call is a pill in the top bar; Sara's selection and pings appear on the board · 1 day</p>
+  <div class="rv-states"><button data-state="ping">Sara pings a cell</button><button data-state="video">Video on</button></div>
+  <div class="rv-state" data-state="ping">{{v3a:key}}</div>
+  <div class="rv-state" data-state="video">{{v3a_video}}</div>
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>Ping: two-finger tap (or long-press with Pen) on a cell; it ripples for 2 s on both screens.</li>
+    <li>Sara's selection is a dashed orange outline; yours stays yellow. Both of you can edit at any time, no turn-taking.</li>
+    <li>Tap the pill for mute, speaker, video, and leave.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="3B" data-decision="3">
+  <p class="rv-lede"><b>3B Video strip</b> · both video tiles sit above a smaller board · 1 day</p>
+  <div class="rv-states"><button data-state="call">In a call</button></div>
+  <div class="rv-state" data-state="call">{{v3b:key}}</div>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">There's no app yet, so this round drafts one: "paper and ink". Warm paper, black grid, blue for your digits, orange for your partner, and a nine-colour palette for colouring with a dark-mode set. It uses the system UI font. Every token is marked NEW in design/_kit/kit.css and becomes the app's theme once picked.</p></details>
+  <details><summary>Regions and their limits</summary><p class="rv-notes">Phone 390×844. Top bar 52 px. Board 369 px (41 px cells) starting at y=96. Tools below the board take the remaining ~350 px. Cells under 40 px get uncomfortable to tap; that's why 3B is marked down.</p></details>
+  <details><summary>For engineering</summary><p class="rv-notes">The board is one Skia canvas: drawing layer, then colours, selection, digits, marks, then presence on top. Drag-select hit-testing runs on the UI thread (Gesture Handler + Reanimated). Presence (selection, ping) goes over the unreliable WebRTC data channel and is never logged. Edits are SolveEvents (packages/core).</p></details>
+</section>
+
+</main>

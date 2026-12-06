@@ -1,0 +1,103 @@
+/* Variant Sudoku: design system for mockups (draft 1, 2026-12-06).
+   Sources: none yet. The app has no UI code; this kit IS the first draft of
+   the app's tokens (to become packages/app/theme). Every value here is NEW.
+   Direction: paper and ink. Calm, high-contrast board; colour is reserved
+   for the solver's own marks and for the two players. Font: system UI stack
+   (no font file in the repo yet). */
+.app {
+  /* surfaces */
+  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #EEEBE4; --line: #DAD5CB;
+  /* ink */
+  --ink: #1C1A17; --ink-2: #5D5850; --ink-3: #8D877C;
+  /* board */
+  --grid-thin: #BDB6A8; --grid-thick: #1C1A17; --given: #1C1A17; --entered: #2E5C8A;
+  --select: #F3CF55; --conflict: #C0392B;
+  /* players: me and partner */
+  --me: #2E5C8A; --partner: #C4572F;
+  /* overlays (the setter's drawing defaults) */
+  --ov-thermo: #CFCAC0; --ov-whisper: #62B455; --ov-cage: #1C1A17;
+  /* solver colour palette (9, like the digit keys) */
+  --c1: #D3CEC5; --c2: #F0AE98; --c3: #F5CF7F; --c4: #BFDD98; --c5: #9FCBE3;
+  --c6: #C3B0E6; --c7: #F0ABCB; --c8: #A9DCCB; --c9: #E3D3A6;
+  /* type and shape */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+  font: 15px/1.4 var(--font-ui); color: var(--ink); background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .app {
+    --bg: #171614; --surface: #211F1C; --surface-2: #2B2925; --line: #3A3732;
+    --ink: #ECE8E0; --ink-2: #B3ADA2; --ink-3: #847E74;
+    --grid-thin: #4A463F; --grid-thick: #ECE8E0; --given: #ECE8E0; --entered: #8DB7E2;
+    --select: #8A7420; --me: #8DB7E2; --partner: #E38B67;
+    --ov-thermo: #4B4741; --ov-whisper: #4E9443; --ov-cage: #ECE8E0;
+    --c1: #4A4640; --c2: #7A4A3B; --c3: #7A6430; --c4: #4E6A33; --c5: #345F78;
+    --c6: #56467A; --c7: #7A4460; --c8: #2F6A58; --c9: #6B5F3A;
+  }
+}
+
+/* Top bar (screen chrome) */
+.app .topbar { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px; }
+.app .topbar .title { flex: 1; min-width: 0; }
+.app .topbar .title b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .topbar .title small { display: block; color: var(--ink-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .timer { font-size: 15px; color: var(--ink-2); padding: 0 6px; }
+.app .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); border-radius: var(--radius-sm); font-size: 20px; }
+
+/* Buttons and chips */
+.app .btn { height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font-ui); display: inline-flex; align-items: center; gap: 6px; }
+.app .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.app .chip { height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 500 13px var(--font-ui); display: inline-flex; align-items: center; gap: 6px; }
+.app .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Mode bar: segmented control for digit / corner / centre / colour / pen */
+.app .modebar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius); }
+.app .modebar span { height: 40px; display: grid; place-items: center; border-radius: var(--radius-sm); font: 600 13px var(--font-ui); color: var(--ink-2); }
+.app .modebar span.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+/* Digit pad */
+.app .pad { display: grid; gap: 6px; }
+.app .key { position: relative; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font: 500 26px var(--font-ui); color: var(--ink); }
+.app .key small { position: absolute; font-size: 10px; color: var(--ink-3); }
+.app .key.press { background: var(--surface-2); border-color: var(--ink-3); }
+.app .key.fn { font-size: 18px; color: var(--ink-2); background: var(--surface-2); }
+.app .swatch { width: 100%; height: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+
+/* Presence: avatars, call pill, video tile */
+.app .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-ui); color: var(--surface); }
+.app .avatar.me { background: var(--me); } .app .avatar.partner { background: var(--partner); }
+.app .pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font: 600 13px var(--font-ui); }
+.app .video { border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.app .video span { position: absolute; left: 6px; bottom: 4px; font: 600 11px var(--font-ui); color: var(--ink); background: var(--surface); padding: 1px 6px; border-radius: 99px; }
+.app .toast { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 99px; background: var(--ink); color: var(--bg); font: 600 13px var(--font-ui); }
+.app .hint { font-size: 12px; color: var(--ink-3); }
+
+/* Board (inline SVG). Classes rather than attributes so tokens apply. */
+.app .sv-bg { fill: var(--surface); }
+.app .sv-thin { stroke: var(--grid-thin); stroke-width: 1; }
+.app .sv-thick { stroke: var(--grid-thick); stroke-width: 2.5; fill: none; }
+.app .sv-thermo { stroke: var(--ov-thermo); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.app .sv-thermo-bulb { fill: var(--ov-thermo); }
+.app .sv-whisper { stroke: var(--ov-whisper); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.app .sv-cage { stroke: var(--ov-cage); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.app .sv-cage-sum { font: 700 10px var(--font-ui); fill: var(--ink); }
+.app .sv-cage-sum-bg { fill: var(--surface); }
+.app .sv-given { font: 500 26px var(--font-ui); fill: var(--given); text-anchor: middle; dominant-baseline: central; }
+.app .sv-entered { font: 400 26px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-entered.partner { fill: var(--partner); }
+.app .sv-corner { font: 500 10px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-centre { font: 500 11px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-select { fill: color-mix(in srgb, var(--select) 45%, transparent); }
+.app .sv-select-edge { stroke: var(--select); stroke-width: 4; stroke-linecap: round; fill: none; }
+.app .sv-partner-edge { stroke: var(--partner); stroke-width: 3; stroke-dasharray: 6 4; stroke-linecap: round; fill: none; }
+.app .sv-ping { stroke: var(--partner); fill: none; }
+.app .sv-link { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.app .sv-link-dot { fill: var(--ink); }
+.app .sv-order { font: 700 9px var(--font-ui); fill: var(--ink-2); }
+.app .sv-c1 { fill: var(--c1); } .app .sv-c2 { fill: var(--c2); } .app .sv-c3 { fill: var(--c3); }
+.app .sv-c4 { fill: var(--c4); } .app .sv-c5 { fill: var(--c5); } .app .sv-c6 { fill: var(--c6); }
+.app .sv-c7 { fill: var(--c7); } .app .sv-c8 { fill: var(--c8); } .app .sv-c9 { fill: var(--c9); }
+.app .bg-c2 { background: var(--c2); } .app .bg-c3 { background: var(--c3); } .app .bg-c4 { background: var(--c4); }
+.app .bg-c5 { background: var(--c5); } .app .bg-c1 { background: var(--c1); } .app .bg-c6 { background: var(--c6); }
+.app .bg-c7 { background: var(--c7); } .app .bg-c8 { background: var(--c8); } .app .bg-c9 { background: var(--c9); }
