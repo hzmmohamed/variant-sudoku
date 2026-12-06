@@ -36,6 +36,8 @@ export interface RoomOptions extends RoomHandlers {
   readonly history?: () => ReadonlyArray<SolveEvent>
   /** Look without joining (the join screen). */
   readonly peek?: boolean
+  /** Change to force a fresh connection (Try again). */
+  readonly retryKey?: number
 }
 
 export const useRoom = (options: RoomOptions) => {
@@ -52,7 +54,7 @@ export const useRoom = (options: RoomOptions) => {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
   }, [])
 
-  const inviteKey = invite ? `${invite.server}|${invite.room}|${invite.secret}` : ""
+  const inviteKey = invite ? `${invite.server}|${invite.room}|${invite.secret}|${options.retryKey ?? 0}` : ""
   useEffect(() => {
     if (!invite) {
       setStatus("off")
@@ -64,7 +66,7 @@ export const useRoom = (options: RoomOptions) => {
 
     const connect = () => {
       setStatus(attempt === 0 ? "connecting" : "reconnecting")
-      const ws = new WebSocket(roomSocketUrl(invite.server))
+      const ws = new WebSocket(roomSocketUrl(invite.server, invite.room))
       socket.current = ws
       ws.onopen = () => {
         const o = latest.current
@@ -100,6 +102,7 @@ export const useRoom = (options: RoomOptions) => {
             o.onEvents?.(msg.events)
             break
           case "PeerJoined":
+            if (msg.actor === actor) break // our own other connection, not a partner
             setPeers((ps) => [...ps.filter((p) => p.actor !== msg.actor), { actor: msg.actor, name: msg.name }])
             break
           case "PeerLeft":

@@ -241,6 +241,8 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     selectDigit,
     applyRemote,
     history,
+    /** Commit ops as one undoable step (e.g. Start over). */
+    applyOps: commit,
   }
 }
 

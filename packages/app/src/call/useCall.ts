@@ -6,12 +6,28 @@
  * any time (e.g. turning video on), and offer collisions resolve themselves
  * because exactly one side, the "polite" one, yields.
  */
+import { type IceConfig, STUN_ONLY } from "@variant-sudoku/core"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { audioRoute, playRemoteAudio, rtc } from "./rtc"
 
-// Public STUN only. Calls between two strict NATs (some mobile networks) need
-// a TURN server, configurable later (see README).
-const ICE: RTCConfiguration = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] }
+/**
+ * ICE servers from the room server's /turn endpoint: on Cloudflare that's
+ * short-lived TURN credentials, so calls work even between two phones on
+ * strict mobile networks. Falls back to public STUN after 4 s or on error.
+ */
+const fetchIce = async (server: string | undefined): Promise<RTCConfiguration> => {
+  if (!server) return STUN_ONLY as RTCConfiguration
+  try {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 4000)
+    const res = await fetch(`${server.replace(/\/+$/, "")}/turn`, { signal: ctrl.signal })
+    clearTimeout(timer)
+    const cfg = (await res.json()) as IceConfig
+    return Array.isArray(cfg.iceServers) && cfg.iceServers.length > 0 ? (cfg as RTCConfiguration) : (STUN_ONLY as RTCConfiguration)
+  } catch {
+    return STUN_ONLY as RTCConfiguration
+  }
+}
 
 type Signal = { description?: RTCSessionDescriptionInit; candidate?: RTCIceCandidateInit; hangup?: true }
 
@@ -24,9 +40,11 @@ export interface CallOptions {
   /** Whether to be in the call at all (joined with or without mic). */
   readonly enabled: boolean
   readonly sendSignal: (to: string, data: unknown) => void
+  /** Room server base URL, for ICE servers (TURN). */
+  readonly server?: string
 }
 
-export const useCall = ({ actor, peer, enabled, sendSignal }: CallOptions) => {
+export const useCall = ({ actor, peer, enabled, sendSignal, server }: CallOptions) => {
   const [status, setStatus] = useState<CallStatus>("idle")
   const [muted, setMuted] = useState(false)
   const [speaker, setSpeaker] = useState(true)
@@ -76,8 +94,9 @@ export const useCall = ({ actor, peer, enabled, sendSignal }: CallOptions) => {
             if (!ignoreOffer.current) throw e
           }
         }
-      } catch {
+      } catch (e) {
         // A failed step leaves the connection to ICE/renegotiation; status shows failures.
+        console.warn("call: signal handling failed", e)
       }
     },
     [peer, polite],
@@ -98,58 +117,65 @@ export const useCall = ({ actor, peer, enabled, sendSignal }: CallOptions) => {
       return
     }
     let disposed = false
-    const conn = new rtc.RTCPeerConnection(ICE)
-    pc.current = conn
+    let conn: RTCPeerConnection | undefined
     setStatus("connecting")
-    audioRoute.start()
-    audioRoute.speaker(true)
-    const stream = rtc.newStream()
-    conn.addEventListener("track", (ev: RTCTrackEvent) => {
-      const incoming = ev.streams[0] ?? stream
-      if (!ev.streams[0]) stream.addTrack(ev.track)
-      setRemote(incoming)
-      playRemoteAudio(incoming)
-    })
-    conn.addEventListener("icecandidate", (ev: RTCPeerConnectionIceEvent) => {
-      if (ev.candidate) signalRef.current(peer, { candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate })
-    })
-    conn.addEventListener("connectionstatechange", () => {
-      const s = conn.connectionState
-      if (s === "connected") setStatus("connected")
-      else if (s === "failed") setStatus("failed")
-      else if (s === "connecting" || s === "new") setStatus("connecting")
-    })
-    conn.addEventListener("negotiationneeded", async () => {
-      try {
-        makingOffer.current = true
-        const offer = await conn.createOffer()
-        await conn.setLocalDescription(offer)
-        signalRef.current(peer, { description: { type: conn.localDescription!.type, sdp: conn.localDescription!.sdp } })
-      } catch {
-        // retried on the next negotiationneeded
-      } finally {
-        makingOffer.current = false
-      }
-    })
-    void rtc
-      .getUserMedia({ audio: true, video: false })
-      .then((media) => {
-        if (disposed) return media.getTracks().forEach((t) => t.stop())
-        localStream.current = media
-        setLocal(media)
-        for (const track of media.getAudioTracks()) {
-          track.enabled = !mutedRef.current
-          conn.addTrack(track, media)
+    const start = async () => {
+      const ice = await fetchIce(server)
+      if (disposed) return
+      conn = new rtc.RTCPeerConnection(ice)
+      const c = conn
+      pc.current = c
+      audioRoute.start()
+      audioRoute.speaker(true)
+      const stream = rtc.newStream()
+      c.addEventListener("track", (ev: RTCTrackEvent) => {
+        const incoming = ev.streams[0] ?? stream
+        if (!ev.streams[0]) stream.addTrack(ev.track)
+        setRemote(incoming)
+        playRemoteAudio(incoming)
+      })
+      c.addEventListener("icecandidate", (ev: RTCPeerConnectionIceEvent) => {
+        if (ev.candidate) signalRef.current(peer, { candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate })
+      })
+      c.addEventListener("connectionstatechange", () => {
+        const s = c.connectionState
+        if (s === "connected") setStatus("connected")
+        else if (s === "failed") setStatus("failed")
+        else if (s === "connecting" || s === "new") setStatus("connecting")
+      })
+      c.addEventListener("negotiationneeded", async () => {
+        try {
+          makingOffer.current = true
+          const offer = await c.createOffer()
+          await c.setLocalDescription(offer)
+          signalRef.current(peer, { description: { type: c.localDescription!.type, sdp: c.localDescription!.sdp } })
+        } catch (e) {
+          console.warn("call: offer failed", e)
+        } finally {
+          makingOffer.current = false
         }
       })
-      .catch(() => {
-        // No microphone permission: stay in the call as a listener.
-        // A receive-only transceiver still lets the partner's audio in.
-        conn.addTransceiver("audio", { direction: "recvonly" })
-      })
-    const queued = pendingSignals.current.filter((q) => q.from === peer)
-    pendingSignals.current = []
-    for (const q of queued) void handleSignal(q.from, q.data)
+      void rtc
+        .getUserMedia({ audio: true, video: false })
+        .then((media) => {
+          if (disposed) return media.getTracks().forEach((t) => t.stop())
+          localStream.current = media
+          setLocal(media)
+          for (const track of media.getAudioTracks()) {
+            track.enabled = !mutedRef.current
+            c.addTrack(track, media)
+          }
+        })
+        .catch(() => {
+          // No microphone permission: stay in the call as a listener.
+          // A receive-only transceiver still lets the partner's audio in.
+          c.addTransceiver("audio", { direction: "recvonly" })
+        })
+      const queued = pendingSignals.current.filter((q) => q.from === peer)
+      pendingSignals.current = []
+      for (const q of queued) void handleSignal(q.from, q.data)
+    }
+    void start()
     return () => {
       disposed = true
       signalRef.current(peer, { hangup: true })
@@ -159,7 +185,7 @@ export const useCall = ({ actor, peer, enabled, sendSignal }: CallOptions) => {
       setRemote(undefined)
       setVideoOn(false)
       playRemoteAudio(undefined)
-      conn.close()
+      conn?.close()
       pc.current = undefined
       audioRoute.stop()
     }

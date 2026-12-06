@@ -39,6 +39,8 @@ can replay it and see its arc: where it was hard and where it broke open.
   - Calls use react-native-webrtc.
 - `packages/server`: the room server (Node + ws). It stores and relays each
   room's events and the call signalling, and serves the invite page.
+- `packages/worker`: the same room server on Cloudflare (Worker + Durable
+  Objects + TURN), deployed with Alchemy.
 - `design/`: mockups and design decisions, round by round.
 - `docs/research/`: the landscape and the stack choice.
 
@@ -71,7 +73,59 @@ EXPO_PUBLIC_ROOM_SERVER=https://your-room-server.example pnpm android:apk
 `EXPO_PUBLIC_ROOM_SERVER` is only the default. Anyone can change the server
 under Settings (⚙ in the library).
 
-## Room server
+## Deploy on Cloudflare (Alchemy)
+
+`packages/worker` deploys everything as **one Worker** with
+[Alchemy v2](https://alchemy.run):
+- **Rooms:** one SQLite Durable Object per room, with hibernating WebSockets.
+- **Invite pages** at `/j/…`, each offering "open in the app" or "join in this
+  browser".
+- **`/turn`:** short-lived TURN credentials from a Cloudflare Realtime TURN
+  key, so calls connect even on strict mobile networks.
+- **The web app** as static assets.
+
+```sh
+cd packages/worker
+npx alchemy profile edit --profile default --add Cloudflare   # once: OAuth or API token
+pnpm cf:deploy                                                # builds the web app, deploys stage "prod", prints the URL
+pnpm cf:destroy                                               # removes the stage
+```
+
+Then build the APK against it: `EXPO_PUBLIC_ROOM_SERVER=<printed url> pnpm android:apk`.
+
+To run it locally in workerd without a Cloudflare account:
+`pnpm build:web && node scripts-local.mjs` (serves on http://127.0.0.1:8788).
+
+## CI/CD
+
+- `.github/workflows/ci.yml` runs on every push: the Nix dev shell, then
+  `pnpm check`. On pull requests it also builds the APK (debug-signed) and
+  attaches it as an artifact.
+- `.github/workflows/release.yml` runs on every merge to `main`:
+  1. Deploys the Cloudflare stack (`alchemy deploy --stage prod`).
+  2. Builds a signed APK pointing at the deployed URL.
+  3. Publishes it as the `latest` GitHub release, which phones download.
+
+One-time setup:
+
+```sh
+# Cloudflare: an API token that can edit Workers, Durable Objects, R2 and Calls.
+gh secret set CLOUDFLARE_API_TOKEN
+gh secret set CLOUDFLARE_ACCOUNT_ID
+# Signing key: creates ~/.config/variant-sudoku/release.jks and sets the VS_* secrets.
+nix develop .#mobile -c scripts/make-signing-key.sh
+# Optional: the room server the APK uses, if it isn't the workers.dev URL.
+gh variable set ROOM_SERVER_URL --body https://rooms.example.org
+```
+
+## Feedback
+
+The app sends feedback to its room server: `POST /feedback`, one entry per
+id, so the optional note updates the rating's entry. On Cloudflare, entries
+land in the stack's R2 bucket as `feedback/<date>/<id>.json`. The
+self-hosted server writes them to `DATA_DIR/feedback/`.
+
+## Room server (self-hosted)
 
 ```sh
 cd packages/server
@@ -85,10 +139,9 @@ PORT=8787 DATA_DIR=./rooms node dist/server.mjs
 - Invite links look like `https://<server>/j/<room>?k=<secret>`.
 - The server keeps only a hash of the secret.
 - Rooms are saved as JSON files in `DATA_DIR`.
-- **Calls**: the call is peer to peer and uses Google's public STUN servers
-  only. Two phones that are both behind strict NATs (some mobile carriers)
-  need a TURN relay, which isn't wired in yet. The board still syncs through
-  the room server either way.
+- **Calls**: the call is peer to peer. The self-hosted server hands out public
+  STUN only, or anything you set in `ICE_SERVERS` (JSON). The Cloudflare
+  deployment adds TURN.
 
 ## Notes
 

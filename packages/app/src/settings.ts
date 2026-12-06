@@ -4,10 +4,16 @@
  */
 import { randomId } from "@variant-sudoku/core"
 import { useCallback, useEffect, useState } from "react"
+import { Platform } from "react-native"
 import { store } from "./storage/store"
 import type { Settings } from "./storage/types"
 
-const DEFAULT_SERVER = process.env.EXPO_PUBLIC_ROOM_SERVER ?? ""
+// Build-time default; the web app served by the room server uses its own origin.
+const DEFAULT_SERVER =
+  process.env.EXPO_PUBLIC_ROOM_SERVER ||
+  (Platform.OS === "web" && typeof location !== "undefined" && location.protocol.startsWith("http") ? location.origin : "")
+
+const DEFAULTS = { showClock: true, idlePause: true, screenshotNudge: true, haptics: true }
 
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings | undefined>()
@@ -18,8 +24,10 @@ export const useSettings = () => {
     const load = async (): Promise<Settings> => {
       const saved = await store.getSettings().catch(() => ({}) as Partial<Settings>)
       const full: Settings = {
+        ...DEFAULTS,
+        ...saved,
         name: saved.name ?? "",
-        server: saved.server ?? DEFAULT_SERVER,
+        server: saved.server || DEFAULT_SERVER,
         actor: saved.actor ?? randomId(12),
       }
       if (!saved.actor) await store.putSettings(full)
@@ -28,7 +36,7 @@ export const useSettings = () => {
     load()
       .catch((e: unknown) => {
         console.error("settings: falling back to defaults", e)
-        return { name: "", server: DEFAULT_SERVER, actor: `device-${Date.now().toString(36)}` }
+        return { ...DEFAULTS, name: "", server: DEFAULT_SERVER, actor: `device${Date.now().toString(36)}` }
       })
       .then(setSettings)
   }, [])

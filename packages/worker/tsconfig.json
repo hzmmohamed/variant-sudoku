@@ -1,0 +1,5 @@
+{
+  "extends": "../core/tsconfig.json",
+  "compilerOptions": { "types": ["@cloudflare/workers-types"], "lib": ["es2023"], "allowImportingTsExtensions": true },
+  "include": ["src", "test", "alchemy.run.ts"]
+}

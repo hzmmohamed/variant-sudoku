@@ -19,6 +19,10 @@ export interface SavedPuzzle {
   readonly elapsedMs?: number
   /** The shared room this puzzle is solved in, if any. */
   readonly invite?: Invite
+  /** The rules were shown once (first open opens them with "Start solving"). */
+  readonly rulesSeen?: boolean
+  /** Partner names seen in the room, for the solved panel and story. */
+  readonly partnerNames?: Readonly<Record<string, string>>
 }
 
 export interface Settings {
@@ -28,12 +32,21 @@ export interface Settings {
   readonly server: string
   /** This device's stable id in solve logs and rooms. */
   readonly actor: string
+  readonly showClock: boolean
+  /** Pause after 5 minutes without a touch. */
+  readonly idlePause: boolean
+  /** Offer a share card after a screenshot. */
+  readonly screenshotNudge: boolean
+  readonly haptics: boolean
+  /** Feedback that couldn't be sent yet (retried on start). */
+  readonly pendingFeedback?: ReadonlyArray<string>
 }
 
 export interface Store {
   readonly list: () => Promise<Array<SavedPuzzle>>
   readonly get: (id: string) => Promise<SavedPuzzle | undefined>
   readonly put: (saved: SavedPuzzle) => Promise<void>
+  readonly remove: (id: string) => Promise<void>
   readonly getSettings: () => Promise<Partial<Settings>>
   readonly putSettings: (settings: Settings) => Promise<void>
 }

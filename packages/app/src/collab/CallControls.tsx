@@ -1,34 +1,48 @@
 /**
- * Call UI (decision 3A): a pill in the top bar showing the partner and the
- * mic state; tapping it opens controls (mute, speaker, video, leave). Video
- * is off by default and shows as a small floating tile when on.
+ * Call UI (decision 3A, design/ux-audit §3 Together).
+ * - CallPill: compact (avatar + mic glyph) in the top bar. Tap: call sheet.
+ *   Long-press: toggle mute.
+ * - CallSheet: three round toggles labelled with their current state, a
+ *   "Join the call" button when not in it, the invite row, and a two-step
+ *   "Leave the room".
+ * - VideoTile: draggable, springs to the nearest corner; tap swaps views.
  */
 import type { Peer } from "@variant-sudoku/core"
-import { Pressable, StyleSheet, Text, View } from "react-native"
-import type { RoomStatus } from "../room/useRoom"
-import type { Theme } from "../theme"
+import { useState } from "react"
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated"
 import { VideoView } from "../call/rtc"
 import type { Call } from "../call/useCall"
+import type { RoomStatus } from "../room/useRoom"
+import type { Theme } from "../theme"
+import { Sheet } from "../ui/Sheet"
+import { Button, Row } from "../ui/kit"
 
-export function CallPill({ theme, peers, call, status, onPress }: { theme: Theme; peers: ReadonlyArray<Peer>; call: Call; status: RoomStatus; onPress: () => void }) {
-  const s = styles(theme)
+export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<Peer>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
   const peer = peers[0]
-  const label = status !== "connected" ? (status === "error" ? "Room error" : "Connecting…") : peer ? peer.name || "Partner" : "Waiting…"
-  const mic = call.status === "idle" ? "" : call.muted ? " · 🔇" : " · 🎙"
+  const connecting = status !== "connected"
+  const label = connecting ? "Connecting to the room" : peer ? `Solving with ${peer.name || "your partner"}${call.muted ? ", muted" : ""}` : "Waiting for your friend"
   return (
-    <Pressable onPress={onPress} style={s.pill} accessibilityRole="button" accessibilityLabel="Call controls">
-      <View style={[s.avatar, { backgroundColor: peer ? theme.partner : theme.ink3 }]}>
-        <Text style={s.avatarText}>{(peer?.name || "·").slice(0, 1).toUpperCase()}</Text>
+    <Pressable
+      onPress={onPress}
+      onLongPress={inCall && peer ? onToggleMute : undefined}
+      style={[styles.pill, { borderColor: theme.line, backgroundColor: theme.surface }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint="Opens call controls. Hold to mute."
+    >
+      <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3 }]}>
+        <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 12 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
       </View>
-      <Text style={s.pillText} numberOfLines={1}>
-        {label}
-        {mic}
-      </Text>
+      {peer && inCall && <Text style={{ fontSize: 14, color: call.muted ? theme.partner : theme.ink, textDecorationLine: call.muted ? "line-through" : "none" }}>🎙</Text>}
     </Pressable>
   )
 }
 
 interface SheetProps {
+  readonly open: boolean
+  readonly onClose: () => void
   readonly theme: Theme
   readonly call: Call
   readonly inCall: boolean
@@ -36,73 +50,104 @@ interface SheetProps {
   readonly onJoinCall: () => void
   readonly onInvite: () => void
   readonly onLeave: () => void
-  readonly onClose: () => void
 }
 
-export function CallSheet({ theme, call, inCall, peers, onJoinCall, onInvite, onLeave, onClose }: SheetProps) {
-  const s = styles(theme)
-  const statusText =
-    peers.length === 0 ? "Nobody else is here yet." : !inCall ? "Not in the call." : call.status === "connected" ? `In a call with ${peers[0]!.name || "your partner"}.` : call.status === "failed" ? "The call couldn't connect (network blocks a direct link)." : "Connecting the call…"
-  const button = (label: string, onPress: () => void, on = false) => (
-    <Pressable onPress={onPress} style={[s.btn, on && s.btnOn]}>
-      <Text style={[s.btnText, on && s.btnTextOn]}>{label}</Text>
+export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCall, onInvite, onLeave }: SheetProps) {
+  const peer = peers[0]
+  const title = peer ? `With ${peer.name || "your partner"}` : "Solving together"
+  const status = !peer
+    ? "Nobody else is here yet."
+    : !inCall
+      ? "You're not in the call."
+      : call.status === "connected"
+        ? "In a call."
+        : call.status === "failed"
+          ? "The call couldn't connect. You can still solve together."
+          : "Connecting the call…"
+  const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false) => (
+    <Pressable onPress={onPress} style={{ alignItems: "center", gap: 6, flex: 1 }} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label}>
+      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.line, backgroundColor: theme.surface }]}>
+        <Text style={{ fontSize: 22, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
+      </View>
+      <Text style={{ fontSize: 12, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
     </Pressable>
   )
   return (
-    <View style={s.scrim}>
-      <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close call controls" />
-      <View style={s.sheet}>
-        <View style={s.grabber} />
-        <Text style={s.h3}>Solving together</Text>
-        <Text style={s.hint}>{statusText}</Text>
-        {inCall ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {button(call.muted ? "Unmute" : "Mute", call.toggleMute, call.muted)}
-            {button(call.speaker ? "Speaker on" : "Speaker off", call.toggleSpeaker, call.speaker)}
-            {button(call.videoOn ? "Video on" : "Video off", () => void call.toggleVideo(), call.videoOn)}
-          </View>
-        ) : (
-          peers.length > 0 && button("Join the call", onJoinCall)
-        )}
-        {button("Invite someone", onInvite)}
-        <Pressable onPress={onLeave} style={[s.btn, { borderColor: theme.partner }]}>
-          <Text style={[s.btnText, { color: theme.partner }]}>Leave the room</Text>
-        </Pressable>
-        <Text style={s.hint}>Leaving keeps the puzzle and everything on it in your library.</Text>
+    <Sheet open={open} onClose={onClose} theme={theme} title={title}>
+      <Text style={{ fontSize: 14, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
+      {inCall ? (
+        <View style={{ flexDirection: "row", marginBottom: 12 }}>
+          {toggle(call.muted ? "Muted" : "Mic on", "🎙", !call.muted, call.toggleMute, call.muted)}
+          {toggle(call.speaker ? "Speaker" : "Earpiece", "🔊", call.speaker, call.toggleSpeaker)}
+          {toggle(call.videoOn ? "Camera on" : "Camera off", "📷", call.videoOn, () => void call.toggleVideo())}
+        </View>
+      ) : (
+        peer && <Button theme={theme} label="Join the call" onPress={onJoinCall} style={{ marginBottom: 12 }} />
+      )}
+      <Row theme={theme} label="Invite link" onPress={onInvite} right={<Text style={{ color: theme.ink3 }}>›</Text>} />
+      <View style={{ marginTop: 16 }}>
+        <Row theme={theme} label="Leave the room" danger confirm="Tap again to leave" onPress={onLeave} />
+        <Text style={{ fontSize: 12, color: theme.ink3, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
       </View>
-    </View>
+    </Sheet>
   )
 }
 
-/** Floating video tile: your partner's camera (or yours, small, while waiting). */
-export function VideoTile({ theme, call }: { theme: Theme; call: Call }) {
-  const s = styles(theme)
-  if (!call.hasRemoteVideo && !call.videoOn) return null
-  return (
-    <View style={s.tile} pointerEvents="none">
-      {call.hasRemoteVideo && call.remote ? (
-        <VideoView stream={call.remote} style={{ flex: 1 }} />
-      ) : call.local ? (
-        <VideoView stream={call.local} mirror style={{ flex: 1 }} />
-      ) : null}
-    </View>
-  )
-}
-
-const styles = (t: Theme) =>
-  StyleSheet.create({
-    pill: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, paddingLeft: 4, paddingRight: 10, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, maxWidth: 160 },
-    avatar: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-    avatarText: { color: t.surface, fontWeight: "700", fontSize: 12 },
-    pillText: { fontSize: 13, fontWeight: "600", color: t.ink, flexShrink: 1 },
-    scrim: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(28,26,23,0.28)", justifyContent: "flex-end" },
-    sheet: { backgroundColor: t.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, borderWidth: 1, borderColor: t.line, padding: 16, paddingTop: 8, gap: 10 },
-    grabber: { width: 36, height: 4, borderRadius: 99, backgroundColor: t.line, alignSelf: "center", marginBottom: 6 },
-    h3: { fontSize: 16, fontWeight: "700", color: t.ink },
-    hint: { fontSize: 12, color: t.ink3 },
-    btn: { height: 44, paddingHorizontal: 16, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
-    btnOn: { backgroundColor: t.ink, borderColor: t.ink },
-    btnText: { fontSize: 15, fontWeight: "600", color: t.ink },
-    btnTextOn: { color: t.bg },
-    tile: { position: "absolute", right: 12, bottom: 12, width: 96, height: 128, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.surface2 },
+/** Partner's camera (or yours while waiting); drag it to any corner. */
+export function VideoTile({ theme, call, hidden, top }: { theme: Theme; call: Call; hidden: boolean; top: number }) {
+  const { width, height } = useWindowDimensions()
+  const [self, setSelf] = useState(false)
+  const W = 88
+  const H = 117
+  const corners: ReadonlyArray<readonly [number, number]> = [
+    [12, top + 12],
+    [width - W - 12, top + 12],
+    [12, height - H - 24],
+    [width - W - 12, height - H - 24],
+  ]
+  const x = useSharedValue(corners[2]![0])
+  const y = useSharedValue(corners[2]![1])
+  const sx = useSharedValue(0)
+  const sy = useSharedValue(0)
+  const pan = usePanGesture({
+    onBegin: () => {
+      "worklet"
+      sx.value = x.value
+      sy.value = y.value
+    },
+    onUpdate: (e) => {
+      "worklet"
+      x.value = sx.value + e.translationX
+      y.value = sy.value + e.translationY
+    },
+    onDeactivate: (e) => {
+      "worklet"
+      const px = x.value + e.velocityX * 0.15
+      const py = y.value + e.velocityY * 0.15
+      let best = corners[0]!
+      for (const c of corners) if ((c[0] - px) ** 2 + (c[1] - py) ** 2 < (best[0] - px) ** 2 + (best[1] - py) ** 2) best = c
+      x.value = withSpring(best[0], { damping: 28, stiffness: 320 })
+      y.value = withSpring(best[1], { damping: 28, stiffness: 320 })
+    },
   })
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }] }))
+  if (hidden || (!call.hasRemoteVideo && !call.videoOn)) return null
+  const showSelf = self || !call.hasRemoteVideo
+  const stream = showSelf ? call.local : call.remote
+  return (
+    <GestureDetector gesture={pan}>
+      <Animated.View style={[styles.tile, { width: W, height: H, borderColor: theme.line, backgroundColor: theme.surface2 }, style]}>
+        <Pressable style={{ flex: 1 }} onPress={() => setSelf(!self)} accessibilityLabel="Swap video">
+          {stream && <VideoView stream={stream} mirror={showSelf} style={{ flex: 1 }} />}
+        </Pressable>
+      </Animated.View>
+    </GestureDetector>
+  )
+}
+
+const styles = StyleSheet.create({
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingLeft: 4, paddingRight: 8, borderRadius: 99, borderWidth: 1, minWidth: 44 },
+  avatar: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  round: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  tile: { position: "absolute", left: 0, top: 0, borderRadius: 12, overflow: "hidden", borderWidth: 1 },
+})
