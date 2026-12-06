@@ -101,3 +101,27 @@
 .app .bg-c2 { background: var(--c2); } .app .bg-c3 { background: var(--c3); } .app .bg-c4 { background: var(--c4); }
 .app .bg-c5 { background: var(--c5); } .app .bg-c1 { background: var(--c1); } .app .bg-c6 { background: var(--c6); }
 .app .bg-c7 { background: var(--c7); } .app .bg-c8 { background: var(--c8); } .app .bg-c9 { background: var(--c9); }
+
+/* Sheets, lists, inputs (round 2: library, rules, invite) */
+.app .sheet { background: var(--surface); border-top-left-radius: 16px; border-top-right-radius: 16px; border: 1px solid var(--line); padding: 8px 16px 16px; }
+.app .grabber { width: 36px; height: 4px; border-radius: 99px; background: var(--line); margin: 0 auto 10px; }
+.app .sheet h3 { margin: 0 0 6px; font-size: 16px; }
+.app .rules { font-size: 14px; line-height: 1.45; color: var(--ink); }
+.app .rules b { font-size: 12px; letter-spacing: .04em; color: var(--ink-2); }
+.app .input { height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); padding: 0 12px; display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 15px; }
+.app .input.filled { color: var(--ink); }
+.app .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.app .row .thumb { width: 52px; height: 52px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); flex: none; overflow: hidden; }
+.app .row .meta { flex: 1; min-width: 0; }
+.app .row .meta b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .row .meta small { color: var(--ink-2); font-size: 12px; }
+.app .badge { font: 600 11px var(--font-ui); padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); }
+.app .badge.together { background: color-mix(in srgb, var(--partner) 16%, transparent); color: var(--partner); }
+.app .badge.done { background: color-mix(in srgb, var(--me) 14%, transparent); color: var(--me); }
+.app .h1 { font-size: 24px; font-weight: 700; margin: 0; }
+.app .section { font: 600 12px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 2px; }
+.app .code { font: 700 34px ui-monospace, monospace; letter-spacing: .18em; text-align: center; color: var(--ink); }
+.app .scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.app .fab { width: 56px; height: 56px; border-radius: 16px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 28px; }
+.app .qr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.app .qr i { display: block; background: var(--ink); }
