@@ -1,0 +1,26 @@
+name: Android build runner
+description: >
+  Make room on a hosted runner for a React Native release build: free disk,
+  add swap, cap Gradle/CMake parallelism. Build steps run res-log.sh in the
+  background, so a silent runner kill (out of memory or disk) leaves a trace.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -x
+        df -h / /mnt || true; free -m
+        # ~30 GB of preinstalled toolchains we don't use.
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+          /opt/hostedtoolcache /usr/share/swift /usr/local/share/boost /usr/local/julia* \
+          /usr/local/share/powershell /usr/share/miniconda /opt/az /opt/microsoft || true
+        sudo docker image prune --all --force >/dev/null 2>&1 || true
+        # Swap: clang (C++ of Skia, Reanimated, WebRTC) + Gradle + Metro peak above 16 GB.
+        sudo swapoff -a || true
+        sudo rm -f /mnt/swapfile /swapfile
+        if sudo fallocate -l 12G /mnt/swapfile 2>/dev/null; then sw=/mnt/swapfile; else sudo fallocate -l 8G /swapfile; sw=/swapfile; fi
+        sudo chmod 600 $sw && sudo mkswap $sw >/dev/null && sudo swapon $sw
+        mkdir -p ~/.gradle
+        printf 'org.gradle.workers.max=2\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx1g\norg.gradle.daemon=false\n' >> ~/.gradle/gradle.properties
+        echo "CMAKE_BUILD_PARALLEL_LEVEL=2" >> "$GITHUB_ENV"
+        df -h / /mnt || true; free -m
