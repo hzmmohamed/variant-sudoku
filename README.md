@@ -109,7 +109,9 @@ To run it locally in workerd without a Cloudflare account:
 One-time setup:
 
 ```sh
-# Cloudflare: an API token that can edit Workers, Durable Objects, R2 and Calls.
+# Cloudflare: an API token (Account scope) with Workers Scripts: Edit, Workers R2 Storage: Edit,
+# Secrets Store: Edit (Alchemy keeps its state in a Worker with Secrets Store secrets),
+# Calls/Realtime: Edit, Account Settings: Read.
 gh secret set CLOUDFLARE_API_TOKEN
 gh secret set CLOUDFLARE_ACCOUNT_ID
 # Signing key: creates ~/.config/variant-sudoku/release.jks and sets the VS_* secrets.
