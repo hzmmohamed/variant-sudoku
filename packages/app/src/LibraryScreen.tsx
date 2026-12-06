@@ -135,7 +135,7 @@ export function LibraryScreen(props: Props) {
   const empty = puzzles.length === 0
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 80, maxWidth: 640, width: "100%", alignSelf: "center" }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 14 }}>
           <Text style={[s.h1, { flex: 1 }]}>Puzzles</Text>

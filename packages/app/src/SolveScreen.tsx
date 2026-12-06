@@ -466,7 +466,7 @@ export function SolveScreen(props: Props) {
   ]
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }} onTouchStart={touch}>
+    <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }} onTouchStart={touch}>
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 8, maxWidth: tablet ? undefined : 600, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
           <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back to puzzles">
@@ -533,8 +533,8 @@ export function SolveScreen(props: Props) {
           snapPoints={[toolsH + PEEK + 56, 0.88]}
           initialSnap={rulesSnap}
           onSnap={(i) => (setRulesSnap(i), setRulesOpen(true))}
-          {...(rulesFirst ? { footer: <Button theme={theme} label="Start solving" onPress={closeRules} /> } : {})}
         >
+          {rulesFirst && <Button theme={theme} label="Start solving" onPress={closeRules} style={{ marginBottom: 12 }} />}
           {rulesBody}
         </Sheet>
       )}

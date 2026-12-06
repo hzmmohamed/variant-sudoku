@@ -116,7 +116,7 @@ export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; 
   const elapsed = saved.elapsedMs ?? arc.totalMs
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 4, paddingBottom: insets.bottom + 24, maxWidth: 640, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
           <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back">

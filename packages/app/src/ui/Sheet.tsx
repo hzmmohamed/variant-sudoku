@@ -50,7 +50,10 @@ export interface SheetProps {
   /** Content of the peek bar (docked sheets). */
   readonly peekContent?: ReactNode
   readonly headerRight?: ReactNode
-  /** Pinned under the content, above the bottom inset. */
+  /**
+   * Pinned under the content, above the bottom inset. Visible at the highest
+   * snap only (the panel is sized for it); use with single-snap sheets.
+   */
   readonly footer?: ReactNode
   readonly keyboard?: "lift" | "none"
   /** Wrap children in a ScrollView (default true). */
