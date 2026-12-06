@@ -37,6 +37,16 @@
   }
 }
 
+/* Brand (design/branding, round 1). Fixed colours for the launcher icon and
+   splash: they do not follow dark mode. Values are the light theme's own
+   (packages/app/src/theme.ts light.bg/ink/select/me/partner). NEW as tokens.
+   --wall-*: a stand-in phone wallpaper, mockups only. NEW. */
+.app {
+  --brand-paper: #F6F4EF; --brand-ink: #1C1A17; --brand-yellow: #F3CF55;
+  --brand-blue: #2E5C8A; --brand-clay: #C4572F; --brand-grid: #BDB6A8;
+  --wall-1: #3B4A5C; --wall-2: #6F5B4E;
+}
+
 /* Top bar (screen chrome) */
 .app .topbar { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px; }
 .app .topbar .title { flex: 1; min-width: 0; }
