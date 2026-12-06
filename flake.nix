@@ -35,7 +35,8 @@
       # Android builds: nix develop --profile .direnv/mobile-profile .#mobile
       # (--profile keeps the unfree SDK, which isn't in cache.nixos.org, safe from GC).
       mobile = pkgs.mkShell {
-        packages = [pkgs.nodejs_24 pkgs.pnpm pkgs.jdk17 android.androidsdk];
+        # ccache: CI puts it in front of the NDK clang (.github/actions/android-runner).
+        packages = [pkgs.nodejs_24 pkgs.pnpm pkgs.jdk17 android.androidsdk pkgs.ccache];
         ANDROID_HOME = sdk;
         ANDROID_SDK_ROOT = sdk;
         JAVA_HOME = pkgs.jdk17.home;
