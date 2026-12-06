@@ -19,6 +19,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 import { JoinScreen } from "./collab/JoinScreen"
 import { baseContext, flushFeedback } from "./feedback"
 import { LibraryScreen } from "./LibraryScreen"
+import { IntroScreen } from "./onboarding/IntroScreen"
 import { thermalDrift } from "./puzzles/thermalDrift"
 import { useSettings } from "./settings"
 import { FeedbackSheet } from "./sheets/FeedbackSheet"
@@ -109,8 +110,10 @@ function Shell() {
     const merged = [...base.events, ...events.filter((e) => !known.has(`${e.stamp.t}|${e.stamp.actor}`))]
     const saved: SavedPuzzle = { ...base, invite, events: merged, updatedAt: Date.now() }
     await store.put(saved)
+    // Arriving through an invite skips the cards; the tips still come on this board.
+    update({ introSeen: true })
     setRoute({ _tag: "Solve", saved, joinWithMic: withMic })
-  }, [])
+  }, [update])
 
   const handleLink = useCallback(
     (url: string | null) => {
@@ -159,7 +162,9 @@ function Shell() {
   return (
     <>
       <StatusBar style={theme === dark ? "light" : "dark"} />
-      {route._tag === "Solve" ? (
+      {route._tag === "Library" && !settings.introSeen ? (
+        <IntroScreen theme={theme} demo={thermalDrift} onDone={() => update({ introSeen: true })} />
+      ) : route._tag === "Solve" ? (
         <SolveScreen
           key={route.saved.id + (route.saved.invite?.room ?? "")}
           saved={route.saved}
@@ -172,6 +177,7 @@ function Shell() {
           onOpenSettings={() => setSettingsOpen(true)}
           onName={(name) => update({ name })}
           queueFeedback={queueFeedback}
+          onTipsSeen={() => update({ tipsSeen: true })}
         />
       ) : route._tag === "Story" ? (
         <StoryScreen saved={route.saved} theme={theme} me={settings.actor} onBack={() => setRoute(route.back)} />
@@ -210,6 +216,11 @@ function Shell() {
         theme={theme}
         settings={settings}
         onSave={update}
+        onReplayGuide={() => {
+          setSettingsOpen(false)
+          update({ introSeen: false, tipsSeen: false })
+          setRoute({ _tag: "Library" })
+        }}
         onFeedback={() => {
           setSettingsOpen(false)
           setTimeout(() => setFeedbackOpen(true), 180)

@@ -38,6 +38,10 @@ export interface Settings {
   /** Offer a share card after a screenshot. */
   readonly screenshotNudge: boolean
   readonly haptics: boolean
+  /** The first-launch cards were shown (design/onboarding). */
+  readonly introSeen?: boolean
+  /** The first-puzzle tips were shown. */
+  readonly tipsSeen?: boolean
   /** Feedback that couldn't be sent yet (retried on start). */
   readonly pendingFeedback?: ReadonlyArray<string>
 }
