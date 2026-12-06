@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Build Cellmates' own F-Droid repo from release APKs.
 #
-#   scripts/fdroid-repo.sh <dir with cellmates-*.apk> <site dir> <site url>
+#   scripts/fdroid-repo.sh <dir with cellmates-*.apk> <site dir> <server url>
 #
-# Writes <site>/fdroid/repo (the repo F-Droid clients add) and <site>/index.html
-# (how to add it). The index is signed with the app's release key (the VS_*
+# Writes <site>/fdroid/repo (the repo F-Droid clients add) and
+# <site>/fdroid/index.html + icon.png (how to add it); the Worker serves
+# <site>/fdroid as <server>/fdroid/ from R2. The index is signed with the app's release key (the VS_*
 # secrets from scripts/make-signing-key.sh), so the repo fingerprint is the
 # APK signer's. Needs fdroidserver and keytool on PATH.
 set -euo pipefail
@@ -47,6 +48,6 @@ mkdir -p "$site/fdroid"
 rm -rf "$site/fdroid/repo"
 cp -r "$work/repo" "$site/fdroid/repo"
 add="$url/fdroid/repo?fingerprint=$fp"
-sed -e "s|@ADD@|$add|g" -e "s|@FP@|$fp|g" -e "s|@REPO@|$url/fdroid/repo|g" "$root/fdroid/index.html" > "$site/index.html"
-cp "$root/packages/app/assets/icon.png" "$site/icon.png"
+sed -e "s|@ADD@|$add|g" -e "s|@FP@|$fp|g" -e "s|@REPO@|$url/fdroid/repo|g" "$root/fdroid/index.html" > "$site/fdroid/index.html"
+cp "$root/packages/app/assets/icon.png" "$site/fdroid/icon.png"
 echo "F-Droid repo: $add"

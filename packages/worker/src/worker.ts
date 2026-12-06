@@ -6,10 +6,12 @@
  *   /turn           short-lived Cloudflare TURN credentials for calls
  *   /feedback       POST: app feedback, stored as JSON in R2
  *   /health         liveness
+ *   /fdroid/…       our F-Droid repo and its landing page, from R2
  *   anything else   the web app (static assets, served before the Worker)
  */
 import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
 import { DurableObject } from "cloudflare:workers"
+import { serveFdroid } from "./fdroid"
 import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
 
 export interface Env {
@@ -17,6 +19,7 @@ export interface Env {
   readonly TURN_KEY_ID?: string
   readonly TURN_KEY?: string
   readonly FEEDBACK?: R2Bucket
+  readonly FDROID?: R2Bucket
 }
 
 const ROOM_ID = /^[a-z0-9]{6,32}$/
@@ -41,6 +44,7 @@ export default {
     if (url.pathname === "/turn") return turn(env)
     if (url.pathname === "/feedback") return feedback(request, env)
     if (url.pathname === "/health") return new Response("ok\n")
+    if (url.pathname === "/fdroid" || url.pathname.startsWith("/fdroid/")) return serveFdroid(request, url, env.FDROID)
     return new Response("not found\n", { status: 404 })
   },
 } satisfies ExportedHandler<Env>
