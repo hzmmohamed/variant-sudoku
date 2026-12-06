@@ -1,4 +1,4 @@
-import type { Puzzle, SolveEvent } from "@variant-sudoku/core"
+import type { Invite, Puzzle, SolveEvent } from "@variant-sudoku/core"
 
 /**
  * A puzzle in the library, with everything written on it.
@@ -15,12 +15,27 @@ export interface SavedPuzzle {
   /** Cells holding a digit (givens included), for the library's progress line. */
   readonly filled: number
   readonly solved: boolean
+  /** Active solving time on this device. */
+  readonly elapsedMs?: number
+  /** The shared room this puzzle is solved in, if any. */
+  readonly invite?: Invite
+}
+
+export interface Settings {
+  /** Shown to your partner. */
+  readonly name: string
+  /** Room server base URL; empty means solving together is off. */
+  readonly server: string
+  /** This device's stable id in solve logs and rooms. */
+  readonly actor: string
 }
 
 export interface Store {
   readonly list: () => Promise<Array<SavedPuzzle>>
   readonly get: (id: string) => Promise<SavedPuzzle | undefined>
   readonly put: (saved: SavedPuzzle) => Promise<void>
+  readonly getSettings: () => Promise<Partial<Settings>>
+  readonly putSettings: (settings: Settings) => Promise<void>
 }
 
 /** Stable id for a puzzle: from its link when it has one, so re-importing reopens it. */

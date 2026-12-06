@@ -2,7 +2,7 @@
  * Library (decision 6A): a paste box on top, a preview of the pasted puzzle
  * before opening it, then puzzles in progress and solved ones.
  */
-import { loadPuzzle, type Puzzle } from "@variant-sudoku/core"
+import { type Invite, loadPuzzle, parseInvite, type Puzzle } from "@variant-sudoku/core"
 import { Effect } from "effect"
 import { useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
@@ -25,17 +25,27 @@ interface Props {
   readonly onOpenSaved: (saved: SavedPuzzle) => void
   readonly onOpenNew: (puzzle: Puzzle) => void
   readonly onOpenDemo: () => void
+  readonly onJoin: (invite: Invite) => void
+  readonly onSettings: () => void
+  readonly onStory: (saved: SavedPuzzle) => void
 }
 
 type Preview = { readonly _tag: "Idle" } | { readonly _tag: "Loading" } | { readonly _tag: "Ready"; readonly puzzle: Puzzle } | { readonly _tag: "Error"; readonly message: string }
 
-export function LibraryScreen({ theme, puzzles, onOpenSaved, onOpenNew, onOpenDemo }: Props) {
+export function LibraryScreen({ theme, puzzles, onOpenSaved, onOpenNew, onOpenDemo, onJoin, onSettings, onStory }: Props) {
   const s = styles(theme)
   const [link, setLink] = useState("")
   const [preview, setPreview] = useState<Preview>({ _tag: "Idle" })
 
   const submit = (text: string) => {
     if (text.trim() === "") return
+    const invite = parseInvite(text)
+    if (invite) {
+      setLink("")
+      setPreview({ _tag: "Idle" })
+      onJoin(invite)
+      return
+    }
     setPreview({ _tag: "Loading" })
     Effect.runPromise(
       loadPuzzle(text, fetchText).pipe(
@@ -51,7 +61,12 @@ export function LibraryScreen({ theme, puzzles, onOpenSaved, onOpenNew, onOpenDe
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ padding: 16, paddingTop: 52, maxWidth: 640, width: "100%", alignSelf: "center" }} keyboardShouldPersistTaps="handled">
-      <Text style={s.h1}>Puzzles</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 14 }}>
+        <Text style={[s.h1, { flex: 1, marginBottom: 0 }]}>Puzzles</Text>
+        <Pressable onPress={onSettings} style={s.gear} accessibilityLabel="Settings">
+          <Text style={{ fontSize: 20, color: theme.ink2 }}>⚙</Text>
+        </Pressable>
+      </View>
       <TextInput
         style={s.input}
         value={link}
@@ -60,7 +75,7 @@ export function LibraryScreen({ theme, puzzles, onOpenSaved, onOpenNew, onOpenDe
           if (t.length > 20) submit(t)
         }}
         onSubmitEditing={() => submit(link)}
-        placeholder="🔗 Paste a SudokuPad or f-puzzles link"
+        placeholder="🔗 Paste a puzzle or invite link"
         placeholderTextColor={theme.ink3}
         autoCapitalize="none"
         autoCorrect={false}
@@ -92,9 +107,10 @@ export function LibraryScreen({ theme, puzzles, onOpenSaved, onOpenNew, onOpenDe
       )}
 
       {inProgress.length > 0 && <Text style={s.section}>In progress</Text>}
-      {inProgress.map((p) => <Row key={p.id} saved={p} theme={theme} onPress={() => onOpenSaved(p)} />)}
+      {inProgress.map((p) => <Row key={p.id} saved={p} theme={theme} onPress={() => onOpenSaved(p)} onLongPress={() => onStory(p)} />)}
       {solved.length > 0 && <Text style={s.section}>Solved</Text>}
-      {solved.map((p) => <Row key={p.id} saved={p} theme={theme} onPress={() => onOpenSaved(p)} />)}
+      {solved.map((p) => <Row key={p.id} saved={p} theme={theme} onPress={() => onOpenSaved(p)} onLongPress={() => onStory(p)} />)}
+      {puzzles.length > 0 && <Text style={[s.hint, { marginTop: 12 }]}>Hold a puzzle to see the story of its solve.</Text>}
 
       {!puzzles.some((p) => p.puzzle.meta.origin === "built-in demo") && (
         <>
@@ -112,21 +128,27 @@ export function LibraryScreen({ theme, puzzles, onOpenSaved, onOpenNew, onOpenDe
   )
 }
 
-function Row({ saved, theme, onPress }: { saved: SavedPuzzle; theme: Theme; onPress: () => void }) {
+function Row({ saved, theme, onPress, onLongPress }: { saved: SavedPuzzle; theme: Theme; onPress: () => void; onLongPress: () => void }) {
   const s = styles(theme)
   const { meta, rows, cols } = saved.puzzle
   return (
-    <Pressable style={s.row} onPress={onPress} accessibilityRole="button">
+    <Pressable style={s.row} onPress={onPress} onLongPress={onLongPress} accessibilityRole="button">
       <Thumb theme={theme} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={s.rowTitle} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
         <Text style={s.rowSub} numberOfLines={1}>
-          {[meta.author, saved.solved ? "solved" : `${saved.filled}/${rows * cols} filled`].filter(Boolean).join(" · ")}
+          {[meta.author, saved.solved ? "solved" : `${saved.filled}/${rows * cols} filled`, saved.elapsedMs ? clock(saved.elapsedMs) : undefined].filter(Boolean).join(" · ")}
         </Text>
       </View>
+      {saved.invite && <Text style={s.badgeTogether}>together</Text>}
       {saved.solved && <Text style={s.badgeDone}>solved</Text>}
     </Pressable>
   )
+}
+
+const clock = (ms: number) => {
+  const m = Math.floor(ms / 60000)
+  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`
 }
 
 /** Small board icon (a 3×3 box grid). */
@@ -154,5 +176,7 @@ const styles = (t: Theme) =>
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderColor: t.line },
     rowTitle: { fontSize: 15, fontWeight: "700", color: t.ink },
     rowSub: { fontSize: 12, color: t.ink2 },
+    gear: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+    badgeTogether: { fontSize: 11, fontWeight: "600", color: t.partner, backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
     badgeDone: { fontSize: 11, fontWeight: "600", color: t.me, backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
   })

@@ -1,5 +1,5 @@
 /** Web store (for browser checks): localStorage, one key per puzzle. */
-import type { SavedPuzzle, Store } from "./types"
+import type { SavedPuzzle, Settings, Store } from "./types"
 
 const PREFIX = "vs.puzzle."
 
@@ -34,6 +34,20 @@ export const store: Store = {
       localStorage.setItem(PREFIX + saved.id, JSON.stringify(saved))
     } catch {
       // storage full or blocked: the solve still works, it just isn't kept
+    }
+  },
+  getSettings: async () => {
+    try {
+      return JSON.parse(localStorage.getItem("vs.settings") ?? "{}") as Partial<Settings>
+    } catch {
+      return {}
+    }
+  },
+  putSettings: async (settings) => {
+    try {
+      localStorage.setItem("vs.settings", JSON.stringify(settings))
+    } catch {
+      // blocked: settings last for this session only
     }
   },
 }

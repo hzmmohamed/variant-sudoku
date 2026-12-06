@@ -76,6 +76,21 @@ describe("room server", () => {
     c.close()
   })
 
+  it("lets a peek see the room without joining it", async () => {
+    running = await startServer({ port: 0, host: "127.0.0.1" })
+    const a = await client(running.port)
+    a.send({ _tag: "Hello", room: "room00005", secret: "secret0005", actor: "alice", name: "Alice", puzzle })
+    await a.next("Welcome")
+    const peek = await client(running.port)
+    peek.send({ _tag: "Hello", room: "room00005", secret: "secret0005", actor: "bob", name: "Bob", peek: true })
+    assert.deepStrictEqual((await peek.next("Welcome")).peers, [{ actor: "alice", name: "Alice" }])
+    peek.send({ _tag: "Presence", selection: [1], ping: null })
+    assert.strictEqual((await peek.next("Error")).reason, "Say Hello first")
+    await new Promise((r) => setTimeout(r, 50))
+    assert.isFalse(a.inbox.some((m) => m._tag === "PeerJoined"))
+    a.close(); peek.close()
+  })
+
   it("rejects a wrong secret and unknown rooms", async () => {
     running = await startServer({ port: 0, host: "127.0.0.1" })
     const a = await client(running.port)

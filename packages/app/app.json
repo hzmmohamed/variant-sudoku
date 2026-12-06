@@ -17,10 +17,50 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.variantsudoku.app"
+      "package": "dev.variantsudoku.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "sudokupad.app"
+            },
+            {
+              "scheme": "https",
+              "host": "f-puzzles.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.f-puzzles.com"
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Variant Sudoku uses the camera for optional video while solving together.",
+          "microphonePermission": "Variant Sudoku uses the microphone for voice calls while solving together."
+        }
+      ]
+    ],
+    "scheme": "variantsudoku"
   }
 }

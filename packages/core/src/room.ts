@@ -21,6 +21,8 @@ export const ClientMessage = Schema.Union([
     name: Schema.String,
     puzzle: Schema.optional(Schema.Unknown),
     events: Schema.optional(Schema.Array(SolveEvent)),
+    /** Only look (join screen): get the Welcome without becoming a member. */
+    peek: Schema.optional(Schema.Boolean),
   }),
   Schema.TaggedStruct("Events", { events: Schema.Array(SolveEvent) }),
   /** Ephemeral: what this member has selected, and an optional ping. */

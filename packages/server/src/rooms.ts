@@ -125,6 +125,10 @@ export class Rooms {
     } else if (room.secretHash !== hash(msg.secret)) {
       return this.send(member, { _tag: "Error", reason: "Wrong invite secret" })
     }
+    if (msg.peek) {
+      const peers = [...new Map([...room.members.values()].map((m) => [m.actor, m])).values()]
+      return this.send(member, { _tag: "Welcome", puzzle: room.puzzle, events: room.events, peers })
+    }
     if (room.members.size >= this.maxMembers) return this.send(member, { _tag: "Error", reason: "Room is full" })
     this.rooms.set(room.id, room)
     // Edits the member made before joining (offline, or as the creator) join the log.

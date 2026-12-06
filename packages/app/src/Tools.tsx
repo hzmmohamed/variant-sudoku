@@ -3,16 +3,16 @@
  * undo / redo / delete, or in Colour mode the colour pad with the Alternate
  * chain controls (decision 2A).
  */
-import type { InputMode } from "@variant-sudoku/core"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import type { Theme } from "./theme"
-import type { Solve } from "./useSolve"
+import type { Mode, Solve } from "./useSolve"
 
-const MODES: ReadonlyArray<readonly [InputMode, string]> = [
+const MODES: ReadonlyArray<readonly [Mode, string]> = [
   ["digit", "Digit"],
   ["corner", "Corner"],
   ["centre", "Centre"],
   ["colour", "Colour"],
+  ["pen", "Pen"],
 ]
 
 export function Tools({ solve, theme }: { solve: Solve; theme: Theme }) {
@@ -29,7 +29,13 @@ export function Tools({ solve, theme }: { solve: Solve; theme: Theme }) {
           )
         })}
       </View>
-      {solve.mode === "colour" ? <ColourPad solve={solve} theme={theme} /> : <DigitPad solve={solve} theme={theme} />}
+      {solve.mode === "colour" ? (
+        <ColourPad solve={solve} theme={theme} />
+      ) : solve.mode === "pen" ? (
+        <PenPad solve={solve} theme={theme} />
+      ) : (
+        <DigitPad solve={solve} theme={theme} />
+      )}
     </View>
   )
 }
@@ -67,6 +73,26 @@ function DigitPad({ solve, theme }: { solve: Solve; theme: Theme }) {
             <Text style={s.keyFnText}>{fn[r]![0]}</Text>
           </Pressable>
         </View>
+      ))}
+    </View>
+  )
+}
+
+function PenPad({ solve, theme }: { solve: Solve; theme: Theme }) {
+  const s = styles(theme)
+  const mine = solve.pen.filter((p) => p.actor === solve.actor).length
+  const buttons: ReadonlyArray<readonly [string, () => void, string]> = [
+    ["↶ Undo", solve.pressUndo, "Undo"],
+    ["↷ Redo", solve.pressRedo, "Redo"],
+    [`⌫ Clear my lines${mine ? ` (${mine})` : ""}`, solve.pressDelete, "Clear my pen lines"],
+  ]
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={s.hint}>Drag on the board to draw a line through cell centres and corners. Tap a line to erase it.</Text>
+      {buttons.map(([label, onPress, a11y]) => (
+        <Pressable key={a11y} onPress={onPress} style={({ pressed }) => [s.key, s.keyFn, { height: 52, flex: 0 }, pressed && s.keyPressed]} accessibilityLabel={a11y}>
+          <Text style={s.keyFnText}>{label}</Text>
+        </Pressable>
       ))}
     </View>
   )
