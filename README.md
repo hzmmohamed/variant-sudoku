@@ -8,6 +8,16 @@ voice (or video) call, and see what the other is pointing at. Puzzles come
 from SudokuPad and f-puzzles links. Every solve keeps its full log, so you
 can replay it and see its arc: where it was hard and where it broke open.
 
+## Install
+
+- **F-Droid (recommended, gets updates):** open
+  <https://hzmmohamed.github.io/variant-sudoku/> on your phone and tap
+  "Add the repo to F-Droid", then install Cellmates from F-Droid.
+- **APK:** [cellmates.apk](https://github.com/hzmmohamed/variant-sudoku/releases/latest/download/cellmates.apk)
+  from the latest release.
+
+Every merge to `main` publishes a new version to both.
+
 ## What it does
 
 - **Solving**:
@@ -105,8 +115,13 @@ To run it locally in workerd without a Cloudflare account:
   attaches it as an artifact.
 - `.github/workflows/release.yml` runs on every merge to `main`:
   1. Deploys the Cloudflare stack (`alchemy deploy --stage prod`).
-  2. Builds a signed APK pointing at the deployed URL.
-  3. Publishes it as the `latest` GitHub release, which phones download.
+  2. Builds an APK signed with the release key, pointing at the deployed URL,
+     and checks it isn't debug-signed.
+  3. Publishes it as GitHub release `v0.1.N` (`cellmates-0.1.N.apk`, plus
+     `cellmates.apk` for a stable download link).
+  4. Rebuilds the F-Droid repo (`scripts/fdroid-repo.sh`, app metadata in
+     `fdroid/metadata/`) and deploys it with a landing page to GitHub Pages.
+     The repo index is signed with the same release key.
 
 One-time setup:
 
@@ -118,6 +133,8 @@ gh secret set CLOUDFLARE_API_TOKEN
 gh secret set CLOUDFLARE_ACCOUNT_ID
 # Signing key: creates ~/.config/variant-sudoku/release.jks and sets the VS_* secrets.
 nix develop .#mobile -c scripts/make-signing-key.sh
+# GitHub Pages for the F-Droid repo (needs the repo to be public):
+gh api -X POST repos/hzmmohamed/variant-sudoku/pages -f build_type=workflow
 # Optional: the room server the APK uses, if it isn't the workers.dev URL.
 gh variable set ROOM_SERVER_URL --body https://rooms.example.org
 ```
@@ -151,5 +168,9 @@ PORT=8787 DATA_DIR=./rooms node dist/server.mjs
 
 - Puzzles belong to their setters. Test fixtures are synthetic; never commit
   real puzzles.
-- `packages/core/src/import/puzzlezipper.ts` is ported from SudokuPad's
-  sudokutools and stays under MPL-2.0. The project license is not chosen yet.
+- License: MIT (`LICENSE`), except
+  `packages/core/src/import/puzzlezipper.ts`, which is ported from
+  SudokuPad's sudokutools and stays under MPL-2.0.
+- Android app id: `io.github.hzmmohamed.cellmates`; deep links use
+  `cellmates://` (links with the old `variantsudoku://` scheme still open).
+- Official F-Droid inclusion: see `fdroid/README.md`.

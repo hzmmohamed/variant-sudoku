@@ -2,7 +2,7 @@
  * App shell: library, solve, story and join screens; app-level sheets
  * (settings, feedback, find puzzles); incoming links.
  *
- * Links: invite links (`<server>/j/<room>?k=…` or `variantsudoku://join?…`)
+ * Links: invite links (`<server>/j/<room>?k=…` or `cellmates://join?…`)
  * open the join screen; SudokuPad and f-puzzles links open the puzzle, from
  * a tap (Android offers the app for those links) or the share sheet. On
  * web, `?invite=<link>` and `?puzzle=<link>` do the same, for testing.

@@ -91,7 +91,7 @@ export const inviteUrl = (i: Invite): string => `${i.server}/j/${i.room}?k=${i.s
 
 /** The app's own deep link for an invite (what the join page opens). */
 export const inviteAppUrl = (i: Invite): string =>
-  `variantsudoku://join?s=${encodeURIComponent(i.server)}&r=${i.room}&k=${i.secret}`
+  `cellmates://join?s=${encodeURIComponent(i.server)}&r=${i.room}&k=${i.secret}`
 
 /** Recognise an invite in either form; undefined for anything else. */
 export const parseInvite = (text: string): Invite | undefined => {
@@ -101,7 +101,8 @@ export const parseInvite = (text: string): Invite | undefined => {
   } catch {
     return undefined
   }
-  if (url.protocol === "variantsudoku:") {
+  // "variantsudoku:" is the scheme of builds before the rename to Cellmates.
+  if (url.protocol === "cellmates:" || url.protocol === "variantsudoku:") {
     const server = url.searchParams.get("s")
     const room = url.searchParams.get("r")
     const secret = url.searchParams.get("k")

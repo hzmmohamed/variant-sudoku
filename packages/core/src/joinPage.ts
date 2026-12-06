@@ -1,6 +1,6 @@
 /**
  * The page an invite link opens in a browser. It hands the invite to the
- * app (`variantsudoku://join?…`) and, when the server also hosts the web app,
+ * app (`cellmates://join?…`) and, when the server also hosts the web app,
  * offers to join from the browser instead.
  */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
