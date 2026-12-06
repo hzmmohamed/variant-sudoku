@@ -1,9 +1,9 @@
 name: Android build runner
 description: >
   Make room on a hosted runner for a React Native release build: free disk,
-  add swap, cap Gradle/CMake parallelism, and restore the Gradle and ccache
-  caches. Build steps run res-log.sh in the background, so a silent runner
-  kill (out of memory or disk) leaves a trace.
+  add swap, cap Gradle/CMake parallelism, install Nix, and restore the Nix
+  store, Gradle and ccache caches. Build steps run res-log.sh in the
+  background, so a silent runner kill (out of memory or disk) leaves a trace.
 runs:
   using: composite
   steps:
@@ -64,3 +64,17 @@ runs:
         path: ~/.cache/ccache
         key: ccache-v1-${{ runner.os }}-${{ hashFiles('flake.lock', 'pnpm-lock.yaml') }}
         restore-keys: ccache-v1-${{ runner.os }}-
+    # Single-user Nix: cache-nix-action restores the store with tar as the
+    # runner user, which fails on DeterminateSystems/nix-installer-action's
+    # root-owned store ("Failed to restore the cache", so the unfree Android
+    # SDK/NDK was rebuilt every run). This installer is one the cache action
+    # supports. Key: the dev shell's definition and its pinned inputs.
+    - uses: nixbuild/nix-quick-install-action@v36
+      with:
+        nix_conf: |
+          max-jobs = auto
+          keep-env-derivations = true
+          keep-outputs = true
+    - uses: nix-community/cache-nix-action@v7
+      with:
+        primary-key: nix-mobile-v2-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}

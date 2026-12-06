@@ -66,12 +66,6 @@ jobs:
         with:
           fetch-depth: 0 # versionCode = commit count
       - uses: ./.github/actions/android-runner
-      - uses: DeterminateSystems/nix-installer-action@v19
-        with:
-          extra-conf: accept-flake-config = true
-      - uses: nix-community/cache-nix-action@v6
-        with:
-          primary-key: nix-mobile-${{ runner.os }}-${{ hashFiles('flake.lock') }}
       - name: Install
         run: nix develop .#mobile -c pnpm install --frozen-lockfile
       - name: Signing key

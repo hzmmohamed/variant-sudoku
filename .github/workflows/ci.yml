@@ -30,10 +30,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/android-runner
-      - uses: DeterminateSystems/nix-installer-action@v19
-      - uses: nix-community/cache-nix-action@v6
-        with:
-          primary-key: nix-mobile-${{ runner.os }}-${{ hashFiles('flake.lock') }}
       - name: Install
         run: nix develop .#mobile -c pnpm install --frozen-lockfile
       - name: Build the APK (debug-signed)
