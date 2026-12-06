@@ -70,22 +70,7 @@ export function Board(props: BoardProps) {
   const inner = size - PAD * 2
   const cell = inner / puzzle.cols
 
-  const medium = useTypeface(FONT_MEDIUM)
-  const regular = useTypeface(FONT_REGULAR)
-  const bold = useTypeface(FONT_BOLD)
-  const fonts = useMemo(() => {
-    if (!medium || !regular || !bold) return null
-    return {
-      given: Skia.Font(medium, cell * 0.62),
-      entered: Skia.Font(regular, cell * 0.62),
-      corner: Skia.Font(medium, cell * 0.25),
-      centre: Skia.Font(medium, cell * 0.27),
-      cage: Skia.Font(bold, cell * 0.24),
-      order: Skia.Font(bold, cell * 0.22),
-    }
-  }, [medium, regular, bold, cell])
-
-  const staticLayer = useMemo(() => buildStatic(puzzle, cell, theme), [puzzle, cell, theme])
+  const fonts = useBoardFonts(cell)
 
   // Gesture -------------------------------------------------------------
   const dragging = useRef<Array<CellIndex>>([])
@@ -192,88 +177,10 @@ export function Board(props: BoardProps) {
     },
   })
 
-  // Dynamic layers ------------------------------------------------------
-  const at = (i: CellIndex) => ({ x: PAD + (i % puzzle.cols) * cell, y: PAD + Math.floor(i / puzzle.cols) * cell })
-  const selectionEdges = useMemo(() => edgesPath(selection, puzzle.cols, cell), [selection, puzzle.cols, cell])
-  const partnerEdges = useMemo(() => edgesPath(partnerSelection, puzzle.cols, cell), [partnerSelection, puzzle.cols, cell])
-  const chainOrder = mode === "colour" && chain?.on ? chain.cells : []
-  const strokePath = (points: ReadonlyArray<readonly [number, number]>) => {
-    const b = Skia.PathBuilder.Make()
-    points.forEach(([r, c], i) => (i === 0 ? b.moveTo(PAD + c * cell, PAD + r * cell) : b.lineTo(PAD + c * cell, PAD + r * cell)))
-    return b.detach()
-  }
-
   const canvas = (
     <View style={{ width: size, height: size }}>
       <Canvas style={{ width: size, height: size }}>
-        <Rect x={PAD} y={PAD} width={inner} height={inner} color={theme.surface} />
-        {view.map((c, i) => {
-          if (c.colours.length === 0) return null
-          const { x, y } = at(i)
-          const w = cell / c.colours.length
-          return c.colours.map((k, j) => (
-            <Rect key={`${i}-${k}`} x={x + j * w} y={y} width={w} height={cell} color={theme.colours[k] ?? theme.ink3} />
-          ))
-        })}
-        {selection.map((i) => {
-          const { x, y } = at(i)
-          return <Rect key={`s${i}`} x={x} y={y} width={cell} height={cell} color={theme.select} opacity={0.45} />
-        })}
-        <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>
-          {staticLayer.under}
-          {staticLayer.grid}
-          {staticLayer.cages}
-          {fonts && cageLabels(puzzle, cell, theme, fonts.cage)}
-          {staticLayer.over}
-          {fonts && boxTexts(puzzle, cell, fonts.centre)}
-        </Group>
-        {fonts &&
-          view.map((c, i) => {
-            const { x, y } = at(i)
-            const cx = x + cell / 2
-            const cy = y + cell / 2
-            if (c.value !== null) {
-              const font = c.given ? fonts.given : fonts.entered
-              const color = c.given ? theme.given : flash?.has(i) ? theme.partner : theme.entered
-              return <CenteredText key={`v${i}`} text={c.value} x={cx} y={cy} font={font} color={color} />
-            }
-            const marks: Array<ReactElement> = []
-            const pos = [[0.22, 0.22], [0.78, 0.22], [0.22, 0.78], [0.78, 0.78], [0.5, 0.22], [0.5, 0.78], [0.22, 0.5], [0.78, 0.5]]
-            c.corner.slice(0, 8).forEach((d, j) => {
-              const [px, py] = pos[j]!
-              marks.push(
-                <CenteredText key={`c${i}-${d}`} text={d} x={x + px! * cell} y={y + py! * cell} font={fonts.corner} color={theme.entered} />,
-              )
-            })
-            if (c.centre.length > 0) {
-              marks.push(<CenteredText key={`m${i}`} text={c.centre.join("")} x={cx} y={cy} font={fonts.centre} color={theme.entered} />)
-            }
-            return marks
-          })}
-        {[...pen.map((s) => ({ id: s.id, points: s.points, partner: me !== undefined && s.actor !== me })), { id: "live", points: stroke, partner: false }]
-          .filter((s) => s.points.length >= 2)
-          .map((s) => (
-            <Path key={`p${s.id}`} path={strokePath(s.points)} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07)} strokeCap="round" strokeJoin="round" color={s.partner ? theme.partner : theme.me} opacity={0.85} />
-          ))}
-        {fonts &&
-          chainOrder.map((i, n) => {
-            const { x, y } = at(i)
-            return <CenteredText key={`o${i}`} text={String(n + 1)} x={x + cell - cell * 0.18} y={y + cell * 0.18} font={fonts.order} color={theme.ink2} />
-          })}
-        {partnerSelection.length > 0 && (
-          <Path path={partnerEdges} transform={[{ translateX: PAD }, { translateY: PAD }]} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07)} strokeCap="round" color={theme.partner}>
-            <DashPathEffect intervals={[cell * 0.15, cell * 0.1]} />
-          </Path>
-        )}
-        {selection.length > 0 && (
-          <Path path={selectionEdges} transform={[{ translateX: PAD }, { translateY: PAD }]} style="stroke" strokeWidth={Math.max(3, cell * 0.09)} strokeCap="round" color={theme.select} />
-        )}
-        {pings.map((i) => {
-          const { x, y } = at(i)
-          return [0.55, 0.85, 1.15].map((r, k) => (
-            <Circle key={`ping${i}-${k}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * r} style="stroke" strokeWidth={3 - k} color={theme.partner} />
-          ))
-        })}
+        <BoardLayers {...props} cell={cell} fonts={fonts} stroke={stroke} />
       </Canvas>
     </View>
   )
@@ -290,6 +197,126 @@ function segmentDistance(p: readonly [number, number], a: readonly [number, numb
   const len = dx * dx + dy * dy
   const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len))
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+}
+
+
+export type BoardFonts = NonNullable<ReturnType<typeof useBoardFonts>>
+
+/** Skia fonts for a board with cells of `cell` px (null until loaded). */
+export function useBoardFonts(cell: number) {
+  const medium = useTypeface(FONT_MEDIUM)
+  const regular = useTypeface(FONT_REGULAR)
+  const bold = useTypeface(FONT_BOLD)
+  return useMemo(() => {
+    if (!medium || !regular || !bold) return null
+    return {
+      given: Skia.Font(medium, cell * 0.62),
+      entered: Skia.Font(regular, cell * 0.62),
+      corner: Skia.Font(medium, cell * 0.25),
+      centre: Skia.Font(medium, cell * 0.27),
+      cage: Skia.Font(bold, cell * 0.24),
+      order: Skia.Font(bold, cell * 0.22),
+    }
+  }, [medium, regular, bold, cell])
+}
+
+export interface BoardLayersProps extends BoardProps {
+  readonly cell: number
+  readonly fonts: BoardFonts | null
+  /** The pen stroke being drawn right now. */
+  readonly stroke?: ReadonlyArray<readonly [number, number]>
+}
+
+/**
+ * Everything the board draws, as Skia elements (no Canvas, no gestures), so
+ * the same drawing also renders offscreen (the share card).
+ */
+export function BoardLayers(props: BoardLayersProps) {
+  const { puzzle, view, theme, selection = [], mode = "digit", chain, pen = [], me, partnerSelection = [], pings = [], flash, cell, fonts, stroke = [] } = props
+  const inner = cell * puzzle.cols
+  const staticLayer = useMemo(() => buildStatic(puzzle, cell, theme), [puzzle, cell, theme])
+  const at = (i: CellIndex) => ({ x: PAD + (i % puzzle.cols) * cell, y: PAD + Math.floor(i / puzzle.cols) * cell })
+  const selectionEdges = useMemo(() => edgesPath(selection, puzzle.cols, cell), [selection, puzzle.cols, cell])
+  const partnerEdges = useMemo(() => edgesPath(partnerSelection, puzzle.cols, cell), [partnerSelection, puzzle.cols, cell])
+  const chainOrder = mode === "colour" && chain?.on ? chain.cells : []
+  const strokePath = (points: ReadonlyArray<readonly [number, number]>) => {
+    const b = Skia.PathBuilder.Make()
+    points.forEach(([r, c], i) => (i === 0 ? b.moveTo(PAD + c * cell, PAD + r * cell) : b.lineTo(PAD + c * cell, PAD + r * cell)))
+    return b.detach()
+  }
+
+  return (
+    <Group>
+      <Rect x={PAD} y={PAD} width={inner} height={inner} color={theme.surface} />
+      {view.map((c, i) => {
+        if (c.colours.length === 0) return null
+        const { x, y } = at(i)
+        const w = cell / c.colours.length
+        return c.colours.map((k, j) => (
+          <Rect key={`${i}-${k}`} x={x + j * w} y={y} width={w} height={cell} color={theme.colours[k] ?? theme.ink3} />
+        ))
+      })}
+      {selection.map((i) => {
+        const { x, y } = at(i)
+        return <Rect key={`s${i}`} x={x} y={y} width={cell} height={cell} color={theme.select} opacity={0.45} />
+      })}
+      <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>
+        {staticLayer.under}
+        {staticLayer.grid}
+        {staticLayer.cages}
+        {fonts && cageLabels(puzzle, cell, theme, fonts.cage)}
+        {staticLayer.over}
+        {fonts && boxTexts(puzzle, cell, fonts.centre)}
+      </Group>
+      {fonts &&
+        view.map((c, i) => {
+          const { x, y } = at(i)
+          const cx = x + cell / 2
+          const cy = y + cell / 2
+          if (c.value !== null) {
+            const font = c.given ? fonts.given : fonts.entered
+            const color = c.given ? theme.given : flash?.has(i) ? theme.partner : theme.entered
+            return <CenteredText key={`v${i}`} text={c.value} x={cx} y={cy} font={font} color={color} />
+          }
+          const marks: Array<ReactElement> = []
+          const pos = [[0.22, 0.22], [0.78, 0.22], [0.22, 0.78], [0.78, 0.78], [0.5, 0.22], [0.5, 0.78], [0.22, 0.5], [0.78, 0.5]]
+          c.corner.slice(0, 8).forEach((d, j) => {
+            const [px, py] = pos[j]!
+            marks.push(
+              <CenteredText key={`c${i}-${d}`} text={d} x={x + px! * cell} y={y + py! * cell} font={fonts.corner} color={theme.entered} />,
+            )
+          })
+          if (c.centre.length > 0) {
+            marks.push(<CenteredText key={`m${i}`} text={c.centre.join("")} x={cx} y={cy} font={fonts.centre} color={theme.entered} />)
+          }
+          return marks
+        })}
+      {[...pen.map((s) => ({ id: s.id, points: s.points, partner: me !== undefined && s.actor !== me })), { id: "live", points: stroke, partner: false }]
+        .filter((s) => s.points.length >= 2)
+        .map((s) => (
+          <Path key={`p${s.id}`} path={strokePath(s.points)} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07)} strokeCap="round" strokeJoin="round" color={s.partner ? theme.partner : theme.me} opacity={0.85} />
+        ))}
+      {fonts &&
+        chainOrder.map((i, n) => {
+          const { x, y } = at(i)
+          return <CenteredText key={`o${i}`} text={String(n + 1)} x={x + cell - cell * 0.18} y={y + cell * 0.18} font={fonts.order} color={theme.ink2} />
+        })}
+      {partnerSelection.length > 0 && (
+        <Path path={partnerEdges} transform={[{ translateX: PAD }, { translateY: PAD }]} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07)} strokeCap="round" color={theme.partner}>
+          <DashPathEffect intervals={[cell * 0.15, cell * 0.1]} />
+        </Path>
+      )}
+      {selection.length > 0 && (
+        <Path path={selectionEdges} transform={[{ translateX: PAD }, { translateY: PAD }]} style="stroke" strokeWidth={Math.max(3, cell * 0.09)} strokeCap="round" color={theme.select} />
+      )}
+      {pings.map((i) => {
+        const { x, y } = at(i)
+        return [0.55, 0.85, 1.15].map((r, k) => (
+          <Circle key={`ping${i}-${k}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * r} style="stroke" strokeWidth={3 - k} color={theme.partner} />
+        ))
+      })}
+    </Group>
+  )
 }
 
 function CenteredText({ text, x, y, font, color }: { text: string; x: number; y: number; font: SkFont; color: string }) {
