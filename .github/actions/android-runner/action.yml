@@ -1,26 +1,63 @@
 name: Android build runner
 description: >
   Make room on a hosted runner for a React Native release build: free disk,
-  add swap, cap Gradle/CMake parallelism. Build steps run res-log.sh in the
-  background, so a silent runner kill (out of memory or disk) leaves a trace.
+  add swap, cap Gradle/CMake parallelism, and restore the Gradle and ccache
+  caches. Build steps run res-log.sh in the background, so a silent runner
+  kill (out of memory or disk) leaves a trace.
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
-        set -x
-        df -h / /mnt || true; free -m
-        # ~30 GB of preinstalled toolchains we don't use.
-        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+        df -h /; free -m
+        # ~30 GB of preinstalled toolchains we don't use; timed per directory.
+        for d in /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
           /opt/hostedtoolcache /usr/share/swift /usr/local/share/boost /usr/local/julia* \
-          /usr/local/share/powershell /usr/share/miniconda /opt/az /opt/microsoft || true
-        sudo docker image prune --all --force >/dev/null 2>&1 || true
+          /usr/local/share/powershell /usr/share/miniconda /opt/az /opt/microsoft; do
+          [ -e "$d" ] || continue
+          t=$SECONDS; sudo rm -rf "$d"
+          echo "freed $d in $((SECONDS - t))s, $(df -h / | awk 'NR==2{print $4}') free"
+        done
+        t=$SECONDS; sudo docker image prune --all --force >/dev/null 2>&1 || true
+        echo "docker prune in $((SECONDS - t))s, $(df -h / | awk 'NR==2{print $4}') free"
+        set -x
         # Swap: clang (C++ of Skia, Reanimated, WebRTC) + Gradle + Metro peak above 16 GB.
         sudo swapoff -a || true
         sudo rm -f /mnt/swapfile /swapfile
         if sudo fallocate -l 12G /mnt/swapfile 2>/dev/null; then sw=/mnt/swapfile; else sudo fallocate -l 8G /swapfile; sw=/swapfile; fi
         sudo chmod 600 $sw && sudo mkswap $sw >/dev/null && sudo swapon $sw
         mkdir -p ~/.gradle
-        printf 'org.gradle.workers.max=2\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx1g\norg.gradle.daemon=false\n' >> ~/.gradle/gradle.properties
-        echo "CMAKE_BUILD_PARALLEL_LEVEL=2" >> "$GITHUB_ENV"
-        df -h / /mnt || true; free -m
+        # org.gradle.caching: the local build cache (in ~/.gradle/caches, cached
+        # below) reuses Kotlin/Java/dex/R8 outputs whose inputs didn't change.
+        printf 'org.gradle.workers.max=2\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx1g\norg.gradle.daemon=false\norg.gradle.caching=true\n' >> ~/.gradle/gradle.properties
+        {
+          echo "CMAKE_BUILD_PARALLEL_LEVEL=2"
+          # ccache in front of the NDK's clang (CMake reads these as defaults
+          # for a fresh build dir; ccache comes from the .#mobile shell).
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          echo "CCACHE_DIR=$HOME/.cache/ccache"
+          echo "CCACHE_MAXSIZE=2G"
+          # Nix store files all have mtime 1, so ccache's default compiler
+          # check (mtime + size) can't tell NDKs apart; flake.lock pins the NDK.
+          echo "CCACHE_COMPILERCHECK=string:${{ hashFiles('flake.lock') }}"
+        } >> "$GITHUB_ENV"
+        df -h /; free -m
+    # Keys: the toolchain (flake.lock) and every native/JVM dependency
+    # (pnpm-lock.yaml: React Native, Expo modules, the Gradle wrapper version).
+    # An exact hit isn't re-saved, so each lockfile pair stores one entry; a
+    # miss starts from the newest older entry. Both caches are content-keyed
+    # inside (Gradle task input hashes, ccache's preprocessor hashes), so a
+    # stale entry costs only misses, never a wrong output.
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-v2-${{ runner.os }}-${{ hashFiles('flake.lock', 'pnpm-lock.yaml') }}
+        restore-keys: gradle-v2-${{ runner.os }}-
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/ccache
+        key: ccache-v1-${{ runner.os }}-${{ hashFiles('flake.lock', 'pnpm-lock.yaml') }}
+        restore-keys: ccache-v1-${{ runner.os }}-

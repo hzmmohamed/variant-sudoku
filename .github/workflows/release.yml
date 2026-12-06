@@ -72,13 +72,6 @@ jobs:
       - uses: nix-community/cache-nix-action@v6
         with:
           primary-key: nix-mobile-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: gradle-
       - name: Install
         run: nix develop .#mobile -c pnpm install --frozen-lockfile
       - name: Signing key
@@ -105,7 +98,9 @@ jobs:
           VS_VERSION_CODE="$(git rev-list --count HEAD)"
           VS_VERSION_NAME="0.1.$VS_VERSION_CODE"
           export VS_VERSION_CODE VS_VERSION_NAME
+          nix develop ../..#mobile -c ccache --zero-stats
           nix develop ../..#mobile -c pnpm android:apk
+          nix develop ../..#mobile -c ccache --show-stats
           mv android/app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/cellmates-$VS_VERSION_NAME.apk"
           echo "VS_VERSION_NAME=$VS_VERSION_NAME" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4

@@ -34,13 +34,6 @@ jobs:
       - uses: nix-community/cache-nix-action@v6
         with:
           primary-key: nix-mobile-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: gradle-
       - name: Install
         run: nix develop .#mobile -c pnpm install --frozen-lockfile
       - name: Build the APK (debug-signed)
@@ -49,7 +42,9 @@ jobs:
           EXPO_PUBLIC_ROOM_SERVER: ${{ vars.ROOM_SERVER_URL }}
         run: |
           bash "$GITHUB_WORKSPACE/.github/actions/android-runner/res-log.sh" &
+          nix develop ../..#mobile -c ccache --zero-stats
           nix develop ../..#mobile -c pnpm android:apk
+          nix develop ../..#mobile -c ccache --show-stats
       - uses: actions/upload-artifact@v4
         with:
           name: apk-pr-${{ github.event.number }}
