@@ -255,7 +255,7 @@ CROP_BOARD = f"0,24,390,{BY + SIZE * N + 10 - 24}"
 PAGE = (HERE / "page.html").read_text()
 for name in frames:
     PAGE = PAGE.replace("{{%s}}" % name, f(name))
-    PAGE = PAGE.replace("{{%s:key}}" % name, f(name, key=True, crop=CROP_TOOLS if name.startswith("v1") else CROP_BOARD if name != "v3b" else None))
+    PAGE = PAGE.replace("{{%s:key}}" % name, f(name, key=True, crop=CROP_TOOLS if name.startswith("v1") else CROP_BOARD))
 
 tpl = TEMPLATE.read_text()
 head = tpl[: tpl.index("<body>")]
