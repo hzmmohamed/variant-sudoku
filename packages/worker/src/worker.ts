@@ -4,10 +4,11 @@
  *   /ws?room=<id>   WebSocket → that room's Durable Object (hibernating sockets)
  *   /j/<id>?k=…     invite page (open in the app, or join in this browser)
  *   /turn           short-lived Cloudflare TURN credentials for calls
+ *   /feedback       POST: app feedback, stored as JSON in R2
  *   /health         liveness
  *   anything else   the web app (static assets, served before the Worker)
  */
-import { joinPage, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
+import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
 import { DurableObject } from "cloudflare:workers"
 import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
 
@@ -15,6 +16,7 @@ export interface Env {
   readonly ROOMS: DurableObjectNamespace<Room>
   readonly TURN_KEY_ID?: string
   readonly TURN_KEY?: string
+  readonly FEEDBACK?: R2Bucket
 }
 
 const ROOM_ID = /^[a-z0-9]{6,32}$/
@@ -37,10 +39,30 @@ export default {
       return new Response(joinPage(appUrl, webUrl), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
     }
     if (url.pathname === "/turn") return turn(env)
+    if (url.pathname === "/feedback") return feedback(request, env)
     if (url.pathname === "/health") return new Response("ok\n")
     return new Response("not found\n", { status: 404 })
   },
 } satisfies ExportedHandler<Env>
+
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
+
+/** Store one feedback entry in R2 under feedback/<date>/<id>.json (same id = update). */
+const feedback = async (request: Request, env: Env): Promise<Response> => {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS })
+  if (request.method !== "POST") return new Response("POST only\n", { status: 405, headers: CORS })
+  if (!env.FEEDBACK) return new Response("feedback is not configured\n", { status: 503, headers: CORS })
+  let body
+  try {
+    body = parseFeedback(await request.text())
+  } catch (e) {
+    return new Response(`bad feedback: ${String(e)}\n`, { status: 400, headers: CORS })
+  }
+  const now = Date.now()
+  const entry = { ...body, receivedAt: new Date(now).toISOString(), country: (request as { cf?: { country?: string } }).cf?.country }
+  await env.FEEDBACK.put(feedbackKey(now, body.id), JSON.stringify(entry), { httpMetadata: { contentType: "application/json" } })
+  return new Response(null, { status: 204, headers: CORS })
+}
 
 /** Mint TURN credentials (valid 6 h) from the stack's TURN key; STUN only without one. */
 const turn = async (env: Env): Promise<Response> => {

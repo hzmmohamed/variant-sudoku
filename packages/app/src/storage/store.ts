@@ -32,6 +32,10 @@ export const store: Store = {
     if (!file.exists) file.create()
     file.write(JSON.stringify(saved))
   },
+  remove: async (id) => {
+    const file = new File(dir(), `${id}.json`)
+    if (file.exists) file.delete()
+  },
   getSettings: async () => {
     const file = new File(Paths.document, "settings.json")
     try {

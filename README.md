@@ -96,6 +96,35 @@ Then build the APK against it: `EXPO_PUBLIC_ROOM_SERVER=<printed url> pnpm andro
 To run it locally in workerd without a Cloudflare account:
 `pnpm build:web && node scripts-local.mjs` (serves on http://127.0.0.1:8788).
 
+## CI/CD
+
+- `.github/workflows/ci.yml` runs on every push: the Nix dev shell, then
+  `pnpm check`. On pull requests it also builds the APK (debug-signed) and
+  attaches it as an artifact.
+- `.github/workflows/release.yml` runs on every merge to `main`:
+  1. Deploys the Cloudflare stack (`alchemy deploy --stage prod`).
+  2. Builds a signed APK pointing at the deployed URL.
+  3. Publishes it as the `latest` GitHub release, which phones download.
+
+One-time setup:
+
+```sh
+# Cloudflare: an API token that can edit Workers, Durable Objects, R2 and Calls.
+gh secret set CLOUDFLARE_API_TOKEN
+gh secret set CLOUDFLARE_ACCOUNT_ID
+# Signing key: creates ~/.config/variant-sudoku/release.jks and sets the VS_* secrets.
+nix develop .#mobile -c scripts/make-signing-key.sh
+# Optional: the room server the APK uses, if it isn't the workers.dev URL.
+gh variable set ROOM_SERVER_URL --body https://rooms.example.org
+```
+
+## Feedback
+
+The app sends feedback to its room server: `POST /feedback`, one entry per
+id, so the optional note updates the rating's entry. On Cloudflare, entries
+land in the stack's R2 bucket as `feedback/<date>/<id>.json`. The
+self-hosted server writes them to `DATA_DIR/feedback/`.
+
 ## Room server (self-hosted)
 
 ```sh

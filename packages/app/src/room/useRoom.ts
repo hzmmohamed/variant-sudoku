@@ -36,6 +36,8 @@ export interface RoomOptions extends RoomHandlers {
   readonly history?: () => ReadonlyArray<SolveEvent>
   /** Look without joining (the join screen). */
   readonly peek?: boolean
+  /** Change to force a fresh connection (Try again). */
+  readonly retryKey?: number
 }
 
 export const useRoom = (options: RoomOptions) => {
@@ -52,7 +54,7 @@ export const useRoom = (options: RoomOptions) => {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
   }, [])
 
-  const inviteKey = invite ? `${invite.server}|${invite.room}|${invite.secret}` : ""
+  const inviteKey = invite ? `${invite.server}|${invite.room}|${invite.secret}|${options.retryKey ?? 0}` : ""
   useEffect(() => {
     if (!invite) {
       setStatus("off")

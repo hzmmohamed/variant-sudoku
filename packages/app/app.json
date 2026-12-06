@@ -59,6 +59,17 @@
           "cameraPermission": "Variant Sudoku uses the camera for optional video while solving together.",
           "microphonePermission": "Variant Sudoku uses the microphone for voice calls while solving together."
         }
+      ],
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "text/plain"
+            ]
+          }
+        }
       ]
     ],
     "scheme": "variantsudoku"
