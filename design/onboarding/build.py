@@ -184,13 +184,14 @@ def opt(q, v, label, cost, rec=False, letter=True):
     tag = '<span class="rv-tag">Recommended</span>' if rec else ""
     cls = ' class="rec"' if rec else ""
     lab = f"<b>{q}{v}</b> {label}" if letter else label
-    return f'<label{cls}><input type="radio" name="q{q}" value="{v}"><span>{lab} <small>· {cost}</small></span>{tag}</label>'
+    chk = " checked" if rec else ""  # round 1 picks = the recommendations
+    return f'<label{cls}><input type="radio" name="q{q}" value="{v}"{chk}><span>{lab} <small>· {cost}</small></span>{tag}</label>'
 
 
 DECIDE = f'''<section class="rv-view" id="decide">
   <p class="rv-lede">A first-run guide so a new player knows what the app is for, where puzzles come from, how the controls work and how to solve with a friend.</p>
 
-  <article class="rv-q" data-q="1" data-status="open">
+  <article class="rv-q" data-q="1" data-status="decided">
     <h3><b>1</b>What form does the guide take?</h3>
     <div class="rv-opts">{opt(1, "A", "Intro cards", "1 day")}{opt(1, "B", "Tips in place", "1½ days")}{opt(1, "C", "Both, shorter", "2 days", True)}</div>
     <p class="rv-why" data-why><b>Why 1C:</b> three cards say what the app is for; the controls are taught on the real board, where they're used.
@@ -203,14 +204,14 @@ DECIDE = f'''<section class="rv-view" id="decide">
     </ul></details>
   </article>
 
-  <article class="rv-q" data-q="2" data-status="open">
+  <article class="rv-q" data-q="2" data-status="decided">
     <h3><b>2</b>Ask for your name inside the guide?</h3>
     <div class="rv-opts">{opt(2, "no", "No, when you first invite or join", "no cost", True, letter=False)}{opt(2, "yes", "Yes, on the last card", "same", letter=False)}</div>
     <p class="rv-why" data-why><b>Why no:</b> a name only matters once someone else sees it; asking then explains why.
       <span class="rv-principle">Progressive disclosure</span></p>
   </article>
 
-  <article class="rv-q" data-q="3" data-status="open">
+  <article class="rv-q" data-q="3" data-status="decided">
     <h3><b>3</b>Can you replay the guide from Settings?</h3>
     <div class="rv-opts">{opt(3, "yes", "Yes, “Show the guide again”", "¼ day", True, letter=False)}{opt(3, "no", "No", "none", letter=False)}</div>
     <p class="rv-why" data-why><b>Why yes:</b> people skip guides, then want them; one row in Settings costs nothing.
@@ -265,7 +266,7 @@ def main():
     t = TEMPLATE.read_text()
     t = re.sub(r"(/\* kit:start[\s\S]*?\*/)[\s\S]*?(/\* kit:end \*/)", lambda m: m.group(1) + "\n" + KIT + "\n" + m.group(2), t)
     t = t.replace("<title>FEATURE — design review, round 1</title>", "<title>Onboarding — design review, round 1</title>")
-    t = re.sub(r'<div class="rv-title">[\s\S]*?</div>', '<div class="rv-title"><h1>First-run guide</h1><span>Round 1 · 3 decisions open · design system: design/_kit/kit.css</span></div>', t, count=1)
+    t = re.sub(r'<div class="rv-title">[\s\S]*?</div>', '<div class="rv-title"><h1>First-run guide</h1><span>Round 1 · decided: 1C 2:no 3:yes (decision.md) · design system: design/_kit/kit.css</span></div>', t, count=1)
     t = re.sub(r'<nav class="rv-nav">[\s\S]*?</nav>', f'<nav class="rv-nav">{nav()}</nav>', t, count=1)
     views = [DECIDE, COMPARE, view_1a(), view_1b(), view_1c(), view_2no(), view_2yes(), APPENDIX]
     t = re.sub(r'<main class="rv-wrap">[\s\S]*?</main>', lambda m: '<main class="rv-wrap">\n' + "\n\n".join(views) + "\n</main>", t, count=1)

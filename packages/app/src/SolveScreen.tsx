@@ -19,8 +19,9 @@
  */
 import { type CellIndex, type Feedback, type Invite, isSolved, newInvite, type SolveOp, solveArc } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import type { HostInstance } from "react-native"
 import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withTiming } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Board } from "./Board"
@@ -31,6 +32,7 @@ import { useRoom } from "./room/useRoom"
 import type { CardData } from "./share/ShareCard"
 import { FeedbackSheet } from "./sheets/FeedbackSheet"
 import { InviteSheet } from "./sheets/InviteSheet"
+import { type Rect, Tips } from "./onboarding/Tips"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock, PauseCover } from "./solve/PauseCover"
@@ -56,6 +58,8 @@ interface Props {
   readonly onOpenSettings: () => void
   readonly onName: (name: string) => void
   readonly queueFeedback: (body: string) => void
+  /** The first-puzzle tips were shown (or skipped). */
+  readonly onTipsSeen: () => void
 }
 
 const PING_MS = 2000
@@ -66,7 +70,7 @@ const PEEK = 40
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | undefined
 
 export function SolveScreen(props: Props) {
-  const { saved: initial, theme, settings, joinWithMic, onSave, onBack, onStory, onOpenSettings, onName, queueFeedback } = props
+  const { saved: initial, theme, settings, joinWithMic, onSave, onBack, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
@@ -278,6 +282,28 @@ export function SolveScreen(props: Props) {
     }
   }
 
+  // --- first-puzzle tips (design/onboarding, 1C) ------------------------------------
+  const boardRef = useRef<HostInstance>(null)
+  const toolsRef = useRef<HostInstance>(null)
+  const inviteRef = useRef<HostInstance>(null)
+  const [tipRects, setTipRects] = useState<{ tools?: Rect; board?: Rect; invite?: Rect } | undefined>()
+  const tipsWanted = !settings.tipsSeen && (!rulesFirst || tablet) && !rulesOpen && !paused && !solved && sheet === undefined
+  useEffect(() => {
+    if (!tipsWanted || tipRects) return
+    const measure = (ref: RefObject<HostInstance | null>) =>
+      new Promise<Rect | undefined>((res) => (ref.current ? ref.current.measureInWindow((x, y, w, h) => res(w > 0 ? { x, y, w, h } : undefined)) : res(undefined)))
+    const t = setTimeout(() => {
+      void Promise.all([measure(toolsRef), measure(boardRef), measure(inviteRef)]).then(([tools, board, invite]) =>
+        setTipRects({ ...(tools ? { tools } : {}), ...(board ? { board } : {}), ...(invite ? { invite } : {}) }),
+      )
+    }, 500)
+    return () => clearTimeout(t)
+  }, [tipsWanted, tipRects])
+  const endTips = useCallback(() => {
+    setTipRects(undefined)
+    onTipsSeen()
+  }, [onTipsSeen])
+
   // --- screenshot nudge --------------------------------------------------------------
   const nudged = useRef(false)
   useScreenshot(settings.screenshotNudge && !paused, () => {
@@ -476,6 +502,7 @@ export function SolveScreen(props: Props) {
             <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
             {meta.author && <Text style={s.sub} numberOfLines={1}>{meta.author}</Text>}
           </View>
+          <View ref={inviteRef} collapsable={false}>
           {invite ? (
             <CallPill theme={theme} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
           ) : (
@@ -483,6 +510,7 @@ export function SolveScreen(props: Props) {
               <Text style={s.chipText}>Invite</Text>
             </Pressable>
           )}
+          </View>
           <Pressable
             onPress={() => (solved || !started ? undefined : setPaused(!paused))}
             disabled={solved || !started}
@@ -498,7 +526,7 @@ export function SolveScreen(props: Props) {
         </View>
 
         <View style={{ flexDirection: tablet ? "row" : "column", gap: 16, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
-          {board}
+          <View ref={boardRef} collapsable={false}>{board}</View>
           <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : PEEK + insets.bottom + 8 }}>
             {tablet && (
               <ScrollView style={{ maxHeight: 260, marginBottom: 12 }} contentContainerStyle={{ paddingBottom: 8 }}>
@@ -509,7 +537,7 @@ export function SolveScreen(props: Props) {
             <View style={{ marginBottom: 8, minHeight: 48 }}>
               <SnackbarSlot theme={theme} />
             </View>
-            {tools}
+            <View ref={toolsRef} collapsable={false}>{tools}</View>
           </View>
         </View>
       </View>
@@ -537,6 +565,19 @@ export function SolveScreen(props: Props) {
           {rulesFirst && <Button theme={theme} label="Start solving" onPress={closeRules} style={{ marginBottom: 12 }} />}
           {rulesBody}
         </Sheet>
+      )}
+
+      {tipsWanted && tipRects && (
+        <Tips
+          theme={theme}
+          onDone={endTips}
+          tips={[
+            { title: "What a tap writes", body: "Pick a mode: digit, corner or centre marks, colour, or pen. It stays until you change it. Undo and redo sit by the digits.", target: tipRects.tools },
+            { title: "Drag to select", body: "Drag across cells to select several, then tap a digit. Hold a digit key to select every cell with that digit. Hold a cell to point it out to your partner.", target: tipRects.board, radius: 4 },
+            ...(tablet ? [] : [{ title: "The rules live here", body: "Pull this up for the setter's rules at any time. It never covers the board unless you ask.", target: { x: 8, y: height - PEEK - insets.bottom - 4, w: width - 16, h: PEEK + 4 } }]),
+            { title: "Solve together", body: invite ? "Your call and your partner live here: mute, video, and who's on the board." : "Invite sends a link. Your friend joins this board and a voice call.", target: tipRects.invite, radius: 16 },
+          ]}
+        />
       )}
 
       <VideoTile theme={theme} call={call} hidden={paused || sheet !== undefined} top={insets.top + TOP_BAR} />
