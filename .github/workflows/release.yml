@@ -63,6 +63,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0 # versionCode = commit count
+      - name: Free disk and cap Gradle (native builds are heavy on a hosted runner)
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          mkdir -p ~/.gradle
+          printf 'org.gradle.workers.max=2\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx1g\n' >> ~/.gradle/gradle.properties
+          echo "CMAKE_BUILD_PARALLEL_LEVEL=2" >> "$GITHUB_ENV"
+          df -h / | tail -1
       - uses: DeterminateSystems/nix-installer-action@v19
         with:
           extra-conf: accept-flake-config = true
