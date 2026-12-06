@@ -10,6 +10,7 @@
 import { type Invite, loadPuzzle, parseInvite, type Puzzle, type SolveEvent } from "@variant-sudoku/core"
 import { Effect } from "effect"
 import * as Linking from "expo-linking"
+import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Platform, useColorScheme } from "react-native"
@@ -30,6 +31,10 @@ import { StoryScreen } from "./StoryScreen"
 import { dark, light } from "./theme"
 import { SnackbarProvider, useSnackbar } from "./ui/Snackbar"
 import { useIncomingLinks } from "./useIncomingLinks"
+
+// The native splash (icon on paper) stays up until settings have loaded,
+// so there is no blank frame between it and the first screen.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined)
 
 type Route =
   | { readonly _tag: "Library" }
@@ -144,6 +149,10 @@ function Shell() {
     setRoute({ _tag: "Library" })
     refresh()
   }, [refresh])
+
+  useEffect(() => {
+    if (settings) void SplashScreen.hideAsync().catch(() => undefined)
+  }, [settings])
 
   if (!settings) return <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.bg }} />
 
