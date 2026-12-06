@@ -12,15 +12,25 @@ const DEFAULT_SERVER = process.env.EXPO_PUBLIC_ROOM_SERVER ?? ""
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings | undefined>()
   useEffect(() => {
-    void store.getSettings().then((saved) => {
+    // The app waits for settings before showing anything, so this must always
+    // end with settings set: a failure falls back to defaults (not saved, so the
+    // next start tries again) instead of leaving a blank screen.
+    const load = async (): Promise<Settings> => {
+      const saved = await store.getSettings().catch(() => ({}) as Partial<Settings>)
       const full: Settings = {
         name: saved.name ?? "",
         server: saved.server ?? DEFAULT_SERVER,
         actor: saved.actor ?? randomId(12),
       }
-      setSettings(full)
-      if (!saved.actor) void store.putSettings(full)
-    })
+      if (!saved.actor) await store.putSettings(full)
+      return full
+    }
+    load()
+      .catch((e: unknown) => {
+        console.error("settings: falling back to defaults", e)
+        return { name: "", server: DEFAULT_SERVER, actor: `device-${Date.now().toString(36)}` }
+      })
+      .then(setSettings)
   }, [])
   const update = useCallback((next: Partial<Settings>) => {
     setSettings((s) => {

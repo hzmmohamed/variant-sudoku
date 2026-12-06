@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { inviteAppUrl, inviteUrl, newInvite, parseClientMessage, parseInvite, roomSocketUrl } from "../src"
+import { inviteAppUrl, inviteUrl, newInvite, parseClientMessage, parseInvite, randomId, roomSocketUrl } from "../src"
 
 describe("invites", () => {
   it("round-trips through both link forms", () => {
@@ -20,5 +20,18 @@ describe("messages", () => {
     assert.strictEqual(m._tag, "Presence")
     assert.throws(() => parseClientMessage(JSON.stringify({ _tag: "Presence", selection: "x" })))
     assert.throws(() => parseClientMessage("not json"))
+  })
+})
+
+describe("randomId", () => {
+  it("fails with a clear message when the platform has no crypto.getRandomValues", () => {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, "crypto")
+    Object.defineProperty(globalThis, "crypto", { value: undefined, configurable: true })
+    try {
+      assert.throws(() => randomId(8), /secure random source/)
+    } finally {
+      if (saved) Object.defineProperty(globalThis, "crypto", saved)
+    }
+    assert.match(randomId(8), /^[a-z0-9]{8}$/)
   })
 })

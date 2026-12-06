@@ -66,10 +66,18 @@ export interface Invite {
 
 const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
 
-/** Random id from a URL-safe, unambiguous alphabet (uses crypto.getRandomValues). */
+/**
+ * Random id from a URL-safe, unambiguous alphabet. Needs a secure random
+ * source (crypto.getRandomValues): browsers and Node have one; React Native
+ * (Hermes) does not, so the app installs one at startup (src/polyfills.ts).
+ */
 export const randomId = (length: number): string => {
+  const crypto = globalThis.crypto as Crypto | undefined
+  if (typeof crypto?.getRandomValues !== "function") {
+    throw new Error("randomId needs a secure random source (crypto.getRandomValues), and this platform has none")
+  }
   const bytes = new Uint8Array(length)
-  globalThis.crypto.getRandomValues(bytes)
+  crypto.getRandomValues(bytes)
   return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("")
 }
 
