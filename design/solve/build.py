@@ -252,15 +252,21 @@ def f(name, key=False, crop=None):
 CROP_TOOLS = f"0,{TOOL_Y - 60},390,{844 - TOOL_Y + 60}"
 CROP_BOARD = f"0,24,390,{BY + SIZE * N + 10 - 24}"
 
-PAGE = (HERE / "page.html").read_text()
-for name in frames:
-    PAGE = PAGE.replace("{{%s}}" % name, f(name))
-    PAGE = PAGE.replace("{{%s:key}}" % name, f(name, key=True, crop=CROP_TOOLS if name.startswith("v1") else CROP_BOARD))
+def main():
+    global PAGE
+    PAGE = (HERE / "page.html").read_text()
+    for name in frames:
+        PAGE = PAGE.replace("{{%s}}" % name, f(name))
+        PAGE = PAGE.replace("{{%s:key}}" % name, f(name, key=True, crop=CROP_TOOLS if name.startswith("v1") else CROP_BOARD))
 
-tpl = TEMPLATE.read_text()
-head = tpl[: tpl.index("<body>")]
-head = re.sub(r"<title>.*?</title>", "<title>Solving screen — design review, round 1</title>", head)
-head = re.sub(r"(/\* kit:start[\s\S]*?\*/)[\s\S]*?(/\* kit:end \*/)", lambda m: m.group(1) + "\n" + KIT + "\n" + m.group(2), head)
-script = tpl[tpl.index("<script>"):]
-(HERE / "solve.html").write_text(head + "<body>\n" + PAGE + "\n" + script)
-print("wrote", HERE / "solve.html")
+    tpl = TEMPLATE.read_text()
+    head = tpl[: tpl.index("<body>")]
+    head = re.sub(r"<title>.*?</title>", "<title>Solving screen — design review, round 1</title>", head)
+    head = re.sub(r"(/\* kit:start[\s\S]*?\*/)[\s\S]*?(/\* kit:end \*/)", lambda m: m.group(1) + "\n" + KIT + "\n" + m.group(2), head)
+    script = tpl[tpl.index("<script>"):]
+    (HERE / "solve.html").write_text(head + "<body>\n" + PAGE + "\n" + script)
+    print("wrote", HERE / "solve.html")
+
+
+if __name__ == "__main__":
+    main()

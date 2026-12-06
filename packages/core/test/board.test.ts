@@ -92,3 +92,18 @@ describe("SolveState", () => {
     assert.isTrue(local.t > remote.t)
   })
 })
+
+describe("pen strokes", () => {
+  it("merges concurrent strokes and lets the later erase win", () => {
+    const a = makeClock("alice", () => 7)
+    const b = makeClock("bob", () => 7)
+    const drawA: SolveEvent = { stamp: a.next(), op: { _tag: "SetPen", cells: [], id: "s1", points: [[0.5, 0.5], [1.5, 1.5]] } }
+    const drawB: SolveEvent = { stamp: b.next(), op: { _tag: "SetPen", cells: [], id: "s2", points: [[2.5, 2.5], [2.5, 3.5]] } }
+    b.observe(drawA.stamp)
+    const erase: SolveEvent = { stamp: b.next(), op: { _tag: "SetPen", cells: [], id: "s1", points: null } }
+    for (const order of [[drawA, drawB, erase], [erase, drawB, drawA]]) {
+      const s = build(order)
+      assert.deepStrictEqual(s.penStrokes().map((p) => p.id), ["s2"])
+    }
+  })
+})

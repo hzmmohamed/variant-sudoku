@@ -1,0 +1,166 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Puzzle flow</h1><span>Round 2 · all 3 decided (see decision.md) · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a>
+    <a href="#5A" class="rec">5A Rules sheet</a><a href="#5B">5B Rules strip</a>
+    <a href="#6A" class="rec">6A Library</a><a href="#6B">6B Straight to board</a>
+    <a href="#7A" class="rec">7A Invite link</a><a href="#7B">7B Room code</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">Everything around the board: reading the rules, getting puzzles in, and inviting a friend. Today the app only opens the built-in demo puzzle.</p>
+
+  <article class="rv-q" data-q="5" data-status="decided">
+    <h3><b>5</b>Where do the setter's rules live on a phone?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q5" value="A" checked><span><b>5A</b> Rules sheet <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q5" value="B"><span><b>5B</b> Rules strip <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 5A:</b> the board stays full size; the rules open over the tools, right below the board you're checking them against.
+      <span class="rv-principle">One focal point</span><span class="rv-principle">Progressive disclosure</span></p>
+    <details><summary>What 5A gives up, and why not 5B</summary>
+      <ul class="rv-notes">
+        <li><b>5A gives up:</b> one tap every time you want to reread a rule.</li>
+        <li><b>Not 5B:</b> it takes 44 px from the board area, and real rules (often a whole paragraph per constraint) never fit in two lines.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="6" data-status="decided">
+    <h3><b>6</b>How do puzzles get into the app?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q6" value="A" checked><span><b>6A</b> Library <small>· 2 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q6" value="B"><span><b>6B</b> Straight to board <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 6A:</b> puzzles in progress and solved ones in one place, with a paste box always at the top.
+      <span class="rv-principle">Recognition over recall</span><span class="rv-principle">Visibility of system status</span></p>
+    <details><summary>What 6A gives up, and why not 6B</summary>
+      <ul class="rv-notes">
+        <li><b>6A gives up:</b> one screen between opening the app and the board.</li>
+        <li><b>Not 6B:</b> there's nowhere to find yesterday's puzzle or a past solve, and solve replays and difficulty arcs need a home later.</li>
+        <li>Either way, sharing a link to the app from a browser or YouTube opens that puzzle directly.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="7" data-status="decided">
+    <h3><b>7</b>How do you invite a friend to solve with you?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q7" value="A" checked><span><b>7A</b> Invite link <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q7" value="B"><span><b>7B</b> Room code <small>· 3 days</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 7A:</b> one tap into any chat; your friend taps the link and lands on the board, call ready.
+      <span class="rv-principle">Fewer steps</span><span class="rv-principle">Jakob's law</span></p>
+    <details><summary>What 7A gives up, and why not 7B</summary>
+      <ul class="rv-notes">
+        <li><b>7A gives up:</b> a friend without the app gets a download page first.</li>
+        <li><b>Not 7B:</b> codes read aloud get mistyped and take more steps. 7A still offers a QR code for when you're side by side.</li>
+      </ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (4)</summary><ul class="rv-notes">
+    <li>1A Mode bar · 2A Alternate toggle · 3A Call pill · 4A Flash partner's digits for 2 s (round 1).</li>
+  </ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>5 · Rules</h2>
+  <div class="rv-strip" data-strip="5"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">5A Rules sheet ★</th><th>5B Rules strip</th></tr></thead>
+    <tbody>
+      <tr><th>Board size</th><td class="best">Full, 41 px cells</td><td>Same, but tools pushed down</td></tr>
+      <tr><th>Long rules</th><td class="best">Scrolls in the sheet</td><td class="worst">Two lines, then "More"</td></tr>
+      <tr><th>Taps to reread</th><td>1</td><td class="best">0 for the first line</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>6 · Getting puzzles in</h2>
+  <div class="rv-strip" data-strip="6"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">6A Library ★</th><th>6B Straight to board</th></tr></thead>
+    <tbody>
+      <tr><th>Find past puzzles</th><td class="best">Listed, with status</td><td class="worst">Hidden behind a sheet</td></tr>
+      <tr><th>Taps to the board</th><td>1 (pick a puzzle)</td><td class="best">0</td></tr>
+      <tr><th>Home for replays later</th><td class="best">Yes</td><td class="worst">No</td></tr>
+      <tr><th>Cost</th><td>2 days</td><td class="best">1 day</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>7 · Inviting</h2>
+  <div class="rv-strip" data-strip="7"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">7A Invite link ★</th><th>7B Room code</th></tr></thead>
+    <tbody>
+      <tr><th>Steps for your friend</th><td class="best">Tap link, Join</td><td class="worst">Open app, Join, type code</td></tr>
+      <tr><th>Works over chat</th><td class="best">Yes</td><td>Yes, by copying</td></tr>
+      <tr><th>Side by side</th><td>QR code</td><td class="best">Code or QR</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="rv-view" id="5A" data-decision="5">
+  <p class="rv-lede"><b>5A Rules sheet</b> · a Rules button in the top bar opens the rules over the tools · 1 day</p>
+  <div class="rv-states"><button data-state="open">Rules open</button><button data-state="closed">Closed</button></div>
+  <div class="rv-state" data-state="open">{{f5a:key}}</div>
+  <div class="rv-state" data-state="closed">{{f5a_closed}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>The sheet opens automatically the first time you open a puzzle, so nobody starts without reading the rules.</li>
+    <li>Tablet: the rules sit permanently in the right column, above the tools.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="5B" data-decision="5">
+  <p class="rv-lede"><b>5B Rules strip</b> · two lines of rules always above the board; More expands them · 1 day</p>
+  <div class="rv-states"><button data-state="strip">Collapsed</button></div>
+  <div class="rv-state" data-state="strip">{{f5b:key}}</div>
+</section>
+
+<section class="rv-view" id="6A" data-decision="6">
+  <p class="rv-lede"><b>6A Library</b> · the app opens on your puzzles, with a paste box at the top · 2 days</p>
+  <div class="rv-states"><button data-state="list">Library</button><button data-state="paste">After pasting a link</button></div>
+  <div class="rv-state" data-state="list">{{f6a:key}}</div>
+  <div class="rv-state" data-state="paste">{{f6a_paste}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>A pasted link shows a preview (title, setter, constraints) before opening, so a wrong link costs nothing.</li>
+    <li>Puzzles stay on the phone. The original link is kept and the setter is always shown.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="6B" data-decision="6">
+  <p class="rv-lede"><b>6B Straight to board</b> · the app reopens your last puzzle; ＋ opens another · 1 day</p>
+  <div class="rv-states"><button data-state="sheet">Opening a puzzle</button></div>
+  <div class="rv-state" data-state="sheet">{{f6b:key}}</div>
+</section>
+
+<section class="rv-view" id="7A" data-decision="7">
+  <p class="rv-lede"><b>7A Invite link</b> · share a link from the board; your friend taps it and joins · 3 days</p>
+  <div class="rv-states"><button data-state="invite">Inviting</button><button data-state="join">Friend opens the link</button></div>
+  <div class="rv-state" data-state="invite">{{f7a:key}}</div>
+  <div class="rv-state" data-state="join">{{f7a_join}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>The link carries the room and a secret, so only people with the link can join. The puzzle travels with it, so your friend doesn't need to import it.</li>
+    <li>The call starts muted until both have joined; the call pill (3A) appears for both of you.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="7B" data-decision="7">
+  <p class="rv-lede"><b>7B Room code</b> · a six-character code and a QR code; your friend types or scans it · 3 days</p>
+  <div class="rv-states"><button data-state="code">Showing the code</button><button data-state="join">Friend types it</button></div>
+  <div class="rv-state" data-state="code">{{f7b:key}}</div>
+  <div class="rv-state" data-state="join">{{f7b_join}}</div>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, draft 1 (paper and ink). This round adds sheets, list rows, inputs, badges and a QR block, all built from the existing tokens. No new colours.</p></details>
+  <details><summary>For engineering</summary><p class="rv-notes">Library: puzzles and their solve logs stored on the device (SQLite, the same store as the EventLog journal). Share target: an Android intent filter for text/plain links. Invite link: room id + secret; the joining phone fetches the puzzle and log from the room server, then switches to P2P for the call and presence. Room code (7B) would need the server to map short codes to rooms.</p></details>
+</section>
+
+</main>

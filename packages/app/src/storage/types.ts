@@ -1,0 +1,64 @@
+import type { Invite, Puzzle, SolveEvent } from "@variant-sudoku/core"
+
+/**
+ * A puzzle in the library, with everything written on it.
+ *
+ * Interim format until sync lands: the event list here becomes the EventLog
+ * journal, and `SavedPuzzle` the library index over it.
+ */
+export interface SavedPuzzle {
+  readonly id: string
+  readonly puzzle: Puzzle
+  readonly events: ReadonlyArray<SolveEvent>
+  readonly createdAt: number
+  readonly updatedAt: number
+  /** Cells holding a digit (givens included), for the library's progress line. */
+  readonly filled: number
+  readonly solved: boolean
+  /** Active solving time on this device. */
+  readonly elapsedMs?: number
+  /** The shared room this puzzle is solved in, if any. */
+  readonly invite?: Invite
+  /** The rules were shown once (first open opens them with "Start solving"). */
+  readonly rulesSeen?: boolean
+  /** Partner names seen in the room, for the solved panel and story. */
+  readonly partnerNames?: Readonly<Record<string, string>>
+}
+
+export interface Settings {
+  /** Shown to your partner. */
+  readonly name: string
+  /** Room server base URL; empty means solving together is off. */
+  readonly server: string
+  /** This device's stable id in solve logs and rooms. */
+  readonly actor: string
+  readonly showClock: boolean
+  /** Pause after 5 minutes without a touch. */
+  readonly idlePause: boolean
+  /** Offer a share card after a screenshot. */
+  readonly screenshotNudge: boolean
+  readonly haptics: boolean
+  /** Feedback that couldn't be sent yet (retried on start). */
+  readonly pendingFeedback?: ReadonlyArray<string>
+}
+
+export interface Store {
+  readonly list: () => Promise<Array<SavedPuzzle>>
+  readonly get: (id: string) => Promise<SavedPuzzle | undefined>
+  readonly put: (saved: SavedPuzzle) => Promise<void>
+  readonly remove: (id: string) => Promise<void>
+  readonly getSettings: () => Promise<Partial<Settings>>
+  readonly putSettings: (settings: Settings) => Promise<void>
+}
+
+/** Stable id for a puzzle: from its link when it has one, so re-importing reopens it. */
+export const puzzleId = (puzzle: Puzzle): string => {
+  const key = puzzle.meta.origin ?? `${puzzle.meta.title ?? ""}|${puzzle.meta.author ?? ""}|${JSON.stringify(puzzle.givens)}`
+  // FNV-1a, 32-bit, as hex.
+  let h = 0x811c9dc5
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, "0")
+}

@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle flow — design review, round 2</title>
+<!--
+  ui-mockups review page (skill v2). Copy this file to design/<feature>/<feature>.html.
+  Keep the structure and the data-* hooks: check.py and the script below read them.
+  Replace everything in CAPITALS and the example content.
+-->
+<style>
+/* kit:start — paste design/_kit/kit.css here verbatim (the app's tokens and
+   components, under .app). Never edit between these markers in a page:
+   edit the kit, then re-paste. */
+/* Variant Sudoku: design system for mockups (draft 1, 2026-12-06).
+   Sources: none yet. The app has no UI code; this kit IS the first draft of
+   the app's tokens (to become packages/app/theme). Every value here is NEW.
+   Direction: paper and ink. Calm, high-contrast board; colour is reserved
+   for the solver's own marks and for the two players. Font: system UI stack
+   (no font file in the repo yet). */
+.app {
+  /* surfaces */
+  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #EEEBE4; --line: #DAD5CB;
+  /* ink */
+  --ink: #1C1A17; --ink-2: #5D5850; --ink-3: #8D877C;
+  /* board */
+  --grid-thin: #BDB6A8; --grid-thick: #1C1A17; --given: #1C1A17; --entered: #2E5C8A;
+  --select: #F3CF55; --conflict: #C0392B;
+  /* players: me and partner */
+  --me: #2E5C8A; --partner: #C4572F;
+  /* overlays (the setter's drawing defaults) */
+  --ov-thermo: #CFCAC0; --ov-whisper: #62B455; --ov-cage: #1C1A17;
+  /* solver colour palette (9, like the digit keys) */
+  --c1: #D3CEC5; --c2: #F0AE98; --c3: #F5CF7F; --c4: #BFDD98; --c5: #9FCBE3;
+  --c6: #C3B0E6; --c7: #F0ABCB; --c8: #A9DCCB; --c9: #E3D3A6;
+  /* type and shape */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+  font: 15px/1.4 var(--font-ui); color: var(--ink); background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .app {
+    --bg: #171614; --surface: #211F1C; --surface-2: #2B2925; --line: #3A3732;
+    --ink: #ECE8E0; --ink-2: #B3ADA2; --ink-3: #847E74;
+    --grid-thin: #4A463F; --grid-thick: #ECE8E0; --given: #ECE8E0; --entered: #8DB7E2;
+    --select: #8A7420; --me: #8DB7E2; --partner: #E38B67;
+    --ov-thermo: #4B4741; --ov-whisper: #4E9443; --ov-cage: #ECE8E0;
+    --c1: #4A4640; --c2: #7A4A3B; --c3: #7A6430; --c4: #4E6A33; --c5: #345F78;
+    --c6: #56467A; --c7: #7A4460; --c8: #2F6A58; --c9: #6B5F3A;
+  }
+}
+
+/* Top bar (screen chrome) */
+.app .topbar { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px; }
+.app .topbar .title { flex: 1; min-width: 0; }
+.app .topbar .title b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .topbar .title small { display: block; color: var(--ink-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .timer { font-size: 15px; color: var(--ink-2); padding: 0 6px; }
+.app .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); border-radius: var(--radius-sm); font-size: 20px; }
+
+/* Buttons and chips */
+.app .btn { height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font-ui); display: inline-flex; align-items: center; gap: 6px; }
+.app .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.app .chip { height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 500 13px var(--font-ui); display: inline-flex; align-items: center; gap: 6px; }
+.app .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Mode bar: segmented control for digit / corner / centre / colour / pen */
+.app .modebar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius); }
+.app .modebar span { height: 40px; display: grid; place-items: center; border-radius: var(--radius-sm); font: 600 13px var(--font-ui); color: var(--ink-2); }
+.app .modebar span.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+/* Digit pad */
+.app .pad { display: grid; gap: 6px; }
+.app .key { position: relative; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font: 500 26px var(--font-ui); color: var(--ink); }
+.app .key small { position: absolute; font-size: 10px; color: var(--ink-3); }
+.app .key.press { background: var(--surface-2); border-color: var(--ink-3); }
+.app .key.fn { font-size: 18px; color: var(--ink-2); background: var(--surface-2); }
+.app .swatch { width: 100%; height: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+
+/* Presence: avatars, call pill, video tile */
+.app .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-ui); color: var(--surface); }
+.app .avatar.me { background: var(--me); } .app .avatar.partner { background: var(--partner); }
+.app .pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font: 600 13px var(--font-ui); }
+.app .video { border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.app .video span { position: absolute; left: 6px; bottom: 4px; font: 600 11px var(--font-ui); color: var(--ink); background: var(--surface); padding: 1px 6px; border-radius: 99px; }
+.app .toast { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 99px; background: var(--ink); color: var(--bg); font: 600 13px var(--font-ui); }
+.app .hint { font-size: 12px; color: var(--ink-3); }
+
+/* Board (inline SVG). Classes rather than attributes so tokens apply. */
+.app .sv-bg { fill: var(--surface); }
+.app .sv-thin { stroke: var(--grid-thin); stroke-width: 1; }
+.app .sv-thick { stroke: var(--grid-thick); stroke-width: 2.5; fill: none; }
+.app .sv-thermo { stroke: var(--ov-thermo); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.app .sv-thermo-bulb { fill: var(--ov-thermo); }
+.app .sv-whisper { stroke: var(--ov-whisper); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.app .sv-cage { stroke: var(--ov-cage); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.app .sv-cage-sum { font: 700 10px var(--font-ui); fill: var(--ink); }
+.app .sv-cage-sum-bg { fill: var(--surface); }
+.app .sv-given { font: 500 26px var(--font-ui); fill: var(--given); text-anchor: middle; dominant-baseline: central; }
+.app .sv-entered { font: 400 26px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-entered.partner { fill: var(--partner); }
+.app .sv-corner { font: 500 10px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-centre { font: 500 11px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-select { fill: color-mix(in srgb, var(--select) 45%, transparent); }
+.app .sv-select-edge { stroke: var(--select); stroke-width: 4; stroke-linecap: round; fill: none; }
+.app .sv-partner-edge { stroke: var(--partner); stroke-width: 3; stroke-dasharray: 6 4; stroke-linecap: round; fill: none; }
+.app .sv-ping { stroke: var(--partner); fill: none; }
+.app .sv-link { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.app .sv-link-dot { fill: var(--ink); }
+.app .sv-order { font: 700 9px var(--font-ui); fill: var(--ink-2); }
+.app .sv-c1 { fill: var(--c1); } .app .sv-c2 { fill: var(--c2); } .app .sv-c3 { fill: var(--c3); }
+.app .sv-c4 { fill: var(--c4); } .app .sv-c5 { fill: var(--c5); } .app .sv-c6 { fill: var(--c6); }
+.app .sv-c7 { fill: var(--c7); } .app .sv-c8 { fill: var(--c8); } .app .sv-c9 { fill: var(--c9); }
+.app .bg-c2 { background: var(--c2); } .app .bg-c3 { background: var(--c3); } .app .bg-c4 { background: var(--c4); }
+.app .bg-c5 { background: var(--c5); } .app .bg-c1 { background: var(--c1); } .app .bg-c6 { background: var(--c6); }
+.app .bg-c7 { background: var(--c7); } .app .bg-c8 { background: var(--c8); } .app .bg-c9 { background: var(--c9); }
+
+/* Sheets, lists, inputs (round 2: library, rules, invite) */
+.app .sheet { background: var(--surface); border-top-left-radius: 16px; border-top-right-radius: 16px; border: 1px solid var(--line); padding: 8px 16px 16px; }
+.app .grabber { width: 36px; height: 4px; border-radius: 99px; background: var(--line); margin: 0 auto 10px; }
+.app .sheet h3 { margin: 0 0 6px; font-size: 16px; }
+.app .rules { font-size: 14px; line-height: 1.45; color: var(--ink); }
+.app .rules b { font-size: 12px; letter-spacing: .04em; color: var(--ink-2); }
+.app .input { height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); padding: 0 12px; display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 15px; }
+.app .input.filled { color: var(--ink); }
+.app .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.app .row .thumb { width: 52px; height: 52px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); flex: none; overflow: hidden; }
+.app .row .meta { flex: 1; min-width: 0; }
+.app .row .meta b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .row .meta small { color: var(--ink-2); font-size: 12px; }
+.app .badge { font: 600 11px var(--font-ui); padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); }
+.app .badge.together { background: color-mix(in srgb, var(--partner) 16%, transparent); color: var(--partner); }
+.app .badge.done { background: color-mix(in srgb, var(--me) 14%, transparent); color: var(--me); }
+.app .h1 { font-size: 24px; font-weight: 700; margin: 0; }
+.app .section { font: 600 12px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 2px; }
+.app .code { font: 700 34px ui-monospace, monospace; letter-spacing: .18em; text-align: center; color: var(--ink); }
+.app .scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.app .fab { width: 56px; height: 56px; border-radius: 16px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 28px; }
+.app .qr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.app .qr i { display: block; background: var(--ink); }
+
+/* kit:end */
+
+/* review:start — the review chrome. It is not the app: it uses only --rv-*
+   tokens, so nobody mistakes it for a design proposal. */
+:root {
+  color-scheme: light dark;
+  --rv-bg: light-dark(#f6f6f4, #161615); --rv-card: light-dark(#fff, #1f1f1e);
+  --rv-ink: light-dark(#1b1b1a, #ececea); --rv-dim: light-dark(#6b6b68, #a3a39f);
+  --rv-line: light-dark(#dededa, #343432); --rv-mark: light-dark(#0b6e4f, #5fd0a8);
+  --rv-mark-bg: light-dark(#e3f4ec, #12382c); --rv-warn: light-dark(#9a5b00, #e7b25a);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--rv-bg); color: var(--rv-ink); font: 15px/1.45 system-ui, sans-serif; }
+.rv-wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px 64px; }
+.rv-top { position: sticky; top: 0; z-index: 10; background: var(--rv-bg); border-bottom: 1px solid var(--rv-line); }
+.rv-top .rv-wrap { padding-bottom: 0; }
+.rv-title { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 10px 0 4px; }
+.rv-title h1 { font-size: 17px; margin: 0; }
+.rv-title span { color: var(--rv-dim); font-size: 13px; }
+.rv-nav { display: flex; gap: 2px; overflow-x: auto; }
+.rv-nav a { padding: 8px 12px; color: var(--rv-dim); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; font-size: 14px; }
+.rv-nav a[aria-current] { color: var(--rv-ink); border-color: var(--rv-ink); font-weight: 600; }
+.rv-nav a.rec::after { content: " ★"; color: var(--rv-mark); }
+.rv-view { display: none; padding-top: 20px; }
+.rv-view.on, body.all .rv-view { display: block; }
+h2 { font-size: 15px; margin: 24px 0 8px; }
+.rv-lede { color: var(--rv-dim); max-width: 70ch; margin: 0 0 16px; }
+
+/* Decide */
+.rv-q { background: var(--rv-card); border: 1px solid var(--rv-line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.rv-q h3 { margin: 0 0 10px; font-size: 15px; }
+.rv-q h3 b { color: var(--rv-dim); font-weight: 600; margin-inline-end: 6px; }
+.rv-q[data-status="decided"] { opacity: .65; }
+.rv-q[data-status="agent"] { border-style: dashed; }
+.rv-q[data-status="agent"] h3::after { content: " · picked while you were away"; color: var(--rv-warn); font-weight: 400; font-size: 13px; }
+.rv-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-opts label { display: flex; gap: 8px; align-items: center; border: 1px solid var(--rv-line); border-radius: 8px; padding: 8px 12px; cursor: pointer; min-height: 44px; }
+.rv-opts label:has(input:checked) { border-color: var(--rv-ink); box-shadow: inset 0 0 0 1px var(--rv-ink); }
+.rv-opts label.rec { background: var(--rv-mark-bg); }
+.rv-opts small { color: var(--rv-dim); }
+.rv-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--rv-mark); }
+.rv-why { margin: 10px 0 0; max-width: 75ch; }
+.rv-why b { color: var(--rv-mark); }
+.rv-principle { display: inline-block; font-size: 12px; border: 1px solid var(--rv-line); border-radius: 99px; padding: 1px 8px; margin-inline-start: 4px; color: var(--rv-dim); }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--rv-dim); font-size: 14px; padding: 4px 0; }
+details[open] > summary { color: var(--rv-ink); }
+.rv-answer { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: center; background: var(--rv-card); border: 1px solid var(--rv-line); border-radius: 10px; padding: 10px 12px; margin-top: 16px; }
+.rv-answer output { flex: 1; font: 14px ui-monospace, monospace; user-select: all; }
+.rv-answer button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--rv-ink); background: var(--rv-ink); color: var(--rv-bg); cursor: pointer; }
+
+/* Compare */
+.rv-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rv-strip figure { margin: 0; }
+.rv-strip figcaption { font-size: 13px; padding: 6px 2px; }
+.rv-matrix { width: 100%; border-collapse: collapse; background: var(--rv-card); border: 1px solid var(--rv-line); font-size: 14px; }
+.rv-matrix th, .rv-matrix td { text-align: start; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rv-line); }
+.rv-matrix thead th.rec { background: var(--rv-mark-bg); }
+.rv-matrix td.best { font-weight: 600; }
+.rv-matrix td.worst { color: var(--rv-warn); }
+.rv-scroll { overflow-x: auto; }
+
+/* Frames: drawn at real size, scaled down to fit, never scrolled sideways */
+.rv-frame { position: relative; overflow: hidden; border: 1px solid var(--rv-line); border-radius: 8px; background: var(--rv-card); }
+.rv-frame > .app { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; overflow: hidden; }
+.rv-diff { outline: 2px dashed var(--rv-mark); outline-offset: 2px; } /* what differs from Now / from the other variants */
+.rv-states { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.rv-states button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--rv-line); background: none; color: var(--rv-dim); cursor: pointer; }
+.rv-states button[aria-pressed="true"] { background: var(--rv-ink); color: var(--rv-bg); border-color: var(--rv-ink); }
+.rv-state { display: none; } .rv-state.on, body.all .rv-state { display: block; }
+.rv-notes { max-width: 75ch; }
+/* review:end */
+</style>
+</head>
+<body>
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Puzzle flow</h1><span>Round 2 · all 3 decided (see decision.md) · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a>
+    <a href="#5A" class="rec">5A Rules sheet</a><a href="#5B">5B Rules strip</a>
+    <a href="#6A" class="rec">6A Library</a><a href="#6B">6B Straight to board</a>
+    <a href="#7A" class="rec">7A Invite link</a><a href="#7B">7B Room code</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">Everything around the board: reading the rules, getting puzzles in, and inviting a friend. Today the app only opens the built-in demo puzzle.</p>
+
+  <article class="rv-q" data-q="5" data-status="decided">
+    <h3><b>5</b>Where do the setter's rules live on a phone?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q5" value="A" checked><span><b>5A</b> Rules sheet <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q5" value="B"><span><b>5B</b> Rules strip <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 5A:</b> the board stays full size; the rules open over the tools, right below the board you're checking them against.
+      <span class="rv-principle">One focal point</span><span class="rv-principle">Progressive disclosure</span></p>
+    <details><summary>What 5A gives up, and why not 5B</summary>
+      <ul class="rv-notes">
+        <li><b>5A gives up:</b> one tap every time you want to reread a rule.</li>
+        <li><b>Not 5B:</b> it takes 44 px from the board area, and real rules (often a whole paragraph per constraint) never fit in two lines.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="6" data-status="decided">
+    <h3><b>6</b>How do puzzles get into the app?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q6" value="A" checked><span><b>6A</b> Library <small>· 2 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q6" value="B"><span><b>6B</b> Straight to board <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 6A:</b> puzzles in progress and solved ones in one place, with a paste box always at the top.
+      <span class="rv-principle">Recognition over recall</span><span class="rv-principle">Visibility of system status</span></p>
+    <details><summary>What 6A gives up, and why not 6B</summary>
+      <ul class="rv-notes">
+        <li><b>6A gives up:</b> one screen between opening the app and the board.</li>
+        <li><b>Not 6B:</b> there's nowhere to find yesterday's puzzle or a past solve, and solve replays and difficulty arcs need a home later.</li>
+        <li>Either way, sharing a link to the app from a browser or YouTube opens that puzzle directly.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="7" data-status="decided">
+    <h3><b>7</b>How do you invite a friend to solve with you?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q7" value="A" checked><span><b>7A</b> Invite link <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q7" value="B"><span><b>7B</b> Room code <small>· 3 days</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 7A:</b> one tap into any chat; your friend taps the link and lands on the board, call ready.
+      <span class="rv-principle">Fewer steps</span><span class="rv-principle">Jakob's law</span></p>
+    <details><summary>What 7A gives up, and why not 7B</summary>
+      <ul class="rv-notes">
+        <li><b>7A gives up:</b> a friend without the app gets a download page first.</li>
+        <li><b>Not 7B:</b> codes read aloud get mistyped and take more steps. 7A still offers a QR code for when you're side by side.</li>
+      </ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (4)</summary><ul class="rv-notes">
+    <li>1A Mode bar · 2A Alternate toggle · 3A Call pill · 4A Flash partner's digits for 2 s (round 1).</li>
+  </ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>5 · Rules</h2>
+  <div class="rv-strip" data-strip="5"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">5A Rules sheet ★</th><th>5B Rules strip</th></tr></thead>
+    <tbody>
+      <tr><th>Board size</th><td class="best">Full, 41 px cells</td><td>Same, but tools pushed down</td></tr>
+      <tr><th>Long rules</th><td class="best">Scrolls in the sheet</td><td class="worst">Two lines, then "More"</td></tr>
+      <tr><th>Taps to reread</th><td>1</td><td class="best">0 for the first line</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>6 · Getting puzzles in</h2>
+  <div class="rv-strip" data-strip="6"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">6A Library ★</th><th>6B Straight to board</th></tr></thead>
+    <tbody>
+      <tr><th>Find past puzzles</th><td class="best">Listed, with status</td><td class="worst">Hidden behind a sheet</td></tr>
+      <tr><th>Taps to the board</th><td>1 (pick a puzzle)</td><td class="best">0</td></tr>
+      <tr><th>Home for replays later</th><td class="best">Yes</td><td class="worst">No</td></tr>
+      <tr><th>Cost</th><td>2 days</td><td class="best">1 day</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>7 · Inviting</h2>
+  <div class="rv-strip" data-strip="7"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">7A Invite link ★</th><th>7B Room code</th></tr></thead>
+    <tbody>
+      <tr><th>Steps for your friend</th><td class="best">Tap link, Join</td><td class="worst">Open app, Join, type code</td></tr>
+      <tr><th>Works over chat</th><td class="best">Yes</td><td>Yes, by copying</td></tr>
+      <tr><th>Side by side</th><td>QR code</td><td class="best">Code or QR</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="rv-view" id="5A" data-decision="5">
+  <p class="rv-lede"><b>5A Rules sheet</b> · a Rules button in the top bar opens the rules over the tools · 1 day</p>
+  <div class="rv-states"><button data-state="open">Rules open</button><button data-state="closed">Closed</button></div>
+  <div class="rv-state" data-state="open"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span>
+<div class="title"><b>Thermal Drift</b><small>by Ines Moreau · thermo, whispers, killer</small></div>
+<span class="chip on">Rules</span><span class="timer">12:41</span><span class="icon-btn">⋯</span></div></div><div style="position:absolute;left:8px;top:96px;width:374px;"><svg width="369" height="369" viewBox="-2 -2 373 373" style="display:block"><rect class="sv-bg" x="0" y="0" width="369" height="369"/><polyline class="sv-thermo" stroke-width="13.1" points="20.5,307.5 20.5,266.5 61.5,225.5 102.5,225.5 143.5,184.5"/><circle class="sv-thermo-bulb" cx="20.5" cy="307.5" r="16.4"/><polyline class="sv-whisper" stroke-width="8.2" points="266.5,20.5 266.5,61.5 307.5,102.5 307.5,143.5 348.5,143.5"/><path class="sv-thin" d="M41,0V369M0,41H369"/><path class="sv-thin" d="M82,0V369M0,82H369"/><path class="sv-thin" d="M164,0V369M0,164H369"/><path class="sv-thin" d="M205,0V369M0,205H369"/><path class="sv-thin" d="M287,0V369M0,287H369"/><path class="sv-thin" d="M328,0V369M0,328H369"/><path class="sv-thick" d="M0,0V369M0,0H369"/><path class="sv-thick" d="M123,0V369M0,123H369"/><path class="sv-thick" d="M246,0V369M0,246H369"/><path class="sv-thick" d="M369,0V369M0,369H369"/><path class="sv-cage" d="M41.0,4.0H78.0M41.0,37.0H78.0M78.0,4.0V37.0M4.0,78.0H37.0M4.0,41.0V78.0M37.0,41.0V78.0M4.0,4.0H41.0M4.0,4.0V41.0"/><rect class="sv-cage-sum-bg" x="2" y="2" width="15" height="11"/><text class="sv-cage-sum" x="3" y="11">12</text><path class="sv-cage" d="M332.0,365.0H365.0M332.0,328.0V365.0M365.0,328.0V365.0M291.0,291.0H328.0M291.0,324.0H328.0M291.0,291.0V324.0M328.0,291.0H365.0M365.0,291.0V328.0"/><rect class="sv-cage-sum-bg" x="289" y="289" width="15" height="11"/><text class="sv-cage-sum" x="290" y="298">20</text><text class="sv-given" x="184.5" y="20.5">7</text><text class="sv-given" x="102.5" y="102.5">3</text><text class="sv-given" x="20.5" y="184.5">1</text><text class="sv-given" x="348.5" y="184.5">9</text><text class="sv-given" x="266.5" y="266.5">5</text><text class="sv-given" x="184.5" y="348.5">2</text><text class="sv-given" x="225.5" y="143.5">6</text><text class="sv-given" x="307.5" y="61.5">4</text><text class="sv-entered" x="61.5" y="61.5">5</text><text class="sv-entered" x="61.5" y="225.5">4</text><text class="sv-entered" x="20.5" y="307.5">2</text><text class="sv-corner" x="9.0" y="255.0">3</text><text class="sv-corner" x="32.0" y="255.0">8</text><text class="sv-corner" x="296.0" y="9.0">1</text><text class="sv-corner" x="319.0" y="9.0">9</text><text class="sv-centre" x="266.5" y="102.5">268</text><text class="sv-centre" x="102.5" y="225.5">56</text></svg></div><div style="position:absolute;left:12px;top:479px;width:366px;"><div class="modebar"><span class="on">Digit</span><span class="">Corner</span><span class="">Centre</span><span class="">Colour</span><span class="">Pen</span></div><div style="height:10px"></div><div class="pad" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px"><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key fn">↶</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key fn">↷</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key fn">⌫</div></div></div><div style="position:absolute;left:0px;top:459px;width:390px;"><div class="sheet" style="height:385px"><div class="grabber"></div><h3>Rules</h3><div class="rules"><p style="margin:0 0 8px"><b>NORMAL SUDOKU</b><br>Place 1–9 once in every row, column and box.</p>
+<p style="margin:0 0 8px"><b>THERMO</b><br>Digits increase from the bulb end.</p>
+<p style="margin:0 0 8px"><b>GERMAN WHISPERS</b><br>Neighbouring digits on a green line differ by at least 5.</p>
+<p style="margin:0"><b>KILLER</b><br>Digits in a cage sum to its total and don't repeat.</p></div></div></div></div></div></div>
+  <div class="rv-state" data-state="closed"><div class="rv-frame" data-w="390" data-h="844"><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span>
+<div class="title"><b>Thermal Drift</b><small>by Ines Moreau · thermo, whispers, killer</small></div>
+<span class="chip">Rules</span><span class="timer">12:41</span><span class="icon-btn">⋯</span></div></div><div style="position:absolute;left:8px;top:96px;width:374px;"><svg width="369" height="369" viewBox="-2 -2 373 373" style="display:block"><rect class="sv-bg" x="0" y="0" width="369" height="369"/><polyline class="sv-thermo" stroke-width="13.1" points="20.5,307.5 20.5,266.5 61.5,225.5 102.5,225.5 143.5,184.5"/><circle class="sv-thermo-bulb" cx="20.5" cy="307.5" r="16.4"/><polyline class="sv-whisper" stroke-width="8.2" points="266.5,20.5 266.5,61.5 307.5,102.5 307.5,143.5 348.5,143.5"/><path class="sv-thin" d="M41,0V369M0,41H369"/><path class="sv-thin" d="M82,0V369M0,82H369"/><path class="sv-thin" d="M164,0V369M0,164H369"/><path class="sv-thin" d="M205,0V369M0,205H369"/><path class="sv-thin" d="M287,0V369M0,287H369"/><path class="sv-thin" d="M328,0V369M0,328H369"/><path class="sv-thick" d="M0,0V369M0,0H369"/><path class="sv-thick" d="M123,0V369M0,123H369"/><path class="sv-thick" d="M246,0V369M0,246H369"/><path class="sv-thick" d="M369,0V369M0,369H369"/><path class="sv-cage" d="M41.0,4.0H78.0M41.0,37.0H78.0M78.0,4.0V37.0M4.0,78.0H37.0M4.0,41.0V78.0M37.0,41.0V78.0M4.0,4.0H41.0M4.0,4.0V41.0"/><rect class="sv-cage-sum-bg" x="2" y="2" width="15" height="11"/><text class="sv-cage-sum" x="3" y="11">12</text><path class="sv-cage" d="M332.0,365.0H365.0M332.0,328.0V365.0M365.0,328.0V365.0M291.0,291.0H328.0M291.0,324.0H328.0M291.0,291.0V324.0M328.0,291.0H365.0M365.0,291.0V328.0"/><rect class="sv-cage-sum-bg" x="289" y="289" width="15" height="11"/><text class="sv-cage-sum" x="290" y="298">20</text><text class="sv-given" x="184.5" y="20.5">7</text><text class="sv-given" x="102.5" y="102.5">3</text><text class="sv-given" x="20.5" y="184.5">1</text><text class="sv-given" x="348.5" y="184.5">9</text><text class="sv-given" x="266.5" y="266.5">5</text><text class="sv-given" x="184.5" y="348.5">2</text><text class="sv-given" x="225.5" y="143.5">6</text><text class="sv-given" x="307.5" y="61.5">4</text><text class="sv-entered" x="61.5" y="61.5">5</text><text class="sv-entered" x="61.5" y="225.5">4</text><text class="sv-entered" x="20.5" y="307.5">2</text><text class="sv-corner" x="9.0" y="255.0">3</text><text class="sv-corner" x="32.0" y="255.0">8</text><text class="sv-corner" x="296.0" y="9.0">1</text><text class="sv-corner" x="319.0" y="9.0">9</text><text class="sv-centre" x="266.5" y="102.5">268</text><text class="sv-centre" x="102.5" y="225.5">56</text></svg></div><div style="position:absolute;left:12px;top:479px;width:366px;"><div class="modebar"><span class="on">Digit</span><span class="">Corner</span><span class="">Centre</span><span class="">Colour</span><span class="">Pen</span></div><div style="height:10px"></div><div class="pad" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px"><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key fn">↶</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key fn">↷</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key fn">⌫</div></div></div></div></div></div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>The sheet opens automatically the first time you open a puzzle, so nobody starts without reading the rules.</li>
+    <li>Tablet: the rules sit permanently in the right column, above the tools.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="5B" data-decision="5">
+  <p class="rv-lede"><b>5B Rules strip</b> · two lines of rules always above the board; More expands them · 1 day</p>
+  <div class="rv-states"><button data-state="strip">Collapsed</button></div>
+  <div class="rv-state" data-state="strip"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span>
+<div class="title"><b>Thermal Drift</b><small>by Ines Moreau · thermo, whispers, killer</small></div>
+<span class="timer">12:41</span><span class="icon-btn">⋯</span></div></div><div style="position:absolute;left:12px;top:78px;width:366px;"><div style="display:flex;gap:8px;align-items:flex-start"><p class="rules" style="margin:0;flex:1;font-size:13px;line-height:1.35">Normal sudoku. Thermo: digits increase from the bulb. German whispers: neighbours differ by…</p><span class="chip">More</span></div></div><div style="position:absolute;left:8px;top:140px;width:374px;"><svg width="369" height="369" viewBox="-2 -2 373 373" style="display:block"><rect class="sv-bg" x="0" y="0" width="369" height="369"/><polyline class="sv-thermo" stroke-width="13.1" points="20.5,307.5 20.5,266.5 61.5,225.5 102.5,225.5 143.5,184.5"/><circle class="sv-thermo-bulb" cx="20.5" cy="307.5" r="16.4"/><polyline class="sv-whisper" stroke-width="8.2" points="266.5,20.5 266.5,61.5 307.5,102.5 307.5,143.5 348.5,143.5"/><path class="sv-thin" d="M41,0V369M0,41H369"/><path class="sv-thin" d="M82,0V369M0,82H369"/><path class="sv-thin" d="M164,0V369M0,164H369"/><path class="sv-thin" d="M205,0V369M0,205H369"/><path class="sv-thin" d="M287,0V369M0,287H369"/><path class="sv-thin" d="M328,0V369M0,328H369"/><path class="sv-thick" d="M0,0V369M0,0H369"/><path class="sv-thick" d="M123,0V369M0,123H369"/><path class="sv-thick" d="M246,0V369M0,246H369"/><path class="sv-thick" d="M369,0V369M0,369H369"/><path class="sv-cage" d="M41.0,4.0H78.0M41.0,37.0H78.0M78.0,4.0V37.0M4.0,78.0H37.0M4.0,41.0V78.0M37.0,41.0V78.0M4.0,4.0H41.0M4.0,4.0V41.0"/><rect class="sv-cage-sum-bg" x="2" y="2" width="15" height="11"/><text class="sv-cage-sum" x="3" y="11">12</text><path class="sv-cage" d="M332.0,365.0H365.0M332.0,328.0V365.0M365.0,328.0V365.0M291.0,291.0H328.0M291.0,324.0H328.0M291.0,291.0V324.0M328.0,291.0H365.0M365.0,291.0V328.0"/><rect class="sv-cage-sum-bg" x="289" y="289" width="15" height="11"/><text class="sv-cage-sum" x="290" y="298">20</text><text class="sv-given" x="184.5" y="20.5">7</text><text class="sv-given" x="102.5" y="102.5">3</text><text class="sv-given" x="20.5" y="184.5">1</text><text class="sv-given" x="348.5" y="184.5">9</text><text class="sv-given" x="266.5" y="266.5">5</text><text class="sv-given" x="184.5" y="348.5">2</text><text class="sv-given" x="225.5" y="143.5">6</text><text class="sv-given" x="307.5" y="61.5">4</text><text class="sv-entered" x="61.5" y="61.5">5</text><text class="sv-entered" x="61.5" y="225.5">4</text><text class="sv-entered" x="20.5" y="307.5">2</text><text class="sv-corner" x="9.0" y="255.0">3</text><text class="sv-corner" x="32.0" y="255.0">8</text><text class="sv-corner" x="296.0" y="9.0">1</text><text class="sv-corner" x="319.0" y="9.0">9</text><text class="sv-centre" x="266.5" y="102.5">268</text><text class="sv-centre" x="102.5" y="225.5">56</text></svg></div><div style="position:absolute;left:12px;top:523px;width:366px;"><div class="modebar"><span class="on">Digit</span><span class="">Corner</span><span class="">Centre</span><span class="">Colour</span><span class="">Pen</span></div><div style="height:10px"></div><div class="pad" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px"><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key fn">↶</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key fn">↷</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key fn">⌫</div></div></div></div></div></div>
+</section>
+
+<section class="rv-view" id="6A" data-decision="6">
+  <p class="rv-lede"><b>6A Library</b> · the app opens on your puzzles, with a paste box at the top · 2 days</p>
+  <div class="rv-states"><button data-state="list">Library</button><button data-state="paste">After pasting a link</button></div>
+  <div class="rv-state" data-state="list"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="padding:52px 16px 0">
+<p class="h1">Puzzles</p>
+<div style="height:14px"></div>
+<div class="input">🔗 Paste a SudokuPad or f-puzzles link</div>
+<p class="hint" style="margin:6px 2px 0">Or share a link to Variant Sudoku from your browser or YouTube.</p>
+<p class="section">In progress</p>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M8,44 L8,30 L20,24 L26,14"/></svg></div>
+<div class="meta"><b>Thermal Drift</b><small>Ines Moreau · 12:41</small></div><span class="badge together">with Sara</span></div>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-whisper" stroke-width="4" d="M30,8 L30,20 L42,30 L44,44"/></svg></div>
+<div class="meta"><b>Fog Lines</b><small>Tamsin Wolde · 3:05</small></div></div>
+<p class="section">Solved</p>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M10,10 L26,26 L42,10"/></svg></div>
+<div class="meta"><b>Quiet Arithmetic</b><small>K. Okafor · 34:10</small></div><span class="badge done">solved</span></div>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-whisper" stroke-width="4" d="M30,8 L30,20 L42,30 L44,44"/></svg></div>
+<div class="meta"><b>The Long Whisper</b><small>Ines Moreau · 1:02:48</small></div><span class="badge done">solved</span></div>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M8,44 L8,30 L20,24 L26,14"/></svg></div>
+<div class="meta"><b>Bulb Garden</b><small>Ruth Adeyemi · 21:37</small></div><span class="badge done">solved</span></div>
+</div></div></div></div>
+  <div class="rv-state" data-state="paste"><div class="rv-frame" data-w="390" data-h="844"><div class="app" style="background:var(--bg)"><div style="padding:52px 16px 0">
+<p class="h1">Puzzles</p>
+<div style="height:14px"></div>
+<div class="input filled">🔗 sudokupad.app/m4qt7c2xpe</div><div style="height:8px"></div><div class="row" style="border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-whisper" stroke-width="4" d="M30,8 L30,20 L42,30 L44,44"/></svg></div><div class="meta"><b>Fog Lines II</b><small>Tamsin Wolde · whispers, fog</small></div><span class="btn btn-primary" style="height:36px">Open</span></div>
+<p class="hint" style="margin:6px 2px 0">Or share a link to Variant Sudoku from your browser or YouTube.</p>
+<p class="section">In progress</p>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M8,44 L8,30 L20,24 L26,14"/></svg></div>
+<div class="meta"><b>Thermal Drift</b><small>Ines Moreau · 12:41</small></div><span class="badge together">with Sara</span></div>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-whisper" stroke-width="4" d="M30,8 L30,20 L42,30 L44,44"/></svg></div>
+<div class="meta"><b>Fog Lines</b><small>Tamsin Wolde · 3:05</small></div></div>
+<p class="section">Solved</p>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M10,10 L26,26 L42,10"/></svg></div>
+<div class="meta"><b>Quiet Arithmetic</b><small>K. Okafor · 34:10</small></div><span class="badge done">solved</span></div>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-whisper" stroke-width="4" d="M30,8 L30,20 L42,30 L44,44"/></svg></div>
+<div class="meta"><b>The Long Whisper</b><small>Ines Moreau · 1:02:48</small></div><span class="badge done">solved</span></div>
+<div class="row"><div class="thumb"><svg width="52" height="52" style="display:block"><rect class="sv-bg" width="52" height="52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M8,44 L8,30 L20,24 L26,14"/></svg></div>
+<div class="meta"><b>Bulb Garden</b><small>Ruth Adeyemi · 21:37</small></div><span class="badge done">solved</span></div>
+</div></div></div></div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>A pasted link shows a preview (title, setter, constraints) before opening, so a wrong link costs nothing.</li>
+    <li>Puzzles stay on the phone. The original link is kept and the setter is always shown.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="6B" data-decision="6">
+  <p class="rv-lede"><b>6B Straight to board</b> · the app reopens your last puzzle; ＋ opens another · 1 day</p>
+  <div class="rv-states"><button data-state="sheet">Opening a puzzle</button></div>
+  <div class="rv-state" data-state="sheet"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span>
+<div class="title"><b>Thermal Drift</b><small>by Ines Moreau · thermo, whispers, killer</small></div>
+<span class="icon-btn">＋</span><span class="timer">12:41</span><span class="icon-btn">⋯</span></div></div><div style="position:absolute;left:8px;top:96px;width:374px;"><svg width="369" height="369" viewBox="-2 -2 373 373" style="display:block"><rect class="sv-bg" x="0" y="0" width="369" height="369"/><polyline class="sv-thermo" stroke-width="13.1" points="20.5,307.5 20.5,266.5 61.5,225.5 102.5,225.5 143.5,184.5"/><circle class="sv-thermo-bulb" cx="20.5" cy="307.5" r="16.4"/><polyline class="sv-whisper" stroke-width="8.2" points="266.5,20.5 266.5,61.5 307.5,102.5 307.5,143.5 348.5,143.5"/><path class="sv-thin" d="M41,0V369M0,41H369"/><path class="sv-thin" d="M82,0V369M0,82H369"/><path class="sv-thin" d="M164,0V369M0,164H369"/><path class="sv-thin" d="M205,0V369M0,205H369"/><path class="sv-thin" d="M287,0V369M0,287H369"/><path class="sv-thin" d="M328,0V369M0,328H369"/><path class="sv-thick" d="M0,0V369M0,0H369"/><path class="sv-thick" d="M123,0V369M0,123H369"/><path class="sv-thick" d="M246,0V369M0,246H369"/><path class="sv-thick" d="M369,0V369M0,369H369"/><path class="sv-cage" d="M41.0,4.0H78.0M41.0,37.0H78.0M78.0,4.0V37.0M4.0,78.0H37.0M4.0,41.0V78.0M37.0,41.0V78.0M4.0,4.0H41.0M4.0,4.0V41.0"/><rect class="sv-cage-sum-bg" x="2" y="2" width="15" height="11"/><text class="sv-cage-sum" x="3" y="11">12</text><path class="sv-cage" d="M332.0,365.0H365.0M332.0,328.0V365.0M365.0,328.0V365.0M291.0,291.0H328.0M291.0,324.0H328.0M291.0,291.0V324.0M328.0,291.0H365.0M365.0,291.0V328.0"/><rect class="sv-cage-sum-bg" x="289" y="289" width="15" height="11"/><text class="sv-cage-sum" x="290" y="298">20</text><text class="sv-given" x="184.5" y="20.5">7</text><text class="sv-given" x="102.5" y="102.5">3</text><text class="sv-given" x="20.5" y="184.5">1</text><text class="sv-given" x="348.5" y="184.5">9</text><text class="sv-given" x="266.5" y="266.5">5</text><text class="sv-given" x="184.5" y="348.5">2</text><text class="sv-given" x="225.5" y="143.5">6</text><text class="sv-given" x="307.5" y="61.5">4</text><text class="sv-entered" x="61.5" y="61.5">5</text><text class="sv-entered" x="61.5" y="225.5">4</text><text class="sv-entered" x="20.5" y="307.5">2</text><text class="sv-corner" x="9.0" y="255.0">3</text><text class="sv-corner" x="32.0" y="255.0">8</text><text class="sv-corner" x="296.0" y="9.0">1</text><text class="sv-corner" x="319.0" y="9.0">9</text><text class="sv-centre" x="266.5" y="102.5">268</text><text class="sv-centre" x="102.5" y="225.5">56</text></svg></div><div style="position:absolute;left:12px;top:479px;width:366px;"><div class="modebar"><span class="on">Digit</span><span class="">Corner</span><span class="">Centre</span><span class="">Colour</span><span class="">Pen</span></div><div style="height:10px"></div><div class="pad" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px"><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key fn">↶</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key fn">↷</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key fn">⌫</div></div></div><div class="scrim"></div><div style="position:absolute;left:0px;top:520px;width:390px;"><div class="sheet" style="height:324px"><div class="grabber"></div><h3>Open a puzzle</h3><div class="input">🔗 Paste a link</div><p class="hint" style="margin:8px 2px 14px">Or share a link to Variant Sudoku from your browser.</p><span class="btn" style="width:100%;justify-content:center">Recent puzzles…</span></div></div></div></div></div>
+</section>
+
+<section class="rv-view" id="7A" data-decision="7">
+  <p class="rv-lede"><b>7A Invite link</b> · share a link from the board; your friend taps it and joins · 3 days</p>
+  <div class="rv-states"><button data-state="invite">Inviting</button><button data-state="join">Friend opens the link</button></div>
+  <div class="rv-state" data-state="invite"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span>
+<div class="title"><b>Thermal Drift</b><small>by Ines Moreau · thermo, whispers, killer</small></div>
+<span class="chip on">Invite</span><span class="timer">12:41</span><span class="icon-btn">⋯</span></div></div><div style="position:absolute;left:8px;top:96px;width:374px;"><svg width="369" height="369" viewBox="-2 -2 373 373" style="display:block"><rect class="sv-bg" x="0" y="0" width="369" height="369"/><polyline class="sv-thermo" stroke-width="13.1" points="20.5,307.5 20.5,266.5 61.5,225.5 102.5,225.5 143.5,184.5"/><circle class="sv-thermo-bulb" cx="20.5" cy="307.5" r="16.4"/><polyline class="sv-whisper" stroke-width="8.2" points="266.5,20.5 266.5,61.5 307.5,102.5 307.5,143.5 348.5,143.5"/><path class="sv-thin" d="M41,0V369M0,41H369"/><path class="sv-thin" d="M82,0V369M0,82H369"/><path class="sv-thin" d="M164,0V369M0,164H369"/><path class="sv-thin" d="M205,0V369M0,205H369"/><path class="sv-thin" d="M287,0V369M0,287H369"/><path class="sv-thin" d="M328,0V369M0,328H369"/><path class="sv-thick" d="M0,0V369M0,0H369"/><path class="sv-thick" d="M123,0V369M0,123H369"/><path class="sv-thick" d="M246,0V369M0,246H369"/><path class="sv-thick" d="M369,0V369M0,369H369"/><path class="sv-cage" d="M41.0,4.0H78.0M41.0,37.0H78.0M78.0,4.0V37.0M4.0,78.0H37.0M4.0,41.0V78.0M37.0,41.0V78.0M4.0,4.0H41.0M4.0,4.0V41.0"/><rect class="sv-cage-sum-bg" x="2" y="2" width="15" height="11"/><text class="sv-cage-sum" x="3" y="11">12</text><path class="sv-cage" d="M332.0,365.0H365.0M332.0,328.0V365.0M365.0,328.0V365.0M291.0,291.0H328.0M291.0,324.0H328.0M291.0,291.0V324.0M328.0,291.0H365.0M365.0,291.0V328.0"/><rect class="sv-cage-sum-bg" x="289" y="289" width="15" height="11"/><text class="sv-cage-sum" x="290" y="298">20</text><text class="sv-given" x="184.5" y="20.5">7</text><text class="sv-given" x="102.5" y="102.5">3</text><text class="sv-given" x="20.5" y="184.5">1</text><text class="sv-given" x="348.5" y="184.5">9</text><text class="sv-given" x="266.5" y="266.5">5</text><text class="sv-given" x="184.5" y="348.5">2</text><text class="sv-given" x="225.5" y="143.5">6</text><text class="sv-given" x="307.5" y="61.5">4</text><text class="sv-entered" x="61.5" y="61.5">5</text><text class="sv-entered" x="61.5" y="225.5">4</text><text class="sv-entered" x="20.5" y="307.5">2</text><text class="sv-corner" x="9.0" y="255.0">3</text><text class="sv-corner" x="32.0" y="255.0">8</text><text class="sv-corner" x="296.0" y="9.0">1</text><text class="sv-corner" x="319.0" y="9.0">9</text><text class="sv-centre" x="266.5" y="102.5">268</text><text class="sv-centre" x="102.5" y="225.5">56</text></svg></div><div style="position:absolute;left:12px;top:479px;width:366px;"><div class="modebar"><span class="on">Digit</span><span class="">Corner</span><span class="">Centre</span><span class="">Colour</span><span class="">Pen</span></div><div style="height:10px"></div><div class="pad" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px"><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key fn">↶</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key fn">↷</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key fn">⌫</div></div></div><div class="scrim"></div><div style="position:absolute;left:0px;top:460px;width:390px;"><div class="sheet" style="height:384px"><div class="grabber"></div><h3>Solve together</h3>
+<p class="rules" style="margin:0 0 14px;color:var(--ink-2)">Send a link. When your friend opens it, you're both on this board with a voice call.</p>
+<span class="btn btn-primary" style="width:100%;justify-content:center">Share invite link</span><div style="height:8px"></div>
+<span class="btn" style="width:100%;justify-content:center">Copy link</span>
+<p class="hint" style="margin:14px 2px 0">Next to each other? <u>Show a QR code</u> instead.</p>
+<p class="hint" style="margin:6px 2px 0">The link stops working when you both leave.</p></div></div></div></div></div>
+  <div class="rv-state" data-state="join"><div class="rv-frame" data-w="390" data-h="844"><div class="app" style="background:var(--bg)"><div style="padding:120px 24px 0;text-align:center">
+<span class="avatar me" style="width:56px;height:56px;font-size:20px;margin:0 auto">H</span>
+<p style="font-size:18px;font-weight:700;margin:16px 0 4px">Hazem invites you to solve</p>
+<p style="margin:0;color:var(--ink-2)">Thermal Drift · Ines Moreau</p>
+<div style="width:200px;margin:24px auto"><svg width="200" height="200" viewBox="0 0 52 52" style="display:block"><rect class="sv-bg" width="200" height="200" viewBox="0 0 52 52"/><path class="sv-thin" d="M5.8,0V52M0,5.8H52"/><path class="sv-thin" d="M11.6,0V52M0,11.6H52"/><path class="sv-thin" d="M23.1,0V52M0,23.1H52"/><path class="sv-thin" d="M28.9,0V52M0,28.9H52"/><path class="sv-thin" d="M40.4,0V52M0,40.4H52"/><path class="sv-thin" d="M46.2,0V52M0,46.2H52"/><path class="sv-thick" style="stroke-width:1.5" d="M17.3,0V52M0,17.3H52"/><path class="sv-thick" style="stroke-width:1.5" d="M34.7,0V52M0,34.7H52"/><path class="sv-thermo" stroke-width="4" d="M8,44 L8,30 L20,24 L26,14"/></svg></div>
+<span class="btn btn-primary" style="width:100%;justify-content:center">Join with microphone</span><div style="height:8px"></div>
+<span class="btn" style="width:100%;justify-content:center">Join muted</span></div></div></div></div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>The link carries the room and a secret, so only people with the link can join. The puzzle travels with it, so your friend doesn't need to import it.</li>
+    <li>The call starts muted until both have joined; the call pill (3A) appears for both of you.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="7B" data-decision="7">
+  <p class="rv-lede"><b>7B Room code</b> · a six-character code and a QR code; your friend types or scans it · 3 days</p>
+  <div class="rv-states"><button data-state="code">Showing the code</button><button data-state="join">Friend types it</button></div>
+  <div class="rv-state" data-state="code"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span>
+<div class="title"><b>Thermal Drift</b><small>by Ines Moreau · thermo, whispers, killer</small></div>
+<span class="chip on">Invite</span><span class="timer">12:41</span><span class="icon-btn">⋯</span></div></div><div style="position:absolute;left:8px;top:96px;width:374px;"><svg width="369" height="369" viewBox="-2 -2 373 373" style="display:block"><rect class="sv-bg" x="0" y="0" width="369" height="369"/><polyline class="sv-thermo" stroke-width="13.1" points="20.5,307.5 20.5,266.5 61.5,225.5 102.5,225.5 143.5,184.5"/><circle class="sv-thermo-bulb" cx="20.5" cy="307.5" r="16.4"/><polyline class="sv-whisper" stroke-width="8.2" points="266.5,20.5 266.5,61.5 307.5,102.5 307.5,143.5 348.5,143.5"/><path class="sv-thin" d="M41,0V369M0,41H369"/><path class="sv-thin" d="M82,0V369M0,82H369"/><path class="sv-thin" d="M164,0V369M0,164H369"/><path class="sv-thin" d="M205,0V369M0,205H369"/><path class="sv-thin" d="M287,0V369M0,287H369"/><path class="sv-thin" d="M328,0V369M0,328H369"/><path class="sv-thick" d="M0,0V369M0,0H369"/><path class="sv-thick" d="M123,0V369M0,123H369"/><path class="sv-thick" d="M246,0V369M0,246H369"/><path class="sv-thick" d="M369,0V369M0,369H369"/><path class="sv-cage" d="M41.0,4.0H78.0M41.0,37.0H78.0M78.0,4.0V37.0M4.0,78.0H37.0M4.0,41.0V78.0M37.0,41.0V78.0M4.0,4.0H41.0M4.0,4.0V41.0"/><rect class="sv-cage-sum-bg" x="2" y="2" width="15" height="11"/><text class="sv-cage-sum" x="3" y="11">12</text><path class="sv-cage" d="M332.0,365.0H365.0M332.0,328.0V365.0M365.0,328.0V365.0M291.0,291.0H328.0M291.0,324.0H328.0M291.0,291.0V324.0M328.0,291.0H365.0M365.0,291.0V328.0"/><rect class="sv-cage-sum-bg" x="289" y="289" width="15" height="11"/><text class="sv-cage-sum" x="290" y="298">20</text><text class="sv-given" x="184.5" y="20.5">7</text><text class="sv-given" x="102.5" y="102.5">3</text><text class="sv-given" x="20.5" y="184.5">1</text><text class="sv-given" x="348.5" y="184.5">9</text><text class="sv-given" x="266.5" y="266.5">5</text><text class="sv-given" x="184.5" y="348.5">2</text><text class="sv-given" x="225.5" y="143.5">6</text><text class="sv-given" x="307.5" y="61.5">4</text><text class="sv-entered" x="61.5" y="61.5">5</text><text class="sv-entered" x="61.5" y="225.5">4</text><text class="sv-entered" x="20.5" y="307.5">2</text><text class="sv-corner" x="9.0" y="255.0">3</text><text class="sv-corner" x="32.0" y="255.0">8</text><text class="sv-corner" x="296.0" y="9.0">1</text><text class="sv-corner" x="319.0" y="9.0">9</text><text class="sv-centre" x="266.5" y="102.5">268</text><text class="sv-centre" x="102.5" y="225.5">56</text></svg></div><div style="position:absolute;left:12px;top:479px;width:366px;"><div class="modebar"><span class="on">Digit</span><span class="">Corner</span><span class="">Centre</span><span class="">Colour</span><span class="">Pen</span></div><div style="height:10px"></div><div class="pad" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px"><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key fn">↶</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key fn">↷</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key fn">⌫</div></div></div><div class="scrim"></div><div style="position:absolute;left:0px;top:400px;width:390px;"><div class="sheet" style="height:444px;text-align:center"><div class="grabber"></div><h3>Room code</h3>
+<p class="rules" style="margin:0 0 10px;color:var(--ink-2)">Your friend opens Variant Sudoku, taps Join and types:</p>
+<p class="code" style="margin:6px 0 12px">K7Q 2MX</p>
+<div style="display:flex;justify-content:center"><div class="qr" style="width:168px;height:168px;padding:10px;display:grid;grid-template:repeat(21,1fr)/repeat(21,1fr)"><i style="grid-row:1;grid-column:1"></i><i style="grid-row:1;grid-column:2"></i><i style="grid-row:1;grid-column:3"></i><i style="grid-row:1;grid-column:4"></i><i style="grid-row:1;grid-column:5"></i><i style="grid-row:1;grid-column:6"></i><i style="grid-row:1;grid-column:7"></i><i style="grid-row:1;grid-column:8"></i><i style="grid-row:1;grid-column:11"></i><i style="grid-row:1;grid-column:13"></i><i style="grid-row:1;grid-column:15"></i><i style="grid-row:1;grid-column:16"></i><i style="grid-row:1;grid-column:17"></i><i style="grid-row:1;grid-column:18"></i><i style="grid-row:1;grid-column:19"></i><i style="grid-row:1;grid-column:20"></i><i style="grid-row:1;grid-column:21"></i><i style="grid-row:2;grid-column:1"></i><i style="grid-row:2;grid-column:7"></i><i style="grid-row:2;grid-column:8"></i><i style="grid-row:2;grid-column:12"></i><i style="grid-row:2;grid-column:13"></i><i style="grid-row:2;grid-column:15"></i><i style="grid-row:2;grid-column:19"></i><i style="grid-row:2;grid-column:21"></i><i style="grid-row:3;grid-column:1"></i><i style="grid-row:3;grid-column:3"></i><i style="grid-row:3;grid-column:4"></i><i style="grid-row:3;grid-column:5"></i><i style="grid-row:3;grid-column:7"></i><i style="grid-row:3;grid-column:15"></i><i style="grid-row:3;grid-column:17"></i><i style="grid-row:3;grid-column:18"></i><i style="grid-row:3;grid-column:19"></i><i style="grid-row:3;grid-column:21"></i><i style="grid-row:4;grid-column:1"></i><i style="grid-row:4;grid-column:3"></i><i style="grid-row:4;grid-column:4"></i><i style="grid-row:4;grid-column:5"></i><i style="grid-row:4;grid-column:7"></i><i style="grid-row:4;grid-column:10"></i><i style="grid-row:4;grid-column:11"></i><i style="grid-row:4;grid-column:15"></i><i style="grid-row:4;grid-column:17"></i><i style="grid-row:4;grid-column:18"></i><i style="grid-row:4;grid-column:19"></i><i style="grid-row:4;grid-column:21"></i><i style="grid-row:5;grid-column:1"></i><i style="grid-row:5;grid-column:3"></i><i style="grid-row:5;grid-column:4"></i><i style="grid-row:5;grid-column:5"></i><i style="grid-row:5;grid-column:7"></i><i style="grid-row:5;grid-column:10"></i><i style="grid-row:5;grid-column:12"></i><i style="grid-row:5;grid-column:15"></i><i style="grid-row:5;grid-column:17"></i><i style="grid-row:5;grid-column:18"></i><i style="grid-row:5;grid-column:19"></i><i style="grid-row:5;grid-column:21"></i><i style="grid-row:6;grid-column:1"></i><i style="grid-row:6;grid-column:7"></i><i style="grid-row:6;grid-column:8"></i><i style="grid-row:6;grid-column:11"></i><i style="grid-row:6;grid-column:13"></i><i style="grid-row:6;grid-column:15"></i><i style="grid-row:6;grid-column:19"></i><i style="grid-row:6;grid-column:21"></i><i style="grid-row:7;grid-column:1"></i><i style="grid-row:7;grid-column:2"></i><i style="grid-row:7;grid-column:3"></i><i style="grid-row:7;grid-column:4"></i><i style="grid-row:7;grid-column:5"></i><i style="grid-row:7;grid-column:6"></i><i style="grid-row:7;grid-column:7"></i><i style="grid-row:7;grid-column:8"></i><i style="grid-row:7;grid-column:12"></i><i style="grid-row:7;grid-column:13"></i><i style="grid-row:7;grid-column:15"></i><i style="grid-row:7;grid-column:16"></i><i style="grid-row:7;grid-column:17"></i><i style="grid-row:7;grid-column:18"></i><i style="grid-row:7;grid-column:19"></i><i style="grid-row:7;grid-column:20"></i><i style="grid-row:7;grid-column:21"></i><i style="grid-row:9;grid-column:1"></i><i style="grid-row:9;grid-column:5"></i><i style="grid-row:9;grid-column:6"></i><i style="grid-row:9;grid-column:10"></i><i style="grid-row:9;grid-column:11"></i><i style="grid-row:9;grid-column:15"></i><i style="grid-row:9;grid-column:16"></i><i style="grid-row:9;grid-column:20"></i><i style="grid-row:9;grid-column:21"></i><i style="grid-row:10;grid-column:2"></i><i style="grid-row:10;grid-column:5"></i><i style="grid-row:10;grid-column:7"></i><i style="grid-row:10;grid-column:10"></i><i style="grid-row:10;grid-column:12"></i><i style="grid-row:10;grid-column:15"></i><i style="grid-row:10;grid-column:17"></i><i style="grid-row:10;grid-column:20"></i><i style="grid-row:11;grid-column:1"></i><i style="grid-row:11;grid-column:3"></i><i style="grid-row:11;grid-column:6"></i><i style="grid-row:11;grid-column:8"></i><i style="grid-row:11;grid-column:11"></i><i style="grid-row:11;grid-column:13"></i><i style="grid-row:11;grid-column:16"></i><i style="grid-row:11;grid-column:18"></i><i style="grid-row:11;grid-column:21"></i><i style="grid-row:12;grid-column:2"></i><i style="grid-row:12;grid-column:3"></i><i style="grid-row:12;grid-column:7"></i><i style="grid-row:12;grid-column:8"></i><i style="grid-row:12;grid-column:12"></i><i style="grid-row:12;grid-column:13"></i><i style="grid-row:12;grid-column:17"></i><i style="grid-row:12;grid-column:18"></i><i style="grid-row:14;grid-column:1"></i><i style="grid-row:14;grid-column:5"></i><i style="grid-row:14;grid-column:6"></i><i style="grid-row:14;grid-column:10"></i><i style="grid-row:14;grid-column:11"></i><i style="grid-row:14;grid-column:15"></i><i style="grid-row:14;grid-column:16"></i><i style="grid-row:14;grid-column:20"></i><i style="grid-row:14;grid-column:21"></i><i style="grid-row:15;grid-column:1"></i><i style="grid-row:15;grid-column:2"></i><i style="grid-row:15;grid-column:3"></i><i style="grid-row:15;grid-column:4"></i><i style="grid-row:15;grid-column:5"></i><i style="grid-row:15;grid-column:6"></i><i style="grid-row:15;grid-column:7"></i><i style="grid-row:15;grid-column:10"></i><i style="grid-row:15;grid-column:12"></i><i style="grid-row:15;grid-column:15"></i><i style="grid-row:15;grid-column:17"></i><i style="grid-row:15;grid-column:20"></i><i style="grid-row:16;grid-column:1"></i><i style="grid-row:16;grid-column:7"></i><i style="grid-row:16;grid-column:8"></i><i style="grid-row:16;grid-column:11"></i><i style="grid-row:16;grid-column:13"></i><i style="grid-row:16;grid-column:16"></i><i style="grid-row:16;grid-column:18"></i><i style="grid-row:16;grid-column:21"></i><i style="grid-row:17;grid-column:1"></i><i style="grid-row:17;grid-column:3"></i><i style="grid-row:17;grid-column:4"></i><i style="grid-row:17;grid-column:5"></i><i style="grid-row:17;grid-column:7"></i><i style="grid-row:17;grid-column:8"></i><i style="grid-row:17;grid-column:12"></i><i style="grid-row:17;grid-column:13"></i><i style="grid-row:17;grid-column:17"></i><i style="grid-row:17;grid-column:18"></i><i style="grid-row:18;grid-column:1"></i><i style="grid-row:18;grid-column:3"></i><i style="grid-row:18;grid-column:4"></i><i style="grid-row:18;grid-column:5"></i><i style="grid-row:18;grid-column:7"></i><i style="grid-row:19;grid-column:1"></i><i style="grid-row:19;grid-column:2"></i><i style="grid-row:19;grid-column:3"></i><i style="grid-row:19;grid-column:4"></i><i style="grid-row:19;grid-column:5"></i><i style="grid-row:19;grid-column:6"></i><i style="grid-row:19;grid-column:7"></i><i style="grid-row:19;grid-column:10"></i><i style="grid-row:19;grid-column:11"></i><i style="grid-row:19;grid-column:15"></i><i style="grid-row:19;grid-column:16"></i><i style="grid-row:19;grid-column:20"></i><i style="grid-row:19;grid-column:21"></i><i style="grid-row:20;grid-column:1"></i><i style="grid-row:20;grid-column:7"></i><i style="grid-row:20;grid-column:10"></i><i style="grid-row:20;grid-column:12"></i><i style="grid-row:20;grid-column:15"></i><i style="grid-row:20;grid-column:17"></i><i style="grid-row:20;grid-column:20"></i><i style="grid-row:21;grid-column:1"></i><i style="grid-row:21;grid-column:2"></i><i style="grid-row:21;grid-column:3"></i><i style="grid-row:21;grid-column:4"></i><i style="grid-row:21;grid-column:5"></i><i style="grid-row:21;grid-column:6"></i><i style="grid-row:21;grid-column:7"></i><i style="grid-row:21;grid-column:8"></i><i style="grid-row:21;grid-column:11"></i><i style="grid-row:21;grid-column:13"></i><i style="grid-row:21;grid-column:16"></i><i style="grid-row:21;grid-column:18"></i><i style="grid-row:21;grid-column:21"></i></div></div>
+<p class="hint" style="margin:10px 0 0">Or scans the QR code.</p></div></div></div></div></div>
+  <div class="rv-state" data-state="join"><div class="rv-frame" data-w="390" data-h="844"><div class="app" style="background:var(--bg)"><div style="padding:120px 24px 0"><p class="h1">Join a room</p><div style="height:16px"></div>
+<div class="input filled" style="justify-content:center;font:700 26px ui-monospace,monospace;letter-spacing:.18em;height:64px">K7Q 2M_</div>
+<div style="height:12px"></div><span class="btn btn-primary" style="width:100%;justify-content:center">Join</span>
+<p class="hint" style="text-align:center;margin-top:12px">or <u>scan a QR code</u></p></div></div></div></div>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, draft 1 (paper and ink). This round adds sheets, list rows, inputs, badges and a QR block, all built from the existing tokens. No new colours.</p></details>
+  <details><summary>For engineering</summary><p class="rv-notes">Library: puzzles and their solve logs stored on the device (SQLite, the same store as the EventLog journal). Share target: an Android intent filter for text/plain links. Invite link: room id + secret; the joining phone fetches the puzzle and log from the room server, then switches to P2P for the call and presence. Room code (7B) would need the server to map short codes to rooms.</p></details>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => [...r.querySelectorAll(s)];
+  const views = $(".rv-view"), links = $(".rv-nav a");
+
+  // Frames are drawn at real size and scaled to the width available.
+  const fit = (root = document, crop = false) => $(".rv-frame", root).forEach(f => {
+    const w = +f.dataset.w, h = +f.dataset.h, app = f.firstElementChild;
+    if (!f.clientWidth) return;
+    const [cx, cy, cw, ch] = crop && f.dataset.crop ? f.dataset.crop.split(",").map(Number) : [0, 0, w, h];
+    const k = Math.min(crop ? 2 : 1, f.clientWidth / cw);
+    app.style.width = w + "px"; app.style.height = h + "px";
+    app.style.transform = `translate(${-cx * k}px, ${-cy * k}px) scale(${k})`; f.style.height = ch * k + "px";
+  });
+
+  // #frame/1A: that variant's key frame alone (cropped to data-crop), for thumbs.py.
+  if (location.hash.startsWith("#frame/")) {
+    const key = document.getElementById(decodeURIComponent(location.hash.slice(7)))?.querySelector(".rv-frame[data-key]");
+    if (key) {
+      key.style.cssText = "border:0;border-radius:0"; document.body.style.margin = 0;
+      document.body.replaceChildren(key); fit(document, true);
+      document.title = key.getBoundingClientRect().height; return;
+    }
+  }
+
+  // Compare: clone each variant's key frame into its decision's strip.
+  $("[data-strip]").forEach(strip => {
+    $(`.rv-view[data-decision="${strip.dataset.strip}"]`).forEach(v => {
+      const key = v.querySelector(".rv-frame[data-key]"); if (!key) return;
+      const fig = document.createElement("figure"), a = document.createElement("a");
+      a.href = "#" + v.id; a.append(key.cloneNode(true));
+      const cap = document.createElement("figcaption");
+      cap.textContent = links.find(l => l.hash === "#" + v.id)?.textContent ?? v.id;
+      fig.append(a, cap); strip.append(fig);
+    });
+  });
+
+  // State switcher inside a variant.
+  views.forEach(v => {
+    const btns = $(".rv-states button", v), states = $(".rv-state", v);
+    const show = name => {
+      btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.state === name));
+      states.forEach(s => s.classList.toggle("on", s.dataset.state === name)); fit(v);
+    };
+    btns.forEach(b => b.onclick = () => show(b.dataset.state));
+    v.rvShow = show;
+    if (states[0]) show(states[0].dataset.state);
+  });
+
+  // Views by hash. Default: Decide. #all stacks everything (screenshots, print).
+  const route = () => {
+    const [id, state] = (decodeURIComponent(location.hash.slice(1)) || "decide").split("/");
+    document.body.classList.toggle("all", id === "all");
+    views.forEach(v => { v.classList.toggle("on", v.id === id); if (v.id === id && state) v.rvShow?.(state); });
+    links.forEach(l => l.hash === "#" + id ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
+    fit(); scrollTo(0, 0);
+  };
+  addEventListener("hashchange", route); addEventListener("resize", () => fit()); route();
+
+  // The answer line: what the owner pastes back into the chat.
+  const out = document.getElementById("rv-answer");
+  const compose = () => {
+    const parts = $(".rv-q").map(q => {
+      const c = q.querySelector("input:checked"); if (!c) return null;
+      return /^[A-Z]$/.test(c.value) ? q.dataset.q + c.value : `${q.dataset.q}:${c.value}`;
+    }).filter(Boolean);
+    if (parts.length) out.textContent = parts.join(" ");
+  };
+  $(".rv-q input").forEach(i => i.onchange = compose);
+  document.getElementById("rv-copy").onclick = e => {
+    navigator.clipboard?.writeText(out.textContent).then(() => { e.target.textContent = "Copied"; }, () => {});
+    getSelection().selectAllChildren(out);
+  };
+})();
+</script>
+</body>
+</html>
