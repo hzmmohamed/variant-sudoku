@@ -90,7 +90,7 @@ function PenPad({ solve, theme }: { solve: Solve; theme: Theme }) {
     <View style={{ gap: 8 }}>
       <Text style={s.hint}>Drag on the board to draw a line through cell centres and corners. Tap a line to erase it.</Text>
       {buttons.map(([label, onPress, a11y]) => (
-        <Pressable key={a11y} onPress={onPress} style={({ pressed }) => [s.key, s.keyFn, { height: 52, flex: 0 }, pressed && s.keyPressed]} accessibilityLabel={a11y}>
+        <Pressable key={a11y} onPress={onPress} style={({ pressed }) => [s.penBtn, pressed && s.keyPressed]} accessibilityLabel={a11y}>
           <Text style={s.keyFnText}>{label}</Text>
         </Pressable>
       ))}
@@ -142,6 +142,7 @@ const styles = (t: Theme) =>
     keyPressed: { backgroundColor: t.surface2, borderColor: t.ink3 },
     keyText: { fontSize: 26, fontWeight: "500", color: t.ink },
     keyFn: { backgroundColor: t.surface2 },
+    penBtn: { height: 52, alignItems: "center", justifyContent: "center", backgroundColor: t.surface2, borderWidth: 1, borderColor: t.line, borderRadius: 12 },
     keyFnText: { fontSize: 18, color: t.ink2 },
     chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, flexDirection: "row", alignItems: "center", gap: 6 },
     chipOn: { backgroundColor: t.ink, borderColor: t.ink },

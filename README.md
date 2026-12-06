@@ -1,35 +1,98 @@
 # Variant Sudoku (working name)
 
 A free/open-source, touch-first variant sudoku app for Android phones and
-tablets, built for solving together. Two people share a board peer to peer,
-talk over a voice or video call, and can see what the other is pointing at.
-It imports puzzles from SudokuPad and f-puzzles links, and keeps a full solve
-log so you can replay a solve and see how its difficulty unfolded.
+tablets, built for solving together. Two people share a board, talk over a
+voice (or video) call, and see what the other is pointing at. Puzzles come
+from SudokuPad and f-puzzles links. Every solve keeps its full log, so you
+can replay it and see its arc: where it was hard and where it broke open.
 
-Status: early. Research is in `docs/research/`:
-- `2026-12-06-landscape.md`: the existing apps, puzzle formats and solvers
-- `2026-12-06-stack-effect-vs-kotlin.md`: why the stack below
+## What it does
 
-## Stack
+- **Solving**:
+  - SudokuPad-style modes: digit, corner, centre, colour and pen.
+  - Drag to select, hold a digit key to select every cell with that digit.
+  - Undo and redo.
+  - Alternate colouring for chains, with a swap button.
+- **Puzzles**:
+  - Paste a SudokuPad or f-puzzles link (short ids are fetched from
+    SudokuPad), or open those links straight from Android.
+  - The library lists puzzles in progress and solved ones.
+  - The rules sheet opens itself on a new puzzle.
+- **Together**:
+  - Invite with a link (or a QR code). Your friend taps it and joins.
+  - Edits sync through a small room server.
+  - Your partner's selection shows as a dashed outline. Holding a cell pings
+    it for both of you, and your partner's new digits flash in their colour.
+  - A peer-to-peer voice call runs alongside, with optional video.
+- **Solve story**: a progress curve over solving time with stuck stretches and
+  break-ins marked, who placed what, and a replay you can scrub.
 
-- `packages/core`: Effect v4 TypeScript. Contains the puzzle model
-  (drawing + constraints + rules text), the f-puzzles and SudokuPad import,
-  and the solve state, where each field is last-writer-wins, so the board
-  merges the same whatever order the events arrive in.
-- Planned: the Android app (Expo + Skia + Gesture Handler + Effect Atom), sync
-  through Effect EventLog with a self-hostable room server, and P2P WebRTC
-  calls.
+## Layout
+
+- `packages/core`: the domain, in Effect v4 TypeScript.
+  - The puzzle model: drawing + constraints + rules text.
+  - Import of f-puzzles and SudokuPad data.
+  - The order-independent solve state, where each field is last-writer-wins.
+  - Input and undo rules, solve-arc analytics, and the room protocol.
+- `packages/app`: the Expo SDK 58 app.
+  - The board is one Skia canvas.
+  - Calls use react-native-webrtc.
+- `packages/server`: the room server (Node + ws). It stores and relays each
+  room's events and the call signalling, and serves the invite page.
+- `design/`: mockups and design decisions, round by round.
+- `docs/research/`: the landscape and the stack choice.
 
 ## Develop
 
 ```sh
-nix develop        # or direnv: node 24 + pnpm
+nix develop          # node 24 + pnpm (or direnv)
 pnpm install
-pnpm check         # typecheck + tests
+pnpm check           # typecheck + tests (core, server, app)
 ```
 
-Puzzles belong to their setters. Test fixtures are synthetic; never commit
-real puzzles.
+Check the app in a browser (the same Skia board, via CanvasKit):
 
-`packages/core/src/import/puzzlezipper.ts` is ported from SudokuPad's
-sudokutools and stays under MPL-2.0. The project license is not chosen yet.
+```sh
+cd packages/app
+pnpm web:setup
+EXPO_PUBLIC_ROOM_SERVER=http://127.0.0.1:8787 npx expo export --platform web
+# serve dist/ on any static server
+```
+
+## Android APK
+
+```sh
+nix develop --profile .direnv/mobile-profile .#mobile
+cd packages/app
+EXPO_PUBLIC_ROOM_SERVER=https://your-room-server.example pnpm android:apk
+# → android/app/build/outputs/apk/release/app-release.apk (arm64, debug-signed)
+```
+
+`EXPO_PUBLIC_ROOM_SERVER` is only the default. Anyone can change the server
+under Settings (⚙ in the library).
+
+## Room server
+
+```sh
+cd packages/server
+pnpm build                                     # → dist/server.mjs (one file)
+PORT=8787 DATA_DIR=./rooms node dist/server.mjs
+```
+
+- Both players must reach it, so it needs a public HTTPS address: a VPS
+  behind a reverse proxy, or a home box with
+  `tailscale funnel --bg --https=10000 http://127.0.0.1:8787`.
+- Invite links look like `https://<server>/j/<room>?k=<secret>`.
+- The server keeps only a hash of the secret.
+- Rooms are saved as JSON files in `DATA_DIR`.
+- **Calls**: the call is peer to peer and uses Google's public STUN servers
+  only. Two phones that are both behind strict NATs (some mobile carriers)
+  need a TURN relay, which isn't wired in yet. The board still syncs through
+  the room server either way.
+
+## Notes
+
+- Puzzles belong to their setters. Test fixtures are synthetic; never commit
+  real puzzles.
+- `packages/core/src/import/puzzlezipper.ts` is ported from SudokuPad's
+  sudokutools and stays under MPL-2.0. The project license is not chosen yet.

@@ -8,13 +8,18 @@ pnpm workspace, Nix dev shells. `CLAUDE.md` is a symlink to this file.
   SudokuPad import, the order-independent solve state (`board.ts`), and the
   input/undo rules (`input.ts`). All tests live here (vitest).
 - `packages/app`: Expo SDK 58 app (Android first, web for quick checks).
-  The board is one Skia canvas (`Board.tsx`); tools follow design decision 1A/2A.
+  The board is one Skia canvas (`Board.tsx`). Collaboration lives in
+  `room/` (room client), `call/` (WebRTC, `rtc.ts` native / `rtc.web.ts`) and `collab/` (UI).
+- `packages/server`: room server (Node + ws); `pnpm build` bundles it with esbuild.
 - `design/`: mockups and decisions. `design/_kit/kit.css` mirrors
   `packages/app/src/theme.ts`; keep them in step.
 - `docs/research/`: landscape and stack research.
 
 ## Commands
 - `nix develop` (node + pnpm); `pnpm install`; `pnpm check` (typecheck + tests).
+- Two-player check: run the server (`PORT=8787 node packages/server/dist/server.mjs`), export
+  web with `EXPO_PUBLIC_ROOM_SERVER=http://127.0.0.1:8787`, open `?invite=<link>` in a second
+  browser. Headless Chromium here gathers no ICE candidates, so calls need real devices.
 - Web check: `cd packages/app && pnpm web:setup && npx expo export --platform web`,
   then serve `dist/`.
 - Android: `nix develop --profile .direnv/mobile-profile .#mobile`, then
