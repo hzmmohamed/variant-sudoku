@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solve story — design review, round 3</title>
+<!--
+  ui-mockups review page (skill v2). Copy this file to design/<feature>/<feature>.html.
+  Keep the structure and the data-* hooks: check.py and the script below read them.
+  Replace everything in CAPITALS and the example content.
+-->
+<style>
+/* kit:start — paste design/_kit/kit.css here verbatim (the app's tokens and
+   components, under .app). Never edit between these markers in a page:
+   edit the kit, then re-paste. */
+/* Variant Sudoku: design system for mockups (draft 1, 2026-12-06).
+   Sources: none yet. The app has no UI code; this kit IS the first draft of
+   the app's tokens (to become packages/app/theme). Every value here is NEW.
+   Direction: paper and ink. Calm, high-contrast board; colour is reserved
+   for the solver's own marks and for the two players. Font: system UI stack
+   (no font file in the repo yet). */
+.app {
+  /* surfaces */
+  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #EEEBE4; --line: #DAD5CB;
+  /* ink */
+  --ink: #1C1A17; --ink-2: #5D5850; --ink-3: #8D877C;
+  /* board */
+  --grid-thin: #BDB6A8; --grid-thick: #1C1A17; --given: #1C1A17; --entered: #2E5C8A;
+  --select: #F3CF55; --conflict: #C0392B;
+  /* players: me and partner */
+  --me: #2E5C8A; --partner: #C4572F;
+  /* overlays (the setter's drawing defaults) */
+  --ov-thermo: #CFCAC0; --ov-whisper: #62B455; --ov-cage: #1C1A17;
+  /* solver colour palette (9, like the digit keys) */
+  --c1: #D3CEC5; --c2: #F0AE98; --c3: #F5CF7F; --c4: #BFDD98; --c5: #9FCBE3;
+  --c6: #C3B0E6; --c7: #F0ABCB; --c8: #A9DCCB; --c9: #E3D3A6;
+  /* type and shape */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+  font: 15px/1.4 var(--font-ui); color: var(--ink); background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .app {
+    --bg: #171614; --surface: #211F1C; --surface-2: #2B2925; --line: #3A3732;
+    --ink: #ECE8E0; --ink-2: #B3ADA2; --ink-3: #847E74;
+    --grid-thin: #4A463F; --grid-thick: #ECE8E0; --given: #ECE8E0; --entered: #8DB7E2;
+    --select: #8A7420; --me: #8DB7E2; --partner: #E38B67;
+    --ov-thermo: #4B4741; --ov-whisper: #4E9443; --ov-cage: #ECE8E0;
+    --c1: #4A4640; --c2: #7A4A3B; --c3: #7A6430; --c4: #4E6A33; --c5: #345F78;
+    --c6: #56467A; --c7: #7A4460; --c8: #2F6A58; --c9: #6B5F3A;
+  }
+}
+
+/* Top bar (screen chrome) */
+.app .topbar { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px; }
+.app .topbar .title { flex: 1; min-width: 0; }
+.app .topbar .title b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .topbar .title small { display: block; color: var(--ink-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .timer { font-size: 15px; color: var(--ink-2); padding: 0 6px; }
+.app .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); border-radius: var(--radius-sm); font-size: 20px; }
+
+/* Buttons and chips */
+.app .btn { height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font-ui); display: inline-flex; align-items: center; gap: 6px; }
+.app .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.app .chip { height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 500 13px var(--font-ui); display: inline-flex; align-items: center; gap: 6px; }
+.app .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Mode bar: segmented control for digit / corner / centre / colour / pen */
+.app .modebar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius); }
+.app .modebar span { height: 40px; display: grid; place-items: center; border-radius: var(--radius-sm); font: 600 13px var(--font-ui); color: var(--ink-2); }
+.app .modebar span.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+/* Digit pad */
+.app .pad { display: grid; gap: 6px; }
+.app .key { position: relative; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font: 500 26px var(--font-ui); color: var(--ink); }
+.app .key small { position: absolute; font-size: 10px; color: var(--ink-3); }
+.app .key.press { background: var(--surface-2); border-color: var(--ink-3); }
+.app .key.fn { font-size: 18px; color: var(--ink-2); background: var(--surface-2); }
+.app .swatch { width: 100%; height: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+
+/* Presence: avatars, call pill, video tile */
+.app .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-ui); color: var(--surface); }
+.app .avatar.me { background: var(--me); } .app .avatar.partner { background: var(--partner); }
+.app .pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font: 600 13px var(--font-ui); }
+.app .video { border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.app .video span { position: absolute; left: 6px; bottom: 4px; font: 600 11px var(--font-ui); color: var(--ink); background: var(--surface); padding: 1px 6px; border-radius: 99px; }
+.app .toast { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 99px; background: var(--ink); color: var(--bg); font: 600 13px var(--font-ui); }
+.app .hint { font-size: 12px; color: var(--ink-3); }
+
+/* Board (inline SVG). Classes rather than attributes so tokens apply. */
+.app .sv-bg { fill: var(--surface); }
+.app .sv-thin { stroke: var(--grid-thin); stroke-width: 1; }
+.app .sv-thick { stroke: var(--grid-thick); stroke-width: 2.5; fill: none; }
+.app .sv-thermo { stroke: var(--ov-thermo); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.app .sv-thermo-bulb { fill: var(--ov-thermo); }
+.app .sv-whisper { stroke: var(--ov-whisper); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.app .sv-cage { stroke: var(--ov-cage); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.app .sv-cage-sum { font: 700 10px var(--font-ui); fill: var(--ink); }
+.app .sv-cage-sum-bg { fill: var(--surface); }
+.app .sv-given { font: 500 26px var(--font-ui); fill: var(--given); text-anchor: middle; dominant-baseline: central; }
+.app .sv-entered { font: 400 26px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-entered.partner { fill: var(--partner); }
+.app .sv-corner { font: 500 10px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-centre { font: 500 11px var(--font-ui); fill: var(--entered); text-anchor: middle; dominant-baseline: central; }
+.app .sv-select { fill: color-mix(in srgb, var(--select) 45%, transparent); }
+.app .sv-select-edge { stroke: var(--select); stroke-width: 4; stroke-linecap: round; fill: none; }
+.app .sv-partner-edge { stroke: var(--partner); stroke-width: 3; stroke-dasharray: 6 4; stroke-linecap: round; fill: none; }
+.app .sv-ping { stroke: var(--partner); fill: none; }
+.app .sv-link { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.app .sv-link-dot { fill: var(--ink); }
+.app .sv-order { font: 700 9px var(--font-ui); fill: var(--ink-2); }
+.app .sv-c1 { fill: var(--c1); } .app .sv-c2 { fill: var(--c2); } .app .sv-c3 { fill: var(--c3); }
+.app .sv-c4 { fill: var(--c4); } .app .sv-c5 { fill: var(--c5); } .app .sv-c6 { fill: var(--c6); }
+.app .sv-c7 { fill: var(--c7); } .app .sv-c8 { fill: var(--c8); } .app .sv-c9 { fill: var(--c9); }
+.app .bg-c2 { background: var(--c2); } .app .bg-c3 { background: var(--c3); } .app .bg-c4 { background: var(--c4); }
+.app .bg-c5 { background: var(--c5); } .app .bg-c1 { background: var(--c1); } .app .bg-c6 { background: var(--c6); }
+.app .bg-c7 { background: var(--c7); } .app .bg-c8 { background: var(--c8); } .app .bg-c9 { background: var(--c9); }
+
+/* Sheets, lists, inputs (round 2: library, rules, invite) */
+.app .sheet { background: var(--surface); border-top-left-radius: 16px; border-top-right-radius: 16px; border: 1px solid var(--line); padding: 8px 16px 16px; }
+.app .grabber { width: 36px; height: 4px; border-radius: 99px; background: var(--line); margin: 0 auto 10px; }
+.app .sheet h3 { margin: 0 0 6px; font-size: 16px; }
+.app .rules { font-size: 14px; line-height: 1.45; color: var(--ink); }
+.app .rules b { font-size: 12px; letter-spacing: .04em; color: var(--ink-2); }
+.app .input { height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); padding: 0 12px; display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 15px; }
+.app .input.filled { color: var(--ink); }
+.app .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.app .row .thumb { width: 52px; height: 52px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); flex: none; overflow: hidden; }
+.app .row .meta { flex: 1; min-width: 0; }
+.app .row .meta b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .row .meta small { color: var(--ink-2); font-size: 12px; }
+.app .badge { font: 600 11px var(--font-ui); padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); }
+.app .badge.together { background: color-mix(in srgb, var(--partner) 16%, transparent); color: var(--partner); }
+.app .badge.done { background: color-mix(in srgb, var(--me) 14%, transparent); color: var(--me); }
+.app .h1 { font-size: 24px; font-weight: 700; margin: 0; }
+.app .section { font: 600 12px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 2px; }
+.app .code { font: 700 34px ui-monospace, monospace; letter-spacing: .18em; text-align: center; color: var(--ink); }
+.app .scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.app .fab { width: 56px; height: 56px; border-radius: 16px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 28px; }
+.app .qr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.app .qr i { display: block; background: var(--ink); }
+
+/* kit:end */
+
+/* review:start — the review chrome. It is not the app: it uses only --rv-*
+   tokens, so nobody mistakes it for a design proposal. */
+:root {
+  color-scheme: light dark;
+  --rv-bg: light-dark(#f6f6f4, #161615); --rv-card: light-dark(#fff, #1f1f1e);
+  --rv-ink: light-dark(#1b1b1a, #ececea); --rv-dim: light-dark(#6b6b68, #a3a39f);
+  --rv-line: light-dark(#dededa, #343432); --rv-mark: light-dark(#0b6e4f, #5fd0a8);
+  --rv-mark-bg: light-dark(#e3f4ec, #12382c); --rv-warn: light-dark(#9a5b00, #e7b25a);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--rv-bg); color: var(--rv-ink); font: 15px/1.45 system-ui, sans-serif; }
+.rv-wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px 64px; }
+.rv-top { position: sticky; top: 0; z-index: 10; background: var(--rv-bg); border-bottom: 1px solid var(--rv-line); }
+.rv-top .rv-wrap { padding-bottom: 0; }
+.rv-title { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 10px 0 4px; }
+.rv-title h1 { font-size: 17px; margin: 0; }
+.rv-title span { color: var(--rv-dim); font-size: 13px; }
+.rv-nav { display: flex; gap: 2px; overflow-x: auto; }
+.rv-nav a { padding: 8px 12px; color: var(--rv-dim); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; font-size: 14px; }
+.rv-nav a[aria-current] { color: var(--rv-ink); border-color: var(--rv-ink); font-weight: 600; }
+.rv-nav a.rec::after { content: " ★"; color: var(--rv-mark); }
+.rv-view { display: none; padding-top: 20px; }
+.rv-view.on, body.all .rv-view { display: block; }
+h2 { font-size: 15px; margin: 24px 0 8px; }
+.rv-lede { color: var(--rv-dim); max-width: 70ch; margin: 0 0 16px; }
+
+/* Decide */
+.rv-q { background: var(--rv-card); border: 1px solid var(--rv-line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.rv-q h3 { margin: 0 0 10px; font-size: 15px; }
+.rv-q h3 b { color: var(--rv-dim); font-weight: 600; margin-inline-end: 6px; }
+.rv-q[data-status="decided"] { opacity: .65; }
+.rv-q[data-status="agent"] { border-style: dashed; }
+.rv-q[data-status="agent"] h3::after { content: " · picked while you were away"; color: var(--rv-warn); font-weight: 400; font-size: 13px; }
+.rv-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-opts label { display: flex; gap: 8px; align-items: center; border: 1px solid var(--rv-line); border-radius: 8px; padding: 8px 12px; cursor: pointer; min-height: 44px; }
+.rv-opts label:has(input:checked) { border-color: var(--rv-ink); box-shadow: inset 0 0 0 1px var(--rv-ink); }
+.rv-opts label.rec { background: var(--rv-mark-bg); }
+.rv-opts small { color: var(--rv-dim); }
+.rv-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--rv-mark); }
+.rv-why { margin: 10px 0 0; max-width: 75ch; }
+.rv-why b { color: var(--rv-mark); }
+.rv-principle { display: inline-block; font-size: 12px; border: 1px solid var(--rv-line); border-radius: 99px; padding: 1px 8px; margin-inline-start: 4px; color: var(--rv-dim); }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--rv-dim); font-size: 14px; padding: 4px 0; }
+details[open] > summary { color: var(--rv-ink); }
+.rv-answer { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: center; background: var(--rv-card); border: 1px solid var(--rv-line); border-radius: 10px; padding: 10px 12px; margin-top: 16px; }
+.rv-answer output { flex: 1; font: 14px ui-monospace, monospace; user-select: all; }
+.rv-answer button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--rv-ink); background: var(--rv-ink); color: var(--rv-bg); cursor: pointer; }
+
+/* Compare */
+.rv-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rv-strip figure { margin: 0; }
+.rv-strip figcaption { font-size: 13px; padding: 6px 2px; }
+.rv-matrix { width: 100%; border-collapse: collapse; background: var(--rv-card); border: 1px solid var(--rv-line); font-size: 14px; }
+.rv-matrix th, .rv-matrix td { text-align: start; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rv-line); }
+.rv-matrix thead th.rec { background: var(--rv-mark-bg); }
+.rv-matrix td.best { font-weight: 600; }
+.rv-matrix td.worst { color: var(--rv-warn); }
+.rv-scroll { overflow-x: auto; }
+
+/* Frames: drawn at real size, scaled down to fit, never scrolled sideways */
+.rv-frame { position: relative; overflow: hidden; border: 1px solid var(--rv-line); border-radius: 8px; background: var(--rv-card); }
+.rv-frame > .app { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; overflow: hidden; }
+.rv-diff { outline: 2px dashed var(--rv-mark); outline-offset: 2px; } /* what differs from Now / from the other variants */
+.rv-states { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.rv-states button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--rv-line); background: none; color: var(--rv-dim); cursor: pointer; }
+.rv-states button[aria-pressed="true"] { background: var(--rv-ink); color: var(--rv-bg); border-color: var(--rv-ink); }
+.rv-state { display: none; } .rv-state.on, body.all .rv-state { display: block; }
+.rv-notes { max-width: 75ch; }
+/* review:end */
+</style>
+</head>
+<body>
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Solve story</h1><span>Round 3 · 1 decision · picked by the agent while you were away</span></div>
+  <nav class="rv-nav"><a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#8A" class="rec">8A Progress curve</a><a href="#8B">8B Digits per minute</a><a href="#appendix">Appendix</a></nav>
+</div></header>
+<main class="rv-wrap">
+<section class="rv-view" id="decide">
+  <p class="rv-lede">After a solve (or any time, from the timer): how the puzzle went. Where you were stuck, where it broke open, who found what, plus a replay you can scrub.</p>
+  <article class="rv-q" data-q="8" data-status="agent">
+    <h3><b>8</b>How should a solve's arc be drawn?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q8" value="A" checked><span><b>8A</b> Progress curve <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q8" value="B"><span><b>8B</b> Digits per minute <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 8A:</b> the curve's shape is the arc: flat means stuck, steep means a break-in, and the bands name them.
+      <span class="rv-principle">Recognition over recall</span></p>
+    <details><summary>What 8A gives up, and why not 8B</summary><ul class="rv-notes">
+      <li><b>8A gives up:</b> exact per-minute pace is harder to read.</li>
+      <li><b>Not 8B:</b> bars show pace but hide progress; a stuck stretch is just empty space.</li>
+    </ul></details>
+  </article>
+  <div class="rv-answer"><output id="rv-answer">8A (picked while you were away)</output><button id="rv-copy">Copy</button></div>
+</section>
+<section class="rv-view" id="compare">
+  <h2>8 · The arc</h2>
+  <div class="rv-strip" data-strip="8"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">8A Progress curve ★</th><th>8B Digits per minute</th></tr></thead>
+    <tbody>
+      <tr><th>Shows being stuck</th><td class="best">Flat line, shaded band</td><td>Empty gap</td></tr>
+      <tr><th>Shows progress</th><td class="best">Height of the curve</td><td class="worst">Not at all</td></tr>
+      <tr><th>Shows pace</th><td>Slope</td><td class="best">Bar height</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="rv-view" id="8A" data-decision="8">
+  <p class="rv-lede"><b>8A Progress curve</b> · digits placed over solving time, stuck and break-in stretches shaded, dots coloured by player · 1 day</p>
+  <div class="rv-state on" data-state="main"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span><div class="title"><b>Thermal Drift</b><small>Solved in 39:12 with Sara</small></div></div></div><div style="position:absolute;left:16px;top:84px;width:358px;"><div style="display:flex;gap:8px"><span class="chip">39:12</span><span class="chip">71 digits · you 48, Sara 23</span><span class="chip">stuck 9 min</span></div><p class="section">Progress over time</p><svg width="358" height="180"><rect x="67.8" y="10" width="77.0" height="150" style="fill:color-mix(in srgb, var(--partner) 12%, transparent)"/><rect x="144.8" y="10" width="29.9" height="150" style="fill:color-mix(in srgb, var(--me) 14%, transparent)"/><path d="M8,160H350" style="stroke:var(--line)"/><path d="M8.0,160.0 L20.8,155.9 L33.6,151.9 L42.2,149.9 L59.3,145.8 L67.8,143.8 L144.8,141.7 L153.3,133.6 L161.9,123.5 L174.7,113.4 L196.1,103.2 L213.2,93.1 L238.9,82.9 L255.9,70.8 L273.1,58.6 L298.7,46.4 L315.8,36.3 L328.6,26.1 L341.4,16.0" style="fill:none;stroke:var(--ink);stroke-width:2"/><circle cx="8.0" cy="160.0" r="2.5" style="fill:var(--me)"/><circle cx="20.8" cy="155.9" r="2.5" style="fill:var(--partner)"/><circle cx="33.6" cy="151.9" r="2.5" style="fill:var(--me)"/><circle cx="42.2" cy="149.9" r="2.5" style="fill:var(--me)"/><circle cx="59.3" cy="145.8" r="2.5" style="fill:var(--partner)"/><circle cx="67.8" cy="143.8" r="2.5" style="fill:var(--me)"/><circle cx="144.8" cy="141.7" r="2.5" style="fill:var(--me)"/><circle cx="153.3" cy="133.6" r="2.5" style="fill:var(--partner)"/><circle cx="161.9" cy="123.5" r="2.5" style="fill:var(--me)"/><circle cx="174.7" cy="113.4" r="2.5" style="fill:var(--me)"/><circle cx="196.1" cy="103.2" r="2.5" style="fill:var(--partner)"/><circle cx="213.2" cy="93.1" r="2.5" style="fill:var(--me)"/><circle cx="238.9" cy="82.9" r="2.5" style="fill:var(--me)"/><circle cx="255.9" cy="70.8" r="2.5" style="fill:var(--partner)"/><circle cx="273.1" cy="58.6" r="2.5" style="fill:var(--me)"/><circle cx="298.7" cy="46.4" r="2.5" style="fill:var(--me)"/><circle cx="315.8" cy="36.3" r="2.5" style="fill:var(--partner)"/><circle cx="328.6" cy="26.1" r="2.5" style="fill:var(--me)"/><circle cx="341.4" cy="16.0" r="2.5" style="fill:var(--me)"/><text x="106.3" y="24" class="sv-order" text-anchor="middle">stuck 9 min</text><text x="160.2" y="40" class="sv-order" text-anchor="middle">break-in</text><text x="8" y="176" class="sv-order">0</text><text x="350" y="176" class="sv-order" text-anchor="end">39 min</text></svg></div><div style="position:absolute;left:70px;top:400px;width:250px;"><svg width="249.29999999999998" height="249.29999999999998" viewBox="-2 -2 253.29999999999998 253.29999999999998" style="display:block"><rect class="sv-bg" x="0" y="0" width="249.29999999999998" height="249.29999999999998"/><polyline class="sv-thermo" stroke-width="8.9" points="13.8,207.8 13.8,180.0 41.5,152.3 69.2,152.3 97.0,124.6"/><circle class="sv-thermo-bulb" cx="13.8" cy="207.8" r="11.1"/><polyline class="sv-whisper" stroke-width="5.5" points="180.0,13.8 180.0,41.5 207.8,69.2 207.8,97.0 235.4,97.0"/><path class="sv-thin" d="M27.7,0V249.29999999999998M0,27.7H249.29999999999998"/><path class="sv-thin" d="M55.4,0V249.29999999999998M0,55.4H249.29999999999998"/><path class="sv-thin" d="M110.8,0V249.29999999999998M0,110.8H249.29999999999998"/><path class="sv-thin" d="M138.5,0V249.29999999999998M0,138.5H249.29999999999998"/><path class="sv-thin" d="M193.9,0V249.29999999999998M0,193.9H249.29999999999998"/><path class="sv-thin" d="M221.6,0V249.29999999999998M0,221.6H249.29999999999998"/><path class="sv-thick" d="M0.0,0V249.29999999999998M0,0.0H249.29999999999998"/><path class="sv-thick" d="M83.1,0V249.29999999999998M0,83.1H249.29999999999998"/><path class="sv-thick" d="M166.2,0V249.29999999999998M0,166.2H249.29999999999998"/><path class="sv-thick" d="M249.29999999999998,0V249.29999999999998M0,249.29999999999998H249.29999999999998"/><path class="sv-cage" d="M27.7,4.0H51.4M27.7,23.7H51.4M51.4,4.0V23.7M4.0,51.4H23.7M4.0,27.7V51.4M23.7,27.7V51.4M4.0,4.0H27.7M4.0,4.0V27.7"/><rect class="sv-cage-sum-bg" x="2.0" y="2.0" width="15" height="11"/><text class="sv-cage-sum" x="3.0" y="11.0">12</text><path class="sv-cage" d="M225.6,245.3H245.3M225.6,221.6V245.3M245.3,221.6V245.3M197.9,197.9H221.6M197.9,217.6H221.6M197.9,197.9V217.6M221.6,197.9H245.3M245.3,197.9V221.6"/><rect class="sv-cage-sum-bg" x="195.9" y="195.9" width="15" height="11"/><text class="sv-cage-sum" x="196.9" y="204.9">20</text><text class="sv-given" x="124.6" y="13.8">7</text><text class="sv-given" x="69.2" y="69.2">3</text><text class="sv-given" x="13.8" y="124.6">1</text><text class="sv-given" x="235.4" y="124.6">9</text><text class="sv-given" x="180.0" y="180.0">5</text><text class="sv-given" x="124.6" y="235.4">2</text><text class="sv-given" x="152.3" y="97.0">6</text><text class="sv-given" x="207.8" y="41.5">4</text><text class="sv-entered" x="41.5" y="41.5">5</text><text class="sv-entered" x="41.5" y="152.3">4</text><text class="sv-entered" x="13.8" y="207.8">2</text><text class="sv-corner" x="6.1" y="172.3">3</text><text class="sv-corner" x="21.6" y="172.3">8</text><text class="sv-corner" x="200.0" y="6.1">1</text><text class="sv-corner" x="215.5" y="6.1">9</text><text class="sv-centre" x="180.0" y="69.2">268</text><text class="sv-centre" x="69.2" y="152.3">56</text></svg></div><div style="position:absolute;left:16px;top:664px;width:358px;"><div style="height:4px;background:var(--line);border-radius:2px;position:relative"><div style="position:absolute;left:0;width:44%;height:4px;background:var(--ink);border-radius:2px"></div><div style="position:absolute;left:43%;top:-8px;width:20px;height:20px;border-radius:10px;background:var(--ink)"></div></div><p class="hint" style="margin:12px 0 0;text-align:center">Replay · 17:04 · drag to scrub</p></div></div></div></div>
+</section>
+<section class="rv-view" id="8B" data-decision="8">
+  <p class="rv-lede"><b>8B Digits per minute</b> · a bar per minute of solving, busy minutes highlighted · 1 day</p>
+  <div class="rv-state on" data-state="main"><div class="rv-frame" data-w="390" data-h="844" data-key><div class="app" style="background:var(--bg)"><div style="position:absolute;left:0px;top:24px;width:390px;"><div class="topbar"><span class="icon-btn">‹</span><div class="title"><b>Thermal Drift</b><small>Solved in 39:12 with Sara</small></div></div></div><div style="position:absolute;left:16px;top:84px;width:358px;"><div style="display:flex;gap:8px"><span class="chip">39:12</span><span class="chip">71 digits · you 48, Sara 23</span><span class="chip">stuck 9 min</span></div><p class="section">Digits per minute</p><svg width="358" height="180"><path d="M8,160H350" style="stroke:var(--line)"/><rect x="8.0" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="16.8" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="25.5" y="136.0" width="7.3" height="24.0" style="fill:var(--ink-3)"/><rect x="34.3" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="43.1" y="136.0" width="7.3" height="24.0" style="fill:var(--ink-3)"/><rect x="51.8" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="60.6" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="69.4" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="78.2" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="86.9" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="95.7" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="104.5" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="113.2" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="122.0" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="130.8" y="160.0" width="7.3" height="0.0" style="fill:var(--ink-3)"/><rect x="139.5" y="136.0" width="7.3" height="24.0" style="fill:var(--ink-3)"/><rect x="148.3" y="64.0" width="7.3" height="96.0" style="fill:var(--me)"/><rect x="157.1" y="40.0" width="7.3" height="120.0" style="fill:var(--me)"/><rect x="165.8" y="40.0" width="7.3" height="120.0" style="fill:var(--me)"/><rect x="174.6" y="40.0" width="7.3" height="120.0" style="fill:var(--me)"/><rect x="183.4" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="192.2" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="200.9" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="209.7" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="218.5" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="227.2" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="236.0" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="244.8" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="253.5" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="262.3" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="271.1" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="279.8" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="288.6" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="297.4" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="306.2" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="314.9" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="323.7" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><rect x="332.5" y="112.0" width="7.3" height="48.0" style="fill:var(--ink-3)"/><rect x="341.2" y="88.0" width="7.3" height="72.0" style="fill:var(--ink-3)"/><text x="8" y="176" class="sv-order">0</text><text x="350" y="176" class="sv-order" text-anchor="end">39 min</text></svg></div><div style="position:absolute;left:70px;top:400px;width:250px;"><svg width="249.29999999999998" height="249.29999999999998" viewBox="-2 -2 253.29999999999998 253.29999999999998" style="display:block"><rect class="sv-bg" x="0" y="0" width="249.29999999999998" height="249.29999999999998"/><polyline class="sv-thermo" stroke-width="8.9" points="13.8,207.8 13.8,180.0 41.5,152.3 69.2,152.3 97.0,124.6"/><circle class="sv-thermo-bulb" cx="13.8" cy="207.8" r="11.1"/><polyline class="sv-whisper" stroke-width="5.5" points="180.0,13.8 180.0,41.5 207.8,69.2 207.8,97.0 235.4,97.0"/><path class="sv-thin" d="M27.7,0V249.29999999999998M0,27.7H249.29999999999998"/><path class="sv-thin" d="M55.4,0V249.29999999999998M0,55.4H249.29999999999998"/><path class="sv-thin" d="M110.8,0V249.29999999999998M0,110.8H249.29999999999998"/><path class="sv-thin" d="M138.5,0V249.29999999999998M0,138.5H249.29999999999998"/><path class="sv-thin" d="M193.9,0V249.29999999999998M0,193.9H249.29999999999998"/><path class="sv-thin" d="M221.6,0V249.29999999999998M0,221.6H249.29999999999998"/><path class="sv-thick" d="M0.0,0V249.29999999999998M0,0.0H249.29999999999998"/><path class="sv-thick" d="M83.1,0V249.29999999999998M0,83.1H249.29999999999998"/><path class="sv-thick" d="M166.2,0V249.29999999999998M0,166.2H249.29999999999998"/><path class="sv-thick" d="M249.29999999999998,0V249.29999999999998M0,249.29999999999998H249.29999999999998"/><path class="sv-cage" d="M27.7,4.0H51.4M27.7,23.7H51.4M51.4,4.0V23.7M4.0,51.4H23.7M4.0,27.7V51.4M23.7,27.7V51.4M4.0,4.0H27.7M4.0,4.0V27.7"/><rect class="sv-cage-sum-bg" x="2.0" y="2.0" width="15" height="11"/><text class="sv-cage-sum" x="3.0" y="11.0">12</text><path class="sv-cage" d="M225.6,245.3H245.3M225.6,221.6V245.3M245.3,221.6V245.3M197.9,197.9H221.6M197.9,217.6H221.6M197.9,197.9V217.6M221.6,197.9H245.3M245.3,197.9V221.6"/><rect class="sv-cage-sum-bg" x="195.9" y="195.9" width="15" height="11"/><text class="sv-cage-sum" x="196.9" y="204.9">20</text><text class="sv-given" x="124.6" y="13.8">7</text><text class="sv-given" x="69.2" y="69.2">3</text><text class="sv-given" x="13.8" y="124.6">1</text><text class="sv-given" x="235.4" y="124.6">9</text><text class="sv-given" x="180.0" y="180.0">5</text><text class="sv-given" x="124.6" y="235.4">2</text><text class="sv-given" x="152.3" y="97.0">6</text><text class="sv-given" x="207.8" y="41.5">4</text><text class="sv-entered" x="41.5" y="41.5">5</text><text class="sv-entered" x="41.5" y="152.3">4</text><text class="sv-entered" x="13.8" y="207.8">2</text><text class="sv-corner" x="6.1" y="172.3">3</text><text class="sv-corner" x="21.6" y="172.3">8</text><text class="sv-corner" x="200.0" y="6.1">1</text><text class="sv-corner" x="215.5" y="6.1">9</text><text class="sv-centre" x="180.0" y="69.2">268</text><text class="sv-centre" x="69.2" y="152.3">56</text></svg></div><div style="position:absolute;left:16px;top:664px;width:358px;"><div style="height:4px;background:var(--line);border-radius:2px;position:relative"><div style="position:absolute;left:0;width:44%;height:4px;background:var(--ink);border-radius:2px"></div><div style="position:absolute;left:43%;top:-8px;width:20px;height:20px;border-radius:10px;background:var(--ink)"></div></div><p class="hint" style="margin:12px 0 0;text-align:center">Replay · 17:04 · drag to scrub</p></div></div></div></div>
+</section>
+<section class="rv-view" id="appendix">
+  <details><summary>For engineering</summary><p class="rv-notes">Data from packages/core arc.ts (solveArc): solving time squeezes breaks over 10 min; stuck = gaps over 90 s and 3× the median gap; a break-in = 4+ digits within a minute after a stuck stretch. Replay rebuilds the board from the log up to the scrubbed time.</p></details>
+</section>
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => [...r.querySelectorAll(s)];
+  const views = $(".rv-view"), links = $(".rv-nav a");
+
+  // Frames are drawn at real size and scaled to the width available.
+  const fit = (root = document, crop = false) => $(".rv-frame", root).forEach(f => {
+    const w = +f.dataset.w, h = +f.dataset.h, app = f.firstElementChild;
+    if (!f.clientWidth) return;
+    const [cx, cy, cw, ch] = crop && f.dataset.crop ? f.dataset.crop.split(",").map(Number) : [0, 0, w, h];
+    const k = Math.min(crop ? 2 : 1, f.clientWidth / cw);
+    app.style.width = w + "px"; app.style.height = h + "px";
+    app.style.transform = `translate(${-cx * k}px, ${-cy * k}px) scale(${k})`; f.style.height = ch * k + "px";
+  });
+
+  // #frame/1A: that variant's key frame alone (cropped to data-crop), for thumbs.py.
+  if (location.hash.startsWith("#frame/")) {
+    const key = document.getElementById(decodeURIComponent(location.hash.slice(7)))?.querySelector(".rv-frame[data-key]");
+    if (key) {
+      key.style.cssText = "border:0;border-radius:0"; document.body.style.margin = 0;
+      document.body.replaceChildren(key); fit(document, true);
+      document.title = key.getBoundingClientRect().height; return;
+    }
+  }
+
+  // Compare: clone each variant's key frame into its decision's strip.
+  $("[data-strip]").forEach(strip => {
+    $(`.rv-view[data-decision="${strip.dataset.strip}"]`).forEach(v => {
+      const key = v.querySelector(".rv-frame[data-key]"); if (!key) return;
+      const fig = document.createElement("figure"), a = document.createElement("a");
+      a.href = "#" + v.id; a.append(key.cloneNode(true));
+      const cap = document.createElement("figcaption");
+      cap.textContent = links.find(l => l.hash === "#" + v.id)?.textContent ?? v.id;
+      fig.append(a, cap); strip.append(fig);
+    });
+  });
+
+  // State switcher inside a variant.
+  views.forEach(v => {
+    const btns = $(".rv-states button", v), states = $(".rv-state", v);
+    const show = name => {
+      btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.state === name));
+      states.forEach(s => s.classList.toggle("on", s.dataset.state === name)); fit(v);
+    };
+    btns.forEach(b => b.onclick = () => show(b.dataset.state));
+    v.rvShow = show;
+    if (states[0]) show(states[0].dataset.state);
+  });
+
+  // Views by hash. Default: Decide. #all stacks everything (screenshots, print).
+  const route = () => {
+    const [id, state] = (decodeURIComponent(location.hash.slice(1)) || "decide").split("/");
+    document.body.classList.toggle("all", id === "all");
+    views.forEach(v => { v.classList.toggle("on", v.id === id); if (v.id === id && state) v.rvShow?.(state); });
+    links.forEach(l => l.hash === "#" + id ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
+    fit(); scrollTo(0, 0);
+  };
+  addEventListener("hashchange", route); addEventListener("resize", () => fit()); route();
+
+  // The answer line: what the owner pastes back into the chat.
+  const out = document.getElementById("rv-answer");
+  const compose = () => {
+    const parts = $(".rv-q").map(q => {
+      const c = q.querySelector("input:checked"); if (!c) return null;
+      return /^[A-Z]$/.test(c.value) ? q.dataset.q + c.value : `${q.dataset.q}:${c.value}`;
+    }).filter(Boolean);
+    if (parts.length) out.textContent = parts.join(" ");
+  };
+  $(".rv-q input").forEach(i => i.onchange = compose);
+  document.getElementById("rv-copy").onclick = e => {
+    navigator.clipboard?.writeText(out.textContent).then(() => { e.target.textContent = "Copied"; }, () => {});
+    getSelection().selectAllChildren(out);
+  };
+})();
+</script>
+</body>
+</html>

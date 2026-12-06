@@ -1,0 +1,60 @@
+name: ci
+
+# Typecheck and test every package on every push and pull request.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: DeterminateSystems/nix-installer-action@v19
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+      - name: Install
+        run: nix develop -c pnpm install --frozen-lockfile
+      - name: Typecheck and test
+        run: nix develop -c pnpm check
+
+  # On pull requests: prove the APK still builds (same path as release.yml,
+  # debug-signed, no secrets), and attach it for testing.
+  apk:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Free disk and cap Gradle (native builds are heavy on a hosted runner)
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          mkdir -p ~/.gradle
+          printf 'org.gradle.workers.max=2\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx1g\n' >> ~/.gradle/gradle.properties
+          echo "CMAKE_BUILD_PARALLEL_LEVEL=2" >> "$GITHUB_ENV"
+          df -h / | tail -1
+      - uses: DeterminateSystems/nix-installer-action@v19
+      - uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-mobile-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: gradle-
+      - name: Install
+        run: nix develop .#mobile -c pnpm install --frozen-lockfile
+      - name: Build the APK (debug-signed)
+        working-directory: packages/app
+        env:
+          EXPO_PUBLIC_ROOM_SERVER: ${{ vars.ROOM_SERVER_URL }}
+        run: nix develop ../..#mobile -c pnpm android:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-pr-${{ github.event.number }}
+          path: packages/app/android/app/build/outputs/apk/release/app-release.apk

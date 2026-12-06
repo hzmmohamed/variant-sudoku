@@ -1,2 +1,7 @@
 packages:
   - packages/*
+allowBuilds:
+  # esbuild: postinstall only checks its platform binary (server bundle).
+  esbuild: true
+  # workerd: Cloudflare runtime for local runs (alchemy dev, miniflare); postinstall checks its binary.
+  workerd: true

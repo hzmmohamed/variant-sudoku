@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { Puzzle, SolveOp } from "../src"
-import { defaultRegions, inverseOps, makeClock, opsForDelete, opsForKey, SolveState } from "../src"
+import { defaultRegions, inverseOps, isSolved, makeClock, opsForDelete, opsForKey, SolveState } from "../src"
 
 const puzzle: Puzzle = {
   rows: 9,
@@ -62,5 +62,15 @@ describe("undo via inverseOps", () => {
     assert.notDeepEqual(s.view(), before)
     run(inverseOps(before, ops))
     assert.deepStrictEqual(s.view(), before)
+  })
+})
+
+describe("isSolved", () => {
+  it("checks against the solution when present, otherwise fullness", () => {
+    const cell = (value: string | null) => ({ value, given: false, corner: [], centre: [], colours: [] })
+    assert.isTrue(isSolved([cell("1"), cell("2")], "12"))
+    assert.isFalse(isSolved([cell("1"), cell("3")], "12"))
+    assert.isTrue(isSolved([cell("1"), cell("3")]))
+    assert.isFalse(isSolved([cell("1"), cell(null)]))
   })
 })
