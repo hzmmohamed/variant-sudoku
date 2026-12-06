@@ -23,7 +23,7 @@ const mf = new Miniflare({
   compatibilityDate: "2026-08-01",
   compatibilityFlags: ["nodejs_compat"],
   durableObjects: { ROOMS: { className: "Room", useSQLite: true } },
-  r2Buckets: ["FEEDBACK"],
+  r2Buckets: ["FEEDBACK", "FDROID"],
   assets: { directory: "../app/dist", binding: "ASSETS", routerConfig: { has_user_worker: true } },
   host: "127.0.0.1",
   port: 8788,

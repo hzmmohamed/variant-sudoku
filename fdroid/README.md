@@ -4,14 +4,16 @@
 
 `release.yml` rebuilds it on every merge to `main` with
 `scripts/fdroid-repo.sh`: the release APK, the app metadata in `metadata/`,
-and an index signed with the app's release key. GitHub Pages serves it:
+and an index signed with the app's release key. It uploads them to the R2
+bucket `cellmates-fdroid`, which the room server's Worker serves:
 
-- Landing page: https://hzmmohamed.github.io/variant-sudoku/
-- Repo: https://hzmmohamed.github.io/variant-sudoku/fdroid/repo (the
-  fingerprint is on the landing page; it's the APK signer's SHA-256)
+- Landing page: https://variantsudoku-rooms-prod-elid2pbayxgr46go.hzmmohamed.workers.dev/fdroid/
+- Repo: https://variantsudoku-rooms-prod-elid2pbayxgr46go.hzmmohamed.workers.dev/fdroid/repo (the fingerprint is on the landing page; it's the
+  APK signer's SHA-256)
 
-Only the newest version is kept (`archive_older: 0`); older APKs stay on
-GitHub releases.
+Only the newest version is in the index (`archive_older: 0`); older APKs
+stay on GitHub releases. Older APK objects also stay in the bucket (about
+55 MB each); clear them now and then if the bucket grows.
 
 To try the script locally (fdroidserver + a JDK; any throwaway PKCS12 key):
 

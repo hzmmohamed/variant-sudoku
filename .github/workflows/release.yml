@@ -6,8 +6,9 @@ name: release
 #   2. build an APK signed with the release key, pointing at it, and publish
 #      it as GitHub release v0.1.N (cellmates-0.1.N.apk + cellmates.apk, so
 #      .../releases/latest/download/cellmates.apk always works);
-#   3. rebuild our F-Droid repo with it and deploy that to GitHub Pages
-#      (https://hzmmohamed.github.io/variant-sudoku/fdroid/repo).
+#   3. rebuild our F-Droid repo with it and upload it to the stack's R2
+#      bucket; the Worker serves it at <server>/fdroid/repo (landing page:
+#      <server>/fdroid/).
 #
 # Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (deploy);
 #          VS_KEYSTORE_B64, VS_KEYSTORE_PASSWORD, VS_KEY_ALIAS, VS_KEY_PASSWORD
@@ -118,21 +119,14 @@ jobs:
         run: |
           v="$VS_VERSION_NAME"
           cp "cellmates-$v.apk" cellmates.apk
-          notes="Cellmates $v ($(git rev-parse --short HEAD)), room server $URL. Install from our F-Droid repo to get updates: https://hzmmohamed.github.io/variant-sudoku/"
+          notes="Cellmates $v ($(git rev-parse --short HEAD)), room server $URL. Install from our F-Droid repo to get updates: $URL/fdroid/"
           # The old rolling "latest" prerelease, from before versioned releases.
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$v" "cellmates-$v.apk" cellmates.apk --title "Cellmates $v" --notes "$notes" --latest --target "$GITHUB_SHA"
 
   fdroid:
-    needs: apk
+    needs: [deploy, apk]
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -147,9 +141,18 @@ jobs:
           VS_KEYSTORE_PASSWORD: ${{ secrets.VS_KEYSTORE_PASSWORD }}
           VS_KEY_ALIAS: ${{ secrets.VS_KEY_ALIAS }}
           VS_KEY_PASSWORD: ${{ secrets.VS_KEY_PASSWORD }}
-        run: scripts/fdroid-repo.sh apks site https://hzmmohamed.github.io/variant-sudoku
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: pages
-        uses: actions/deploy-pages@v4
+        run: scripts/fdroid-repo.sh apks site "${{ needs.deploy.outputs.url }}"
+      - name: Upload it to R2 (served at /fdroid/)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          cd site
+          # APKs and icons first, the indexes last, so a client never sees an
+          # index that points at a file not uploaded yet.
+          { find fdroid -type f ! -name 'index*' ! -name 'entry*'; find fdroid -type f \( -name 'index*' -o -name 'entry*' \); } | while read -r f; do
+            npx --yes wrangler@4.171.0 r2 object put "cellmates-fdroid/$f" --file "$f" --remote >/dev/null
+            echo "uploaded $f"
+          done
+          echo "F-Droid repo: $URL/fdroid/" >> "$GITHUB_STEP_SUMMARY"

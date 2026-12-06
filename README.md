@@ -11,7 +11,7 @@ can replay it and see its arc: where it was hard and where it broke open.
 ## Install
 
 - **F-Droid (recommended, gets updates):** open
-  <https://hzmmohamed.github.io/variant-sudoku/> on your phone and tap
+  <https://variantsudoku-rooms-prod-elid2pbayxgr46go.hzmmohamed.workers.dev/fdroid/> on your phone and tap
   "Add the repo to F-Droid", then install Cellmates from F-Droid.
 - **APK:** [cellmates.apk](https://github.com/hzmmohamed/variant-sudoku/releases/latest/download/cellmates.apk)
   from the latest release.
@@ -95,6 +95,8 @@ under Settings (⚙ in the library).
 - **`/turn`:** short-lived TURN credentials from a Cloudflare Realtime TURN
   key, so calls connect even on strict mobile networks.
 - **The web app** as static assets.
+- **Our F-Droid repo** at `/fdroid/` (landing page) and `/fdroid/repo`, from
+  an R2 bucket that `release.yml` fills.
 
 ```sh
 cd packages/worker
@@ -120,8 +122,9 @@ To run it locally in workerd without a Cloudflare account:
   3. Publishes it as GitHub release `v0.1.N` (`cellmates-0.1.N.apk`, plus
      `cellmates.apk` for a stable download link).
   4. Rebuilds the F-Droid repo (`scripts/fdroid-repo.sh`, app metadata in
-     `fdroid/metadata/`) and deploys it with a landing page to GitHub Pages.
-     The repo index is signed with the same release key.
+     `fdroid/metadata/`) and uploads it with a landing page to the stack's R2
+     bucket `cellmates-fdroid`; the Worker serves it at `/fdroid/`. The repo
+     index is signed with the same release key.
 
 One-time setup:
 
@@ -133,8 +136,6 @@ gh secret set CLOUDFLARE_API_TOKEN
 gh secret set CLOUDFLARE_ACCOUNT_ID
 # Signing key: creates ~/.config/variant-sudoku/release.jks and sets the VS_* secrets.
 nix develop .#mobile -c scripts/make-signing-key.sh
-# GitHub Pages for the F-Droid repo (needs the repo to be public):
-gh api -X POST repos/hzmmohamed/variant-sudoku/pages -f build_type=workflow
 # Optional: the room server the APK uses, if it isn't the workers.dev URL.
 gh variable set ROOM_SERVER_URL --body https://rooms.example.org
 ```
