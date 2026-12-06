@@ -30,6 +30,7 @@ import {
 import { type ReactElement, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
+import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 import type { Theme } from "./theme"
 import type { Chain } from "./useSolve"
 
@@ -59,6 +60,10 @@ export interface BoardProps {
   readonly onPing?: (cell: CellIndex) => void
   readonly onPen?: (points: Array<readonly [number, number]>) => void
   readonly onErasePen?: (id: string) => void
+  /** Solved: entered digits set into the paper (drawn in ink). */
+  readonly settled?: boolean
+  /** The solved moment's ink ring, from `cell`, driven by progress 0 → 1. */
+  readonly ring?: { readonly cell: CellIndex; readonly progress: SharedValue<number> }
 }
 
 const PAD = 2 // room for the outer thick line
@@ -232,7 +237,7 @@ export interface BoardLayersProps extends BoardProps {
  * the same drawing also renders offscreen (the share card).
  */
 export function BoardLayers(props: BoardLayersProps) {
-  const { puzzle, view, theme, selection = [], mode = "digit", chain, pen = [], me, partnerSelection = [], pings = [], flash, cell, fonts, stroke = [] } = props
+  const { puzzle, view, theme, selection = [], mode = "digit", chain, pen = [], me, partnerSelection = [], pings = [], flash, cell, fonts, stroke = [], settled, ring } = props
   const inner = cell * puzzle.cols
   const staticLayer = useMemo(() => buildStatic(puzzle, cell, theme), [puzzle, cell, theme])
   const at = (i: CellIndex) => ({ x: PAD + (i % puzzle.cols) * cell, y: PAD + Math.floor(i / puzzle.cols) * cell })
@@ -315,6 +320,22 @@ export function BoardLayers(props: BoardLayersProps) {
           <Circle key={`ping${i}-${k}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * r} style="stroke" strokeWidth={3 - k} color={theme.partner} />
         ))
       })}
+      {ring && <SolvedRing ring={ring} cols={puzzle.cols} cell={cell} color={theme.me} />}
+    </Group>
+  )
+}
+
+/** One ink ring expanding from the last cell across the board (700 ms, driven by the parent). */
+function SolvedRing({ ring, cols, cell, color }: { ring: NonNullable<BoardProps["ring"]>; cols: number; cell: number; color: string }) {
+  const cx = PAD + ((ring.cell % cols) + 0.5) * cell
+  const cy = PAD + (Math.floor(ring.cell / cols) + 0.5) * cell
+  const maxR = cell * cols * 1.42
+  const r = useDerivedValue(() => ring.progress.value * maxR)
+  const opacity = useDerivedValue(() => (ring.progress.value < 0.6 ? 1 : Math.max(0, 1 - (ring.progress.value - 0.6) / 0.4)))
+  const width = useDerivedValue(() => 3 - 1.5 * ring.progress.value)
+  return (
+    <Group clip={{ x: PAD, y: PAD, width: cell * cols, height: cell * cols }}>
+      <Circle cx={cx} cy={cy} r={r} style="stroke" strokeWidth={width} color={color} opacity={opacity} />
     </Group>
   )
 }

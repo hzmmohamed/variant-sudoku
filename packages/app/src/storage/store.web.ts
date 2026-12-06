@@ -36,6 +36,13 @@ export const store: Store = {
       // storage full or blocked: the solve still works, it just isn't kept
     }
   },
+  remove: async (id) => {
+    try {
+      localStorage.removeItem(PREFIX + id)
+    } catch {
+      // blocked storage: nothing to remove
+    }
+  },
   getSettings: async () => {
     try {
       return JSON.parse(localStorage.getItem("vs.settings") ?? "{}") as Partial<Settings>

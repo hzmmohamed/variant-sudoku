@@ -7,7 +7,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { WebSocketServer } from "ws"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { feedbackKey, joinPage, parseFeedback, randomId, STUN_ONLY } from "@variant-sudoku/core"
+import { feedbackKey, joinPage, parseFeedback, STUN_ONLY } from "@variant-sudoku/core"
 import { Rooms, type RoomsOptions } from "./rooms"
 
 export interface ServerOptions extends RoomsOptions {
@@ -38,13 +38,13 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
           const fb = parseFeedback(body)
           const now = Date.now()
           if (options.dataDir) {
-            const file = join(options.dataDir, feedbackKey(now, randomId(6)))
+            const file = join(options.dataDir, feedbackKey(now, fb.id))
             mkdirSync(dirname(file), { recursive: true })
             writeFileSync(file, JSON.stringify({ ...fb, receivedAt: new Date(now).toISOString() }))
           } else {
             console.log("feedback", JSON.stringify(fb))
           }
-          res.writeHead(200, { ...cors, "content-type": "application/json" }).end('{"ok":true}')
+          res.writeHead(204, cors).end()
         } catch (e) {
           res.writeHead(400, cors).end(`bad feedback: ${String(e)}\n`)
         }

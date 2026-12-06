@@ -1,40 +1,55 @@
 /**
- * Feedback from the app: a quick rating, an optional note, and context the
- * app attaches by itself. Room servers store it (Cloudflare: R2; Node: files).
+ * Feedback from the app (design/ux-audit §3 Feedback): a one-tap rating that
+ * is sent at once, then an optional note under the same id. Room servers
+ * store one entry per id (Cloudflare: R2; Node: files); posting the same id
+ * again replaces it, so the note updates the rating's entry.
  */
 import { Schema } from "effect"
 
+export const FeedbackRating = Schema.Literals(["good", "rough", "broken"])
+export type FeedbackRating = typeof FeedbackRating.Type
+
 export const Feedback = Schema.Struct({
-  /** 1 (bad) … 5 (great); optional so a note alone is fine. */
-  rating: Schema.optional(Schema.Number),
+  /** Client-made (randomId(16)); the note reuses the rating's id. */
+  id: Schema.String,
+  rating: FeedbackRating,
   text: Schema.optional(Schema.String),
-  /** Where it was sent from: "library", "solve", "solved". */
-  where: Schema.String,
-  context: Schema.optional(
-    Schema.Struct({
-      puzzle: Schema.optional(Schema.String),
-      platform: Schema.optional(Schema.String),
-      appVersion: Schema.optional(Schema.String),
-      together: Schema.optional(Schema.Boolean),
-      filled: Schema.optional(Schema.Number),
-      elapsedMs: Schema.optional(Schema.Number),
-    }),
-  ),
+  context: Schema.Struct({
+    app: Schema.String,
+    platform: Schema.String,
+    os: Schema.optional(Schema.String),
+    screen: Schema.String,
+    theme: Schema.optional(Schema.String),
+    window: Schema.optional(Schema.Tuple([Schema.Number, Schema.Number])),
+    puzzle: Schema.optional(
+      Schema.Struct({
+        id: Schema.String,
+        origin: Schema.optional(Schema.String),
+        size: Schema.Tuple([Schema.Number, Schema.Number]),
+        constraints: Schema.Array(Schema.String),
+      }),
+    ),
+    solve: Schema.optional(
+      Schema.Struct({ mode: Schema.String, filled: Schema.Number, toFill: Schema.Number, elapsedMs: Schema.Number, solved: Schema.Boolean }),
+    ),
+    room: Schema.optional(Schema.Struct({ status: Schema.String, peers: Schema.Number, call: Schema.String, video: Schema.Boolean })),
+    lastError: Schema.optional(Schema.String),
+  }),
+  /** Only when the user ticks "Include the board as it is now". */
+  board: Schema.optional(Schema.Unknown),
 })
 export type Feedback = typeof Feedback.Type
 
 const decode = Schema.decodeUnknownSync(Feedback)
-export const MAX_FEEDBACK_BYTES = 8 * 1024
+export const MAX_FEEDBACK_BYTES = 32 * 1024
 
-/** Validate a feedback body; throws on anything malformed, empty or too big. */
+/** Validate a feedback body; throws on anything malformed or too big. */
 export const parseFeedback = (text: string): Feedback => {
   if (text.length > MAX_FEEDBACK_BYTES) throw new Error("feedback too large")
   const f = decode(JSON.parse(text))
-  if (f.rating === undefined && !f.text?.trim()) throw new Error("empty feedback")
-  if (f.rating !== undefined && (!Number.isInteger(f.rating) || f.rating < 1 || f.rating > 5)) throw new Error("bad rating")
-  return { ...f, ...(f.text !== undefined ? { text: f.text.slice(0, 4000) } : {}) }
+  if (!/^[a-z0-9]{8,32}$/.test(f.id)) throw new Error("bad id")
+  return f.text !== undefined ? { ...f, text: f.text.slice(0, 2000) } : f
 }
 
-/** Storage key: feedback/2026-12-06/<ms>-<rand>.json, sortable by time. */
-export const feedbackKey = (now: number, rand: string): string =>
-  `feedback/${new Date(now).toISOString().slice(0, 10)}/${now}-${rand}.json`
+/** Storage key, one per id: feedback/2026-12-06/<id>.json. */
+export const feedbackKey = (now: number, id: string): string => `feedback/${new Date(now).toISOString().slice(0, 10)}/${id}.json`

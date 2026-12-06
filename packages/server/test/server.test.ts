@@ -125,8 +125,10 @@ describe("room server", () => {
     const dataDir = mkdtempSync(join(tmpdir(), "vs-fb-"))
     running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
     const post = (body: string) => fetch(`http://127.0.0.1:${running!.port}/feedback`, { method: "POST", body })
-    assert.strictEqual((await post(JSON.stringify({ rating: 5, text: "lovely", where: "library" }))).status, 200)
-    assert.strictEqual((await post(JSON.stringify({ where: "library" }))).status, 400)
+    const fb = { id: "abcd1234efgh5678", rating: "good", context: { app: "t", platform: "web", screen: "library" } }
+    assert.strictEqual((await post(JSON.stringify(fb))).status, 204)
+    assert.strictEqual((await post(JSON.stringify({ ...fb, text: "lovely" }))).status, 204) // same id: update
+    assert.strictEqual((await post(JSON.stringify({ rating: "good" }))).status, 400)
     const { readdirSync } = await import("node:fs")
     const days = readdirSync(join(dataDir, "feedback"))
     assert.strictEqual(readdirSync(join(dataDir, "feedback", days[0]!)).length, 1)

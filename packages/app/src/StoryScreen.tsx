@@ -1,33 +1,43 @@
 /**
- * Solve story (decision 8A): how the solve went. A progress curve over
- * solving time with stuck stretches and break-ins shaded, dots coloured by
- * who placed each digit, a few stats, and a replay of the board you can
- * scrub through.
+ * Solve story (decision 8A; entry points per design/ux-audit §3 Story: only
+ * after solving). Stat chips, the progress curve (stuck stretches and
+ * break-ins shaded, dots by player), and a replay you scrub on the chart
+ * itself or on the slider, or play from start to end.
  */
 import { compareStamps, SolveState, solveArc, stampTime } from "@variant-sudoku/core"
 import { Canvas, Circle, Path, Rect, Skia } from "@shopify/react-native-skia"
-import { useMemo, useState } from "react"
-import { type GestureResponderEvent, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { BackHandler, type GestureResponderEvent, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import { Easing, useSharedValue, withTiming } from "react-native-reanimated"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Board } from "./Board"
+import { ShareSheet } from "./sheets/ShareSheet"
+import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
 import type { Theme } from "./theme"
 
-const mmss = (ms: number) => {
-  const s = Math.round(ms / 1000)
-  const h = Math.floor(s / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}`
-}
-
 export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; theme: Theme; me: string; onBack: () => void }) {
   const { width } = useWindowDimensions()
+  const insets = useSafeAreaInsets()
   const s = styles(theme)
   const contentW = Math.min(width, 640) - 32
   const events = useMemo(() => [...saved.events].sort((a, b) => compareStamps(a.stamp, b.stamp)), [saved.events])
   const arc = useMemo(() => solveArc(saved.puzzle, events), [saved.puzzle, events])
   const [step, setStep] = useState(events.length)
+  const [playing, setPlaying] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const names = saved.partnerNames ?? {}
 
-  // Solving time of each event, matching solveArc's squeezed clock.
+  useEffect(() => {
+    if (Platform.OS === "web") return
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (sharing) setSharing(false)
+      else onBack()
+      return true
+    })
+    return () => sub.remove()
+  }, [sharing, onBack])
+
   const times = useMemo(() => {
     let t = 0
     let last: number | undefined
@@ -45,10 +55,34 @@ export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; 
     return { view: st.view(), pen: st.penStrokes() }
   }, [saved.puzzle, events, step])
 
-  const H = 180
+  // Play: the whole solve in clamp(8 s, events × 60 ms, 25 s).
+  const playTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
+  useEffect(() => () => playTimer.current && clearInterval(playTimer.current), [])
+  const play = () => {
+    if (playing) {
+      setPlaying(false)
+      if (playTimer.current) clearInterval(playTimer.current)
+      return
+    }
+    const total = Math.min(25_000, Math.max(8_000, events.length * 60))
+    const tick = Math.max(16, total / Math.max(1, events.length))
+    let i = step >= events.length ? 0 : step
+    setStep(i)
+    setPlaying(true)
+    playTimer.current = setInterval(() => {
+      i += 1
+      setStep(i)
+      if (i >= events.length) {
+        setPlaying(false)
+        if (playTimer.current) clearInterval(playTimer.current)
+      }
+    }, tick)
+  }
+
+  const H = 140
   const total = Math.max(arc.totalMs, 1)
   const x = (t: number) => 8 + (t / total) * (contentW - 16)
-  const y = (n: number) => H - 20 - (n / Math.max(arc.toFill, 1)) * (H - 36)
+  const y = (n: number) => H - 14 - (n / Math.max(arc.toFill, 1)) * (H - 28)
   const curve = useMemo(() => {
     const b = Skia.PathBuilder.Make()
     b.moveTo(x(0), y(0))
@@ -56,9 +90,13 @@ export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; 
     return b.detach()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arc, contentW])
+  const drawn = useSharedValue(0)
+  useEffect(() => {
+    drawn.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) })
+  }, [drawn])
 
   const actors = Object.keys(arc.placedBy)
-  const names = (a: string) => (a === me ? "you" : actors.length > 1 ? "partner" : a)
+  const nameOf = (a: string) => (a === me ? "you" : (names[a] ?? "partner"))
   const longestStuck = arc.stuck.reduce((m, sp) => Math.max(m, sp.to - sp.from), 0)
   const scrubTo = (e: GestureResponderEvent, w: number) => {
     const frac = Math.max(0, Math.min(1, e.nativeEvent.locationX / w))
@@ -67,74 +105,119 @@ export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; 
     while (i < times.length && times[i]! <= target) i++
     setStep(i)
   }
+  const scrubber = (w: number) => ({
+    onStartShouldSetResponder: () => true,
+    onMoveShouldSetResponder: () => true,
+    onResponderGrant: (e: GestureResponderEvent) => (setPlaying(false), playTimer.current && clearInterval(playTimer.current), scrubTo(e, w)),
+    onResponderMove: (e: GestureResponderEvent) => scrubTo(e, w),
+  })
   const nowT = step === 0 ? 0 : (times[step - 1] ?? 0)
+  const partner = actors.find((a) => a !== me)
+  const elapsed = saved.elapsedMs ?? arc.totalMs
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ padding: 16, paddingTop: 36, maxWidth: 640, width: "100%", alignSelf: "center" }}>
-      <View style={s.topbar}>
-        <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back">
-          <Text style={{ fontSize: 22, color: theme.ink }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={s.title} numberOfLines={1}>{saved.puzzle.meta.title ?? "Untitled puzzle"}</Text>
-          <Text style={s.sub}>{saved.solved ? "Solved" : "In progress"} · {mmss(saved.elapsedMs ?? arc.totalMs)} on the clock</Text>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 4, paddingBottom: insets.bottom + 24, maxWidth: 640, width: "100%", alignSelf: "center" }}>
+        <View style={s.topbar}>
+          <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back">
+            <Text style={{ fontSize: 24, color: theme.ink }}>‹</Text>
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title} numberOfLines={1}>{saved.puzzle.meta.title ?? "Untitled puzzle"}</Text>
+            <Text style={s.sub}>
+              Solved in {formatClock(elapsed)}
+              {partner ? ` · with ${names[partner] ?? "your partner"}` : ""}
+            </Text>
+          </View>
+          <Pressable onPress={() => setSharing(true)} hitSlop={8} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button">
+            <Text style={{ color: theme.me, fontWeight: "600", fontSize: 15 }}>Share</Text>
+          </Pressable>
         </View>
-      </View>
 
-      <View style={s.chips}>
-        <Text style={s.chip}>{arc.points.length ? `${arc.points[arc.points.length - 1]!.filled}/${arc.toFill} digits` : "No digits yet"}</Text>
-        {actors.length > 0 && <Text style={s.chip}>{actors.map((a) => `${names(a)} ${arc.placedBy[a]}`).join(" · ")}</Text>}
-        {longestStuck > 0 && <Text style={s.chip}>longest stuck {mmss(longestStuck)}</Text>}
-        {arc.breakthroughs.length > 0 && <Text style={s.chip}>{arc.breakthroughs.length} break-in{arc.breakthroughs.length > 1 ? "s" : ""}</Text>}
-      </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+          <Text style={s.chip}>{formatClock(elapsed)}</Text>
+          {actors.length > 1 && <Text style={s.chip}>{actors.map((a) => `${nameOf(a)} ${arc.placedBy[a]}`).join(" · ")}</Text>}
+          {longestStuck > 0 && <Text style={s.chip}>longest stuck {formatClock(longestStuck)}</Text>}
+          {arc.breakthroughs.length > 0 && <Text style={s.chip}>{arc.breakthroughs.length} break-in{arc.breakthroughs.length > 1 ? "s" : ""}</Text>}
+        </ScrollView>
 
-      <Text style={s.section}>Progress over solving time</Text>
-      <Canvas style={{ width: contentW, height: H }}>
-        {arc.stuck.map((sp, i) => (
-          <Rect key={`st${i}`} x={x(sp.from)} y={10} width={Math.max(2, x(sp.to) - x(sp.from))} height={H - 30} color={theme.partner} opacity={0.14} />
-        ))}
-        {arc.breakthroughs.map((sp, i) => (
-          <Rect key={`br${i}`} x={x(sp.from)} y={10} width={Math.max(2, x(sp.to) - x(sp.from))} height={H - 30} color={theme.me} opacity={0.16} />
-        ))}
-        <Rect x={8} y={H - 20} width={contentW - 16} height={1} color={theme.line} />
-        <Path path={curve} style="stroke" strokeWidth={2} color={theme.ink} strokeJoin="round" />
-        {arc.points.map((p, i) => (
-          <Circle key={i} cx={x(p.t)} cy={y(p.filled)} r={2.5} color={p.actor === me ? theme.me : theme.partner} />
-        ))}
-        <Rect x={x(nowT) - 1} y={10} width={2} height={H - 30} color={theme.ink2} />
-      </Canvas>
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <Text style={s.axis}>0:00</Text>
-        <Text style={s.axis}>{arc.stuck.length ? "orange: stuck · blue: break-in" : ""}</Text>
-        <Text style={s.axis}>{mmss(arc.totalMs)}</Text>
-      </View>
+        <View style={{ marginTop: 16 }} {...scrubber(contentW)} accessibilityLabel="Progress over solving time; drag to replay">
+          <Canvas style={{ width: contentW, height: H }}>
+            {arc.stuck.map((sp, i) => (
+              <Rect key={`st${i}`} x={x(sp.from)} y={6} width={Math.max(2, x(sp.to) - x(sp.from))} height={H - 20} color={theme.partner} opacity={0.14} />
+            ))}
+            {arc.breakthroughs.map((sp, i) => (
+              <Rect key={`br${i}`} x={x(sp.from)} y={6} width={Math.max(2, x(sp.to) - x(sp.from))} height={H - 20} color={theme.me} opacity={0.16} />
+            ))}
+            <Rect x={8} y={H - 14} width={contentW - 16} height={1} color={theme.line} />
+            <Path path={curve} style="stroke" strokeWidth={2} color={theme.ink} strokeJoin="round" end={drawn} />
+            {arc.points.map((p, i) => (
+              <Circle key={i} cx={x(p.t)} cy={y(p.filled)} r={2.5} color={p.actor === me ? theme.me : theme.partner} />
+            ))}
+            <Rect x={x(nowT) - 1} y={6} width={2} height={H - 20} color={theme.ink2} />
+          </Canvas>
+        </View>
+        <View style={s.legend}>
+          {arc.stuck.length > 0 && <Legend theme={theme} color={theme.partner} label="stuck" />}
+          {arc.breakthroughs.length > 0 && <Legend theme={theme} color={theme.me} label="break-in" />}
+          {actors.length > 1 && actors.map((a) => <Legend key={a} theme={theme} color={a === me ? theme.me : theme.partner} label={nameOf(a)} dot />)}
+          <Text style={[s.sub, { marginLeft: "auto" }]}>{formatClock(arc.totalMs)}</Text>
+        </View>
 
-      <Text style={s.section}>Replay</Text>
-      <View style={{ alignItems: "center" }}>
-        <Board puzzle={saved.puzzle} view={replay.view} pen={replay.pen} me={me} theme={theme} size={Math.min(contentW, 360)} />
-      </View>
-      <View
-        style={s.track}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderGrant={(e) => scrubTo(e, contentW)}
-        onResponderMove={(e) => scrubTo(e, contentW)}
-        accessibilityLabel="Replay position"
-      >
-        <View style={[s.trackFill, { width: `${(nowT / total) * 100}%` }]} />
-      </View>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-        <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={s.btn}>
-          <Text style={s.btnText}>‹ Step</Text>
-        </Pressable>
-        <Text style={s.sub}>
-          {mmss(nowT)} · move {step}/{events.length}
+        <View style={{ alignItems: "center", marginTop: 16 }}>
+          <Board puzzle={saved.puzzle} view={replay.view} pen={replay.pen} me={me} theme={theme} size={Math.min(contentW, 340)} />
+        </View>
+        <View style={{ height: 44, justifyContent: "center", marginTop: 8 }} {...scrubber(contentW)} accessibilityRole="adjustable" accessibilityLabel="Replay position">
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line }}>
+            <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(nowT / total) * 100}%` }} />
+          </View>
+          <View style={{ position: "absolute", left: Math.max(0, (nowT / total) * contentW - 10), width: 20, height: 20, borderRadius: 10, backgroundColor: theme.ink }} />
+        </View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
+          <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={s.btn} accessibilityLabel="Step back">
+            <Text style={s.btnText}>‹</Text>
+          </Pressable>
+          <Pressable onPress={play} style={[s.play, { backgroundColor: theme.ink }]} accessibilityLabel={playing ? "Pause replay" : "Play replay"}>
+            <Text style={{ color: theme.bg, fontSize: 18, fontWeight: "700" }}>{playing ? "❚❚" : "▶"}</Text>
+          </Pressable>
+          <Pressable onPress={() => setStep(Math.min(events.length, step + 1))} style={s.btn} accessibilityLabel="Step forward">
+            <Text style={s.btnText}>›</Text>
+          </Pressable>
+        </View>
+        <Text style={[s.sub, { textAlign: "center", marginTop: 6 }]}>
+          {formatClock(nowT)} · move {step} of {events.length}
         </Text>
-        <Pressable onPress={() => setStep(Math.min(events.length, step + 1))} style={s.btn}>
-          <Text style={s.btnText}>Step ›</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      <ShareSheet
+        open={sharing}
+        onClose={() => setSharing(false)}
+        theme={theme}
+        data={
+          sharing
+            ? {
+                puzzle: saved.puzzle,
+                view: replay.view,
+                pen: replay.pen,
+                solved: saved.solved,
+                elapsedMs: elapsed,
+                placed: replay.view.filter((c) => !c.given && c.value !== null).length,
+                toFill: arc.toFill,
+                arc,
+                ...(partner ? { partner: names[partner] ?? "a friend" } : {}),
+              }
+            : undefined
+        }
+      />
+    </View>
+  )
+}
+
+function Legend({ theme, color, label, dot }: { theme: Theme; color: string; label: string; dot?: boolean }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+      <View style={{ width: dot ? 8 : 14, height: dot ? 8 : 10, borderRadius: dot ? 4 : 2, backgroundColor: color, opacity: dot ? 1 : 0.35 }} />
+      <Text style={{ fontSize: 12, color: theme.ink2 }}>{label}</Text>
+    </View>
   )
 }
 
@@ -144,12 +227,10 @@ const styles = (t: Theme) =>
     iconBtn: { width: 36, height: 44, alignItems: "center", justifyContent: "center" },
     title: { fontSize: 16, fontWeight: "700", color: t.ink },
     sub: { fontSize: 12, color: t.ink2 },
-    chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
+    chips: { flexDirection: "row", gap: 6, marginTop: 8 },
     chip: { fontSize: 12, color: t.ink2, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
-    section: { fontSize: 12, fontWeight: "600", letterSpacing: 0.6, color: t.ink3, marginTop: 20, marginBottom: 6, textTransform: "uppercase" },
-    axis: { fontSize: 11, color: t.ink3 },
-    track: { height: 28, justifyContent: "center", marginTop: 12, backgroundColor: t.line, borderRadius: 4, overflow: "hidden" },
-    trackFill: { position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: t.ink2 },
-    btn: { height: 40, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: "center" },
-    btnText: { fontSize: 14, fontWeight: "600", color: t.ink },
+    legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 6 },
+    btn: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
+    btnText: { fontSize: 22, color: t.ink },
+    play: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   })

@@ -10,10 +10,9 @@ export interface PuzzleSource {
 }
 
 export const PUZZLE_SOURCES: ReadonlyArray<PuzzleSource> = [
-  { name: "Cracking the Cryptic", url: "https://www.youtube.com/@CrackingTheCryptic/videos", blurb: "A new puzzle every day; the SudokuPad link is in each video description." },
-  { name: "Logic Masters Germany", url: "https://logic-masters.de/Raetselportal/Suche/erweitert.php", blurb: "Thousands of setter-submitted puzzles, rated by difficulty." },
-  { name: "SudokuPad", url: "https://sudokupad.app", blurb: "The home of most variant puzzles; any puzzle link opens here." },
-  { name: "r/sudoku", url: "https://www.reddit.com/r/sudoku/", blurb: "Community puzzles and recommendations." },
+  { name: "SudokuPad", url: "https://sudokupad.app", blurb: "Sven's solving app. Most puzzle links you'll meet point here." },
+  { name: "Cracking the Cryptic", url: "https://www.youtube.com/@CrackingTheCryptic", blurb: "A new puzzle video every day. The link is in each video's description." },
+  { name: "Logic Masters Germany", url: "https://logic-masters.de/Raetselportal/", blurb: "The setters' portal: thousands of puzzles with ratings and difficulty. Look for the SudokuPad link on each page." },
 ]
 
 /** Puzzle links the app can open (for clipboard detection). */

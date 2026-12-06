@@ -8,7 +8,7 @@
  *   /health         liveness
  *   anything else   the web app (static assets, served before the Worker)
  */
-import { feedbackKey, joinPage, parseFeedback, randomId, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
+import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
 import { DurableObject } from "cloudflare:workers"
 import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
 
@@ -47,7 +47,7 @@ export default {
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
 
-/** Store one feedback entry in R2 under feedback/<date>/<ms>-<rand>.json. */
+/** Store one feedback entry in R2 under feedback/<date>/<id>.json (same id = update). */
 const feedback = async (request: Request, env: Env): Promise<Response> => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS })
   if (request.method !== "POST") return new Response("POST only\n", { status: 405, headers: CORS })
@@ -60,8 +60,8 @@ const feedback = async (request: Request, env: Env): Promise<Response> => {
   }
   const now = Date.now()
   const entry = { ...body, receivedAt: new Date(now).toISOString(), country: (request as { cf?: { country?: string } }).cf?.country }
-  await env.FEEDBACK.put(feedbackKey(now, randomId(6)), JSON.stringify(entry), { httpMetadata: { contentType: "application/json" } })
-  return new Response(JSON.stringify({ ok: true }), { headers: { ...CORS, "content-type": "application/json" } })
+  await env.FEEDBACK.put(feedbackKey(now, body.id), JSON.stringify(entry), { httpMetadata: { contentType: "application/json" } })
+  return new Response(null, { status: 204, headers: CORS })
 }
 
 /** Mint TURN credentials (valid 6 h) from the stack's TURN key; STUN only without one. */
