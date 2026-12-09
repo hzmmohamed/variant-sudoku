@@ -37,7 +37,9 @@ const scenario = (label: string, fills: keyof typeof FILLS, r: BoardRender, fixe
   Object.fromEntries((["light", "dark"] as const).map((s) => {
     const p = palette(s, fills, fixed)
     const m = contrastMatrix(p, r)
-    return [s, { palette: p, setter: setter(p, r), render: r, pairs: m.length, failures: failures(m), cvd: closestFills(p.colours, p.surface) }]
+    const worst = new Map<string, (typeof m)[number]>()
+    for (const x of m) if (!worst.has(x.fg) || x.ratio < worst.get(x.fg)!.ratio) worst.set(x.fg, x)
+    return [s, { palette: p, setter: setter(p, r), render: r, pairs: m.length, failures: failures(m), worst: [...worst.values()], cvd: closestFills(p.colours, p.surface) }]
   })) as Record<Scheme, unknown>
 const out = {
   generated: "packages/core/scripts/contrast-report.ts",
