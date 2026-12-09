@@ -345,10 +345,10 @@ def view_4(vid, beside):
 DECIDE = '''<section class="rv-view" id="decide">
   <p class="rv-lede">The solving screen on a phone: the rules stop taking a permanent bar, the mode tabs become icons, and the board gets the height. All frames are 390 px wide; most are 700 tall, a phone in a browser, where the board is short of room today.</p>
 
-  <article class="rv-q" data-q="1" data-status="open">
+  <article class="rv-q" data-q="1" data-status="decided">
     <h3><b>1</b>Where do the rules live once you've started?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Title opens them <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q1" value="A" checked><span><b>1A</b> Title opens them <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q1" value="B"><span><b>1B</b> Rules tab <small>· 1 day</small></span></label>
       <label><input type="radio" name="q1" value="C"><span><b>1C</b> Menu only <small>· ¼ day</small></span></label>
     </div>
@@ -363,10 +363,10 @@ DECIDE = '''<section class="rv-view" id="decide">
     </details>
   </article>
 
-  <article class="rv-q" data-q="2" data-status="open">
+  <article class="rv-q" data-q="2" data-status="decided">
     <h3><b>2</b>How do the mode tabs show their icons?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Icons, active one named <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q2" value="A" checked><span><b>2A</b> Icons, active one named <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q2" value="B"><span><b>2B</b> Icon over label <small>· ½ day</small></span></label>
       <label><input type="radio" name="q2" value="C"><span><b>2C</b> Icons only <small>· ½ day</small></span></label>
     </div>
@@ -381,10 +381,10 @@ DECIDE = '''<section class="rv-view" id="decide">
     </details>
   </article>
 
-  <article class="rv-q" data-q="3" data-status="open">
+  <article class="rv-q" data-q="3" data-status="decided">
     <h3><b>3</b>Keep the 3×3 number pad, or go to two rows?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q3" value="A"><span><b>3A</b> Keep 3×3, board first <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q3" value="A" checked><span><b>3A</b> Keep 3×3, board first <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q3" value="B"><span><b>3B</b> Two rows of five <small>· 1 day</small></span></label>
     </div>
     <p class="rv-why" data-why><b>Why 3A:</b> with the rules bar gone the board is full width on any screen 700 px tall, and the familiar pad stays.
@@ -397,10 +397,10 @@ DECIDE = '''<section class="rv-view" id="decide">
     </details>
   </article>
 
-  <article class="rv-q" data-q="4" data-status="open">
+  <article class="rv-q" data-q="4" data-status="decided">
     <h3><b>4</b>On wide screens, keep the rules visible beside the board?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q4" value="yes"><span>Yes, beside the board</span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q4" value="yes" checked><span>Yes, beside the board</span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q4" value="no"><span>No, a Rules row like the phone</span></label>
     </div>
     <p class="rv-why" data-why><b>Why yes:</b> on a wide screen the board is limited by height, so the rules cost it nothing.
@@ -491,7 +491,7 @@ def main():
     t = TEMPLATE.read_text()
     t = re.sub(r"(/\* kit:start[\s\S]*?\*/)[\s\S]*?(/\* kit:end \*/)", lambda m: m.group(1) + "\n" + KIT + "\n" + m.group(2), t)
     t = t.replace("<title>FEATURE — design review, round 1</title>", "<title>Solve layout — design review, round 1</title>")
-    t = re.sub(r'<div class="rv-title">[\s\S]*?</div>', '<div class="rv-title"><h1>Solve screen layout</h1><span>Round 1 · 4 decisions open · design system: design/_kit/kit.css</span></div>', t, count=1)
+    t = re.sub(r'<div class="rv-title">[\s\S]*?</div>', '<div class="rv-title"><h1>Solve screen layout</h1><span>Round 1 · decided: 1A 2A 3A 4:yes (decision.md) · design system: design/_kit/kit.css</span></div>', t, count=1)
     t = re.sub(r'<nav class="rv-nav">[\s\S]*?</nav>', lambda m: f'<nav class="rv-nav">{nav()}</nav>', t, count=1)
     t = re.sub(r'<main class="rv-wrap">[\s\S]*?</main>', lambda m: '<main class="rv-wrap">\n' + "\n\n".join(views) + "\n</main>", t, count=1)
     (HERE / "solve-layout.html").write_text(t)
