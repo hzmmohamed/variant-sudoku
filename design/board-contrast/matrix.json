@@ -1,0 +1,6030 @@
+{
+ "generated": "packages/core/scripts/contrast-report.ts",
+ "scenarios": {
+  "Now": {
+   "light": {
+    "palette": {
+     "bg": "#F6F4EF",
+     "surface": "#FFFFFF",
+     "surface2": "#EEEBE4",
+     "line": "#DAD5CB",
+     "ink": "#1C1A17",
+     "ink2": "#5D5850",
+     "ink3": "#8D877C",
+     "gridThin": "#BDB6A8",
+     "gridThick": "#1C1A17",
+     "given": "#1C1A17",
+     "entered": "#2E5C8A",
+     "select": "#F3CF55",
+     "me": "#2E5C8A",
+     "partner": "#C4572F",
+     "colours": [
+      "",
+      "#D3CEC5",
+      "#F0AE98",
+      "#F5CF7F",
+      "#BFDD98",
+      "#9FCBE3",
+      "#C3B0E6",
+      "#F0ABCB",
+      "#A9DCCB",
+      "#E3D3A6"
+     ],
+     "pencil": "#2E5C8A",
+     "selectEdge": "#F3CF55"
+    },
+    "setter": {
+     "thermo": "#CFCFCF",
+     "arrow": "#A1A1A1",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#67F067",
+     "renban": "#F067F0",
+     "palindrome": "#C0C0C0",
+     "between": "#C0C0F0",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.45,
+     "penAlpha": 0.85,
+     "halo": false,
+     "casing": false,
+     "setterCasing": false,
+     "adaptSetter": false
+    },
+    "pairs": 489,
+    "failures": [
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#F3CF55",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.514360227622762,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 1",
+      "fgHex": "#C4572F",
+      "bgHex": "#D3CEC5",
+      "need": "large",
+      "ratio": 2.821131415571213,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 1",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#D3CEC5",
+      "need": "text",
+      "ratio": 4.447393100343253,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 1",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#D3CEC5",
+      "need": "text",
+      "ratio": 4.447393100343253,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 1",
+      "fgHex": "#F3CF55",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.0345180886467913,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 1",
+      "fgHex": "#C4572F",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 2.821131415571213,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 1",
+      "fgHex": "#C66946",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 2.432668077455236,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 1",
+      "fgHex": "#C4572F",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 2.821131415571213,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 2",
+      "fgHex": "#C4572F",
+      "bgHex": "#F0AE98",
+      "need": "large",
+      "ratio": 2.3598708007478084,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 2",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F0AE98",
+      "need": "text",
+      "ratio": 3.720235455540544,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 2",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F0AE98",
+      "need": "text",
+      "ratio": 3.720235455540544,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 2",
+      "fgHex": "#5D5850",
+      "bgHex": "#F0AE98",
+      "need": "text",
+      "ratio": 3.7663010622597985,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 2",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.236725111787185,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 2",
+      "fgHex": "#C4572F",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 2.3598708007478084,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 2",
+      "fgHex": "#CB643F",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 2.063486029621297,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 2",
+      "fgHex": "#C4572F",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 2.3598708007478084,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 3",
+      "fgHex": "#C4572F",
+      "bgHex": "#F5CF7F",
+      "need": "large",
+      "ratio": 2.9704624677624776,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 3",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.0178005083286001,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 3",
+      "fgHex": "#C4572F",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 2.9704624677624776,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 3",
+      "fgHex": "#CB693B",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 2.5100251661694872,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 3",
+      "fgHex": "#C4572F",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 2.9704624677624776,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 4",
+      "fgHex": "#C4572F",
+      "bgHex": "#BFDD98",
+      "need": "large",
+      "ratio": 2.94882021517625,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 4",
+      "fgHex": "#F3CF55",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.0103849978070245,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 4",
+      "fgHex": "#C4572F",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 2.94882021517625,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 4",
+      "fgHex": "#C36B3F",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 2.549691176568568,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 4",
+      "fgHex": "#C4572F",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 2.94882021517625,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 5",
+      "fgHex": "#C4572F",
+      "bgHex": "#9FCBE3",
+      "need": "large",
+      "ratio": 2.551999839645964,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 5",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#9FCBE3",
+      "need": "text",
+      "ratio": 4.023118673690177,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 5",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#9FCBE3",
+      "need": "text",
+      "ratio": 4.023118673690177,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 5",
+      "fgHex": "#5D5850",
+      "bgHex": "#9FCBE3",
+      "need": "text",
+      "ratio": 4.072934714857973,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 5",
+      "fgHex": "#F3CF55",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.1436174229003981,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 5",
+      "fgHex": "#C4572F",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 2.551999839645964,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 5",
+      "fgHex": "#BE684A",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 2.3015872631293925,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 5",
+      "fgHex": "#C4572F",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 2.551999839645964,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 6",
+      "fgHex": "#C4572F",
+      "bgHex": "#C3B0E6",
+      "need": "large",
+      "ratio": 2.2462881990797485,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 6",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C3B0E6",
+      "need": "text",
+      "ratio": 3.5411773385774654,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 6",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C3B0E6",
+      "need": "text",
+      "ratio": 3.5411773385774654,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 6",
+      "fgHex": "#5D5850",
+      "bgHex": "#C3B0E6",
+      "need": "text",
+      "ratio": 3.5850257682135798,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 6",
+      "fgHex": "#F3CF55",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.2992595879076392,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 6",
+      "fgHex": "#C4572F",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 2.2462881990797485,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 6",
+      "fgHex": "#446998",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 2.8692766126013503,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 6",
+      "fgHex": "#C4644A",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 2.0256943729556616,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 6",
+      "fgHex": "#C4572F",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 2.2462881990797485,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 7",
+      "fgHex": "#C4572F",
+      "bgHex": "#F0ABCB",
+      "need": "large",
+      "ratio": 2.3976912287988057,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 7",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F0ABCB",
+      "need": "text",
+      "ratio": 3.7798577439024554,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 7",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F0ABCB",
+      "need": "text",
+      "ratio": 3.7798577439024554,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 7",
+      "fgHex": "#5D5850",
+      "bgHex": "#F0ABCB",
+      "need": "text",
+      "ratio": 3.826661620260878,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 7",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.2172173984722219,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 7",
+      "fgHex": "#C4572F",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 2.3976912287988057,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 7",
+      "fgHex": "#CB6446",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 2.09014708439158,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 7",
+      "fgHex": "#C4572F",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 2.3976912287988057,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 8",
+      "fgHex": "#C4572F",
+      "bgHex": "#A9DCCB",
+      "need": "large",
+      "ratio": 2.90154839706431,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 8",
+      "fgHex": "#F3CF55",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.0058462174234282,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 8",
+      "fgHex": "#C4572F",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 2.90154839706431,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 8",
+      "fgHex": "#C06B46",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 2.5376628910615984,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 8",
+      "fgHex": "#C4572F",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 2.90154839706431,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 9",
+      "fgHex": "#C4572F",
+      "bgHex": "#E3D3A6",
+      "need": "large",
+      "ratio": 2.974762930475289,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 9",
+      "fgHex": "#F3CF55",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.0192740206798419,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 9",
+      "fgHex": "#C4572F",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 2.974762930475289,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 9",
+      "fgHex": "#C96A41",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 2.514392211992034,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 9",
+      "fgHex": "#C4572F",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 2.974762930475289,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 1.2526859004805933,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "selected",
+      "fgHex": "#CC6D43",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 2.976586884751765,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 1 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#E1CE93",
+      "need": "large",
+      "ratio": 2.830982420721729,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 1 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#E1CE93",
+      "need": "text",
+      "ratio": 4.462922788927073,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 1 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#E1CE93",
+      "need": "text",
+      "ratio": 4.462922788927073,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 1 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.0309182630367952,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 1 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 2.830982420721729,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 1 + selected",
+      "fgHex": "#C8693E",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 2.425387446834665,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 1 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 2.830982420721729,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 2 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F1BD7A",
+      "need": "large",
+      "ratio": 2.588714882601325,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 2 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F1BD7A",
+      "need": "text",
+      "ratio": 4.080998369693425,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 2 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F1BD7A",
+      "need": "text",
+      "ratio": 4.080998369693425,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 2 + selected",
+      "fgHex": "#5D5850",
+      "bgHex": "#F1BD7A",
+      "need": "text",
+      "ratio": 4.131531102948316,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 2 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.1273978063298418,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 2 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 2.588714882601325,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 2 + selected",
+      "fgHex": "#CB663A",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 2.236018346491472,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 2 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 2.588714882601325,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F4CF6C",
+      "need": "large",
+      "ratio": 2.9439874552448164,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 3 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.0087290989130895,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 2.9439874552448164,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 3 + selected",
+      "fgHex": "#CB6938",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 2.490332711101576,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 2.9439874552448164,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#D6D77A",
+      "need": "large",
+      "ratio": 2.917078193563353,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 4 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.0004913431179037,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 2.917078193563353,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C76A3A",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 2.4968649088721193,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 2.917078193563353,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 5 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#C5CDA3",
+      "need": "large",
+      "ratio": 2.659269720430769,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 5 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C5CDA3",
+      "need": "text",
+      "ratio": 4.192225055989063,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 5 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C5CDA3",
+      "need": "text",
+      "ratio": 4.192225055989063,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 5 + selected",
+      "fgHex": "#5D5850",
+      "bgHex": "#C5CDA3",
+      "need": "text",
+      "ratio": 4.2441350474440895,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 5 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.0974860719977606,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 5 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 2.659269720430769,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 5 + selected",
+      "fgHex": "#C46940",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 2.3219200063106045,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 5 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 2.659269720430769,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 6 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#D9BEA5",
+      "need": "large",
+      "ratio": 2.495865141633919,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 6 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#D9BEA5",
+      "need": "text",
+      "ratio": 3.934624721494025,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 6 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#D9BEA5",
+      "need": "text",
+      "ratio": 3.934624721494025,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 6 + selected",
+      "fgHex": "#5D5850",
+      "bgHex": "#D9BEA5",
+      "need": "text",
+      "ratio": 3.9833449912657306,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 6 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.1693386117599056,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 6 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 2.495865141633919,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 6 + selected",
+      "fgHex": "#C76641",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 2.19396575339561,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 6 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 2.495865141633919,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 7 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F1BB96",
+      "need": "large",
+      "ratio": 2.586287149889801,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 7 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F1BB96",
+      "need": "text",
+      "ratio": 4.077171152835993,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 7 + selected",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F1BB96",
+      "need": "text",
+      "ratio": 4.077171152835993,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 7 + selected",
+      "fgHex": "#5D5850",
+      "bgHex": "#F1BB96",
+      "need": "text",
+      "ratio": 4.12765649579296,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 7 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.1284560880962122,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 7 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 2.586287149889801,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 7 + selected",
+      "fgHex": "#CB663E",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 2.2304900813089765,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 7 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 2.586287149889801,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 8 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#CAD696",
+      "need": "large",
+      "ratio": 2.8560251811531345,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 8 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.021878763225674,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 8 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 2.8560251811531345,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 8 + selected",
+      "fgHex": "#C56A3E",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 2.464987369028187,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 8 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 2.8560251811531345,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 9 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#EAD182",
+      "need": "large",
+      "ratio": 2.934037117265036,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 9 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.005319710925942,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 9 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 2.934037117265036,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 9 + selected",
+      "fgHex": "#CA693B",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 2.491648909682253,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 9 + selected",
+      "fgHex": "#C4572F",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 2.934037117265036,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "thermo",
+      "fgHex": "#C4572F",
+      "bgHex": "#CFCFCF",
+      "need": "large",
+      "ratio": 2.8368454474349387,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "thermo",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#CFCFCF",
+      "need": "text",
+      "ratio": 4.4721655999523,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "thermo",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#CFCFCF",
+      "need": "text",
+      "ratio": 4.4721655999523,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "thermo",
+      "fgHex": "#F3CF55",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 1.0287876212985274,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "thermo",
+      "fgHex": "#C4572F",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 2.8368454474349387,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "thermo",
+      "fgHex": "#C66947",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 2.44508805331885,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "thermo",
+      "fgHex": "#C4572F",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 2.8368454474349387,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "arrow circle",
+      "fgHex": "#F3CF55",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.514360227622762,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "whisper line",
+      "fgHex": "#C4572F",
+      "bgHex": "#67F067",
+      "need": "large",
+      "ratio": 2.996247413680071,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "whisper line",
+      "fgHex": "#F3CF55",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 1.0266354730342544,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "whisper line",
+      "fgHex": "#C4572F",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 2.996247413680071,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "whisper line",
+      "fgHex": "#B66E37",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 2.6991092429888606,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "whisper line",
+      "fgHex": "#C4572F",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 2.996247413680071,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "renban line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 2.622212078603573,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "renban line",
+      "fgHex": "#C4572F",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 1.6633575459448096,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "renban line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 2.622212078603573,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "renban line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 2.622212078603573,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "renban line",
+      "fgHex": "#5D5850",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 2.6546814724876437,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "renban line",
+      "fgHex": "#F3CF55",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.7545905791411753,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "renban line",
+      "fgHex": "#C4572F",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.6633575459448096,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "renban line",
+      "fgHex": "#4B5E99",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 2.352040355137409,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "renban line",
+      "fgHex": "#CB594C",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.5580539564657687,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "renban line",
+      "fgHex": "#C4572F",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.6633575459448096,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "palindrome line",
+      "fgHex": "#C4572F",
+      "bgHex": "#C0C0C0",
+      "need": "large",
+      "ratio": 2.429202720556439,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "palindrome line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 3.829534263844383,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "palindrome line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 3.829534263844383,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "palindrome line",
+      "fgHex": "#5D5850",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 3.8769532569227483,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "palindrome line",
+      "fgHex": "#F3CF55",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 1.2014277174815717,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "palindrome line",
+      "fgHex": "#C4572F",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 2.429202720556439,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "palindrome line",
+      "fgHex": "#C36745",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 2.158870716587855,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "palindrome line",
+      "fgHex": "#C4572F",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 2.429202720556439,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "between line",
+      "fgHex": "#C4572F",
+      "bgHex": "#C0C0F0",
+      "need": "large",
+      "ratio": 2.5338227802036326,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "between line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C0C0F0",
+      "need": "text",
+      "ratio": 3.994463316374259,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "between line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#C0C0F0",
+      "need": "text",
+      "ratio": 3.994463316374259,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "between line",
+      "fgHex": "#5D5850",
+      "bgHex": "#C0C0F0",
+      "need": "text",
+      "ratio": 4.043924534188455,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "between line",
+      "fgHex": "#F3CF55",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 1.1518214701754315,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "between line",
+      "fgHex": "#C4572F",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 2.5338227802036326,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "between line",
+      "fgHex": "#C3674C",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 2.2441139684291547,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "between line",
+      "fgHex": "#C4572F",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 2.5338227802036326,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.5579550563651177,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.583660500924753,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#67F067",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.4750710134211718,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#F067F0",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.657082188812984,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.8193943517176883,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.7442726237556505,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 1",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.0055701169314526,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 1",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.6491803896823818,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 1",
+      "fgHex": "#67F067",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.0620729673003912,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 1",
+      "fgHex": "#F067F0",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.6960463025216699,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 1",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.1613404643828973,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 1",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#D3CEC5",
+      "need": "graphic",
+      "ratio": 1.1133893962956993,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 2",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.2021189662315344,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 2",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.3795361057256303,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 2",
+      "fgHex": "#67F067",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.269665870152978,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 2",
+      "fgHex": "#F067F0",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.4187393483145383,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 2",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.0293795405183455,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 2",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#F0AE98",
+      "need": "graphic",
+      "ratio": 1.0737125012948594,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 3",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.0471005639198128,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 3",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.7364765154442532,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 3",
+      "fgHex": "#67F067",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.0086804483131597,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 3",
+      "fgHex": "#F067F0",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.7858231833584612,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 3",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.2228137415728138,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 3",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#F5CF7F",
+      "need": "graphic",
+      "ratio": 1.17232447784835,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 4",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.0394715784896067,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 4",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.723824861445876,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 4",
+      "fgHex": "#67F067",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.016083448648288,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 4",
+      "fgHex": "#F067F0",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.7728119984577824,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 4",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.2139045416929164,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 4",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#BFDD98",
+      "need": "graphic",
+      "ratio": 1.1637831336172872,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 5",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.1116166244855605,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 5",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.4918511299355912,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 5",
+      "fgHex": "#67F067",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.1740782139295654,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 5",
+      "fgHex": "#F067F0",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.534246107138916,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 5",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.05055037936949,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 5",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.00717376905139,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 6",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.2629035974088842,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 6",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.3131378520866228,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 6",
+      "fgHex": "#67F067",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.3338659816258496,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 6",
+      "fgHex": "#F067F0",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.3504542090521054,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 6",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.081429676544455,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 6",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.1280043145139078,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 7",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.183157119382774,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 7",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.4016452169590994,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 7",
+      "fgHex": "#67F067",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.249638559666054,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 7",
+      "fgHex": "#F067F0",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.4414767496286465,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 7",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.0131424310933563,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 7",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.0567760976766911,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 8",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.0228080629799114,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 8",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.6961906452641886,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 8",
+      "fgHex": "#67F067",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.0326374072242168,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 8",
+      "fgHex": "#F067F0",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.7443924814229832,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 8",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.1944447338671158,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 8",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#A9DCCB",
+      "need": "graphic",
+      "ratio": 1.1451268098675491,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 9",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.0486164951866004,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 9",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.738990485099613,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 9",
+      "fgHex": "#67F067",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.0072222505479955,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 9",
+      "fgHex": "#F067F0",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.7884085942481978,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 9",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.2245840601536466,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 9",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.1740217010110785,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 1.2887477477896334,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 2.1372161141723436,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "selected",
+      "fgHex": "#67F067",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 1.2201856777637339,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 2.197950879606229,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 1.5050115621357465,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#FAE9B3",
+      "need": "graphic",
+      "ratio": 1.4428705155595913,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 1 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.0020710219428755,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 1 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.6549391020994009,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 1 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.0583772586324323,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 1 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.7019686642980256,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 1 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.165395706486471,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 1 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.1172771998261912,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 2 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.0958508665829876,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 2 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.5133140538228382,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 2 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.1574265801992178,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 2 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.5563189579489356,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 2 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.06566440943568,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 2 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#F1BD7A",
+      "need": "graphic",
+      "ratio": 1.021663749661798,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 3 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.0377680102054043,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 3 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.720999720843431,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.017751420218232,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.7699065738584736,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.2119150988643959,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#F4CF6C",
+      "need": "graphic",
+      "ratio": 1.161875833718813,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 4 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.028282381826955,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 4 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.7052690723451174,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 4 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.0271399033085256,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 4 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.7537288965172029,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.2008376941448344,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.1512558085569504,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 5 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.0667761249037218,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 5 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.5545590856222449,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 5 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.1267181326739268,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 5 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.5987360786704867,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 5 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.0947088515616472,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 5 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#C5CDA3",
+      "need": "graphic",
+      "ratio": 1.0495089637709605,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 6 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.136618080886292,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 6 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.4590358407820148,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 6 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.2004844988213492,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 6 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.500498282957098,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 6 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.0274420988060684,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 6 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#D9BEA5",
+      "need": "graphic",
+      "ratio": 1.0152082089438792,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 7 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.0968795354204244,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 7 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.5118948469198432,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 7 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.1585130498010392,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 7 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.5548594204505535,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 7 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.0646650145762144,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 7 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#F1BB96",
+      "need": "graphic",
+      "ratio": 1.020705619231173,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 8 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.006760937130198,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 8 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.6695786290562213,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 8 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.0490969874678489,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 8 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.7170242129336504,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 8 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.1757047515980579,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 8 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#CAD696",
+      "need": "graphic",
+      "ratio": 1.1271605904986015,
+      "pass": false
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 9 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.0342604740480232,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 9 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.715182940321832,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 9 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.021202968445411,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 9 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.7639244938155876,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 9 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.2078189656369882,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 9 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#EAD182",
+      "need": "graphic",
+      "ratio": 1.1579488274350584,
+      "pass": false
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#BDB6A8",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.015282858454054,
+      "pass": false
+     }
+    ],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 3,
+      "b": 9,
+      "d": 4.68093695820293
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 8,
+      "d": 2.2193848581126505
+     },
+     {
+      "vision": "deutan",
+      "a": 1,
+      "b": 8,
+      "d": 1.0095656418770937
+     },
+     {
+      "vision": "tritan",
+      "a": 2,
+      "b": 7,
+      "d": 1.9468975832438067
+     }
+    ]
+   },
+   "dark": {
+    "palette": {
+     "bg": "#171614",
+     "surface": "#211F1C",
+     "surface2": "#2B2925",
+     "line": "#3A3732",
+     "ink": "#ECE8E0",
+     "ink2": "#B3ADA2",
+     "ink3": "#847E74",
+     "gridThin": "#4A463F",
+     "gridThick": "#ECE8E0",
+     "given": "#ECE8E0",
+     "entered": "#8DB7E2",
+     "select": "#8A7420",
+     "me": "#8DB7E2",
+     "partner": "#E38B67",
+     "colours": [
+      "",
+      "#4A4640",
+      "#7A4A3B",
+      "#7A6430",
+      "#4E6A33",
+      "#345F78",
+      "#56467A",
+      "#7A4460",
+      "#2F6A58",
+      "#6B5F3A"
+     ],
+     "pencil": "#8DB7E2",
+     "selectEdge": "#8A7420"
+    },
+    "setter": {
+     "thermo": "#CFCFCF",
+     "arrow": "#A1A1A1",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#67F067",
+     "renban": "#F067F0",
+     "palindrome": "#C0C0C0",
+     "between": "#C0C0F0",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.45,
+     "penAlpha": 0.85,
+     "halo": false,
+     "casing": false,
+     "setterCasing": false,
+     "adaptSetter": false
+    },
+    "pairs": 489,
+    "failures": [
+     {
+      "fg": "corner mark",
+      "bg": "colour 1",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#4A4640",
+      "need": "text",
+      "ratio": 4.463609705497104,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 1",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#4A4640",
+      "need": "text",
+      "ratio": 4.463609705497104,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 1",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#4A4640",
+      "need": "text",
+      "ratio": 4.201150993178894,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 1",
+      "fgHex": "#8A7420",
+      "bgHex": "#4A4640",
+      "need": "graphic",
+      "ratio": 2.052263503805206,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 2",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A4A3B",
+      "need": "large",
+      "ratio": 2.8413132068749034,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 2",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A4A3B",
+      "need": "text",
+      "ratio": 3.485542876646574,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 2",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A4A3B",
+      "need": "text",
+      "ratio": 3.485542876646574,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 2",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#7A4A3B",
+      "need": "text",
+      "ratio": 3.2805941567780006,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 2",
+      "fgHex": "#8A7420",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 1.6025712167173742,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 2",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.8413132068749034,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 2",
+      "fgHex": "#8AA7C9",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.9446063148958865,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 2",
+      "fgHex": "#D38160",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.4663208695291168,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 2",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.8413132068749034,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 3",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A6430",
+      "need": "large",
+      "ratio": 2.7088988560661904,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 3",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A6430",
+      "need": "large",
+      "ratio": 2.208215583115785,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 3",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A6430",
+      "need": "text",
+      "ratio": 2.7088988560661904,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 3",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A6430",
+      "need": "text",
+      "ratio": 2.7088988560661904,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 3",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#7A6430",
+      "need": "text",
+      "ratio": 2.5496165369405253,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 3",
+      "fgHex": "#8A7420",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 1.2454884330405802,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 3",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 2.208215583115785,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 3",
+      "fgHex": "#8AABC7",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 2.3640326141195716,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 3",
+      "fgHex": "#D3855F",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 1.9739797736494087,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 3",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 2.208215583115785,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 4",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#4E6A33",
+      "need": "large",
+      "ratio": 2.9138057695980732,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 4",
+      "fgHex": "#E38B67",
+      "bgHex": "#4E6A33",
+      "need": "large",
+      "ratio": 2.3752497411228295,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 4",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#4E6A33",
+      "need": "text",
+      "ratio": 2.9138057695980732,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 4",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#4E6A33",
+      "need": "text",
+      "ratio": 2.9138057695980732,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 4",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#4E6A33",
+      "need": "text",
+      "ratio": 2.742474994577072,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 4",
+      "fgHex": "#8A7420",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 1.3396998466865722,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 4",
+      "fgHex": "#E38B67",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 2.3752497411228295,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 4",
+      "fgHex": "#84ABC8",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 2.5165738372514177,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 4",
+      "fgHex": "#CD865F",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 2.088658529581722,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 4",
+      "fgHex": "#E38B67",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 2.3752497411228295,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 5",
+      "fgHex": "#E38B67",
+      "bgHex": "#345F78",
+      "need": "large",
+      "ratio": 2.6701990737008954,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 5",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#345F78",
+      "need": "text",
+      "ratio": 3.2756309082880373,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 5",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#345F78",
+      "need": "text",
+      "ratio": 3.2756309082880373,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 5",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#345F78",
+      "need": "text",
+      "ratio": 3.083024939813636,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 5",
+      "fgHex": "#8A7420",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 1.5060585957452497,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 5",
+      "fgHex": "#E38B67",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 2.6701990737008954,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 5",
+      "fgHex": "#80AAD2",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 2.8153402073765017,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 5",
+      "fgHex": "#C9846A",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 2.2894163670742635,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 5",
+      "fgHex": "#E38B67",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 2.6701990737008954,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 6",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#56467A",
+      "need": "text",
+      "ratio": 3.9189206047034504,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 6",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#56467A",
+      "need": "text",
+      "ratio": 3.9189206047034504,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 6",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#56467A",
+      "need": "text",
+      "ratio": 3.688489423787013,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 6",
+      "fgHex": "#8A7420",
+      "bgHex": "#56467A",
+      "need": "graphic",
+      "ratio": 1.8018281753976568,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 6",
+      "fgHex": "#CE816A",
+      "bgHex": "#56467A",
+      "need": "graphic",
+      "ratio": 2.7313716419980505,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 7",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A4460",
+      "need": "large",
+      "ratio": 2.888523621197478,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 7",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A4460",
+      "need": "text",
+      "ratio": 3.5434576193604093,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 7",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#7A4460",
+      "need": "text",
+      "ratio": 3.5434576193604093,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 7",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#7A4460",
+      "need": "text",
+      "ratio": 3.335103532580344,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 7",
+      "fgHex": "#8A7420",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 1.6291990629328479,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 7",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.888523621197478,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 7",
+      "fgHex": "#8AA6CF",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.9880748828239976,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 7",
+      "fgHex": "#D38066",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.4968594526771475,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 7",
+      "fgHex": "#E38B67",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.888523621197478,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 8",
+      "fgHex": "#E38B67",
+      "bgHex": "#2F6A58",
+      "need": "large",
+      "ratio": 2.4538386497288625,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 8",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#2F6A58",
+      "need": "text",
+      "ratio": 3.010213659411977,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 8",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#2F6A58",
+      "need": "text",
+      "ratio": 3.010213659411977,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 8",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#2F6A58",
+      "need": "text",
+      "ratio": 2.833214133696507,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 8",
+      "fgHex": "#8A7420",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 1.3840259430072885,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 8",
+      "fgHex": "#E38B67",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 2.4538386497288625,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 8",
+      "fgHex": "#7FABCD",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 2.5904591019379515,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 8",
+      "fgHex": "#C88665",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 2.1224750975457765,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 8",
+      "fgHex": "#E38B67",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 2.4538386497288625,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 9",
+      "fgHex": "#E38B67",
+      "bgHex": "#6B5F3A",
+      "need": "large",
+      "ratio": 2.4540277527496843,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 9",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#6B5F3A",
+      "need": "text",
+      "ratio": 3.0104456390070404,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 9",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#6B5F3A",
+      "need": "text",
+      "ratio": 3.0104456390070404,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 9",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#6B5F3A",
+      "need": "text",
+      "ratio": 2.8334324729713316,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 9",
+      "fgHex": "#8A7420",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 1.3841326018076738,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 9",
+      "fgHex": "#E38B67",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 2.4540277527496843,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 9",
+      "fgHex": "#88AAC9",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 2.599994076665364,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 9",
+      "fgHex": "#D18460",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 2.160748752938298,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 9",
+      "fgHex": "#E38B67",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 2.4540277527496843,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#50451E",
+      "need": "text",
+      "ratio": 4.258484390687628,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#50451E",
+      "need": "graphic",
+      "ratio": 2.080270885460227,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 1 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#675B32",
+      "need": "large",
+      "ratio": 2.614474134311048,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 1 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#675B32",
+      "need": "text",
+      "ratio": 3.2072710861213443,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 1 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#675B32",
+      "need": "text",
+      "ratio": 3.2072710861213443,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 1 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#675B32",
+      "need": "text",
+      "ratio": 3.0186846516304082,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 1 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 1.4746283459215381,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 1 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 2.614474134311048,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 1 + selected",
+      "fgHex": "#87A9C8",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 2.737682316337676,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 1 + selected",
+      "fgHex": "#D0845F",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 2.2915229131482677,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 1 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 2.614474134311048,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 2 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#815D2F",
+      "need": "large",
+      "ratio": 2.825857139774311,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 2 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#815D2F",
+      "need": "large",
+      "ratio": 2.3035565752980482,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 2 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#815D2F",
+      "need": "text",
+      "ratio": 2.825857139774311,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 2 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#815D2F",
+      "need": "text",
+      "ratio": 2.825857139774311,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 2 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#815D2F",
+      "need": "text",
+      "ratio": 2.6596977138758073,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 2 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 1.2992631205600256,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 2 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 2.3035565752980482,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 2 + selected",
+      "fgHex": "#8BAAC7",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 2.4496797564327575,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 2 + selected",
+      "fgHex": "#D4845F",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 2.052181672392175,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 2 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 2.3035565752980482,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 3 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#816B29",
+      "need": "large",
+      "ratio": 2.458911290410828,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 3 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#816B29",
+      "need": "large",
+      "ratio": 2.004432988269482,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 3 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#816B29",
+      "need": "text",
+      "ratio": 2.458911290410828,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 3 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#816B29",
+      "need": "text",
+      "ratio": 2.458911290410828,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 3 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#816B29",
+      "need": "text",
+      "ratio": 2.3143281539884955,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 3 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.130549988317741,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 3 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.004432988269482,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 3 + selected",
+      "fgHex": "#8BACC6",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.1664489810687897,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 3 + selected",
+      "fgHex": "#D4865E",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.8117336268834883,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 3 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.004432988269482,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 4 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#696F2A",
+      "need": "large",
+      "ratio": 2.560003171353743,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 4 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#696F2A",
+      "need": "large",
+      "ratio": 2.0868401502514553,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 4 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#696F2A",
+      "need": "text",
+      "ratio": 2.560003171353743,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 4 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#696F2A",
+      "need": "text",
+      "ratio": 2.560003171353743,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 4 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#696F2A",
+      "need": "text",
+      "ratio": 2.4094758671728744,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 4 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 1.1770296743742215,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 4 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 2.0868401502514553,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 4 + selected",
+      "fgHex": "#88ACC6",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 2.242480359002824,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 4 + selected",
+      "fgHex": "#D1875E",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 1.8778257367829672,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 4 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 2.0868401502514553,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 5 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#5B6850",
+      "need": "large",
+      "ratio": 2.825394553895827,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 5 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#5B6850",
+      "need": "large",
+      "ratio": 2.303179488740125,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 5 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#5B6850",
+      "need": "text",
+      "ratio": 2.825394553895827,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 5 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#5B6850",
+      "need": "text",
+      "ratio": 2.825394553895827,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 5 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#5B6850",
+      "need": "text",
+      "ratio": 2.65926232788755,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 5 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 1.2990504343758777,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 5 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 2.303179488740125,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 5 + selected",
+      "fgHex": "#86ABCC",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 2.4601150936418916,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 5 + selected",
+      "fgHex": "#CF8664",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 2.0467560371368974,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 5 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 2.303179488740125,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 6 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#6D5B52",
+      "need": "large",
+      "ratio": 2.4950412177948356,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 6 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#6D5B52",
+      "need": "text",
+      "ratio": 3.0607583572912564,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 6 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#6D5B52",
+      "need": "text",
+      "ratio": 3.0607583572912564,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 6 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#6D5B52",
+      "need": "text",
+      "ratio": 2.8807868207605107,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 6 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 1.4072652147206637,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 6 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 2.4950412177948356,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 6 + selected",
+      "fgHex": "#88A9CC",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 2.62931649139424,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 6 + selected",
+      "fgHex": "#D18464",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 2.2014849595562143,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 6 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 2.4950412177948356,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 7 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#815A43",
+      "need": "large",
+      "ratio": 2.8772811579007294,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 7 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#815A43",
+      "need": "large",
+      "ratio": 2.3454759396622418,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 7 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#815A43",
+      "need": "text",
+      "ratio": 2.8772811579007294,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 7 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#815A43",
+      "need": "text",
+      "ratio": 2.8772811579007294,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 7 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#815A43",
+      "need": "text",
+      "ratio": 2.708098017459472,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 7 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 1.3229066831882488,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 7 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 2.3454759396622418,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 7 + selected",
+      "fgHex": "#8BA9CA",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 2.4808688683143547,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 7 + selected",
+      "fgHex": "#D48462",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 2.0927258791488055,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 7 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 2.3454759396622418,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 8 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#586F3F",
+      "need": "large",
+      "ratio": 2.6603253077344857,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 8 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#586F3F",
+      "need": "large",
+      "ratio": 2.168619838847555,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 8 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#586F3F",
+      "need": "text",
+      "ratio": 2.6603253077344857,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 8 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#586F3F",
+      "need": "text",
+      "ratio": 2.6603253077344857,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 8 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#586F3F",
+      "need": "text",
+      "ratio": 2.503899096510048,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 8 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 1.2231554498568782,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 8 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 2.168619838847555,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 8 + selected",
+      "fgHex": "#85ACCA",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 2.3271340061992962,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 8 + selected",
+      "fgHex": "#CE8761",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 1.9312797734549467,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 8 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 2.168619838847555,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "colour 9 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#79682E",
+      "need": "large",
+      "ratio": 2.610296599016189,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "colour 9 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#79682E",
+      "need": "large",
+      "ratio": 2.1278378901426365,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "colour 9 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#79682E",
+      "need": "text",
+      "ratio": 2.610296599016189,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "colour 9 + selected",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#79682E",
+      "need": "text",
+      "ratio": 2.610296599016189,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "colour 9 + selected",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#79682E",
+      "need": "text",
+      "ratio": 2.456812058622195,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 9 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 1.200153417909816,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "colour 9 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 2.1278378901426365,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "colour 9 + selected",
+      "fgHex": "#8AABC7",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 2.2779832767771993,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "colour 9 + selected",
+      "fgHex": "#D3865E",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 1.9155429200226917,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "colour 9 + selected",
+      "fgHex": "#E38B67",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 2.1278378901426365,
+      "pass": false
+     },
+     {
+      "fg": "given digit",
+      "bg": "thermo",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#CFCFCF",
+      "need": "large",
+      "ratio": 1.2749697446971247,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "thermo",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#CFCFCF",
+      "need": "large",
+      "ratio": 1.3473635222488194,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "thermo",
+      "fgHex": "#E38B67",
+      "bgHex": "#CFCFCF",
+      "need": "large",
+      "ratio": 1.65286013378059,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "thermo",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#CFCFCF",
+      "need": "text",
+      "ratio": 1.3473635222488194,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "thermo",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#CFCFCF",
+      "need": "text",
+      "ratio": 1.3473635222488194,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "thermo",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#CFCFCF",
+      "need": "text",
+      "ratio": 1.431537429744197,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "thermo",
+      "fgHex": "#8A7420",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 2.930474027137128,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "thermo",
+      "fgHex": "#E38B67",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 1.65286013378059,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "thermo",
+      "fgHex": "#97BBDF",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 1.2850149270122204,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "thermo",
+      "fgHex": "#E09577",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 1.5431582260425727,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "thermo",
+      "fgHex": "#E38B67",
+      "bgHex": "#CFCFCF",
+      "need": "graphic",
+      "ratio": 1.65286013378059,
+      "pass": false
+     },
+     {
+      "fg": "given digit",
+      "bg": "arrow circle",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 1.221954530956511,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "arrow circle",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 2.099131812249463,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "arrow circle",
+      "fgHex": "#E38B67",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 2.575081802887795,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "arrow circle",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 2.099131812249463,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "arrow circle",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 2.099131812249463,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "arrow circle",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 2.230270977045896,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "arrow circle",
+      "fgHex": "#E38B67",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.575081802887795,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "arrow circle",
+      "fgHex": "#9EC2E6",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 1.8562438210835184,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "arrow circle",
+      "fgHex": "#E79C7E",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.2211778553212573,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "arrow circle",
+      "fgHex": "#E38B67",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.575081802887795,
+      "pass": false
+     },
+     {
+      "fg": "given digit",
+      "bg": "whisper line",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#67F067",
+      "need": "large",
+      "ratio": 1.207140671810864,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "whisper line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#67F067",
+      "need": "large",
+      "ratio": 1.4230716983454852,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "whisper line",
+      "fgHex": "#E38B67",
+      "bgHex": "#67F067",
+      "need": "large",
+      "ratio": 1.7457341236170987,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "whisper line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#67F067",
+      "need": "text",
+      "ratio": 1.4230716983454852,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "whisper line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#67F067",
+      "need": "text",
+      "ratio": 1.4230716983454852,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "whisper line",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#67F067",
+      "need": "text",
+      "ratio": 1.511975326444229,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "whisper line",
+      "fgHex": "#E38B67",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 1.7457341236170987,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "whisper line",
+      "fgHex": "#87C0D0",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 1.3583446243642485,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "whisper line",
+      "fgHex": "#D09A67",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 1.6748797901981747,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "whisper line",
+      "fgHex": "#E38B67",
+      "bgHex": "#67F067",
+      "need": "graphic",
+      "ratio": 1.7457341236170987,
+      "pass": false
+     },
+     {
+      "fg": "given digit",
+      "bg": "renban line",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 2.174452585181787,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "renban line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 1.2658005434949853,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "renban line",
+      "fgHex": "#E38B67",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 1.0318437984506863,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "renban line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 1.2658005434949853,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "renban line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 1.2658005434949853,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "renban line",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 1.1913719077905143,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "renban line",
+      "fgHex": "#8A7420",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.718255779722243,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "renban line",
+      "fgHex": "#E38B67",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.0318437984506863,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "renban line",
+      "fgHex": "#9CABE4",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.1841774167885515,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "renban line",
+      "fgHex": "#E5867C",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.0163578276617504,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "renban line",
+      "fgHex": "#E38B67",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.0318437984506863,
+      "pass": false
+     },
+     {
+      "fg": "given digit",
+      "bg": "palindrome line",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#C0C0C0",
+      "need": "large",
+      "ratio": 1.4889214824495298,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "palindrome line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0C0",
+      "need": "large",
+      "ratio": 1.1537530663804,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "palindrome line",
+      "fgHex": "#E38B67",
+      "bgHex": "#C0C0C0",
+      "need": "large",
+      "ratio": 1.4153511032155635,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "palindrome line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 1.1537530663804,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "palindrome line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 1.1537530663804,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "palindrome line",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 1.2258315383579703,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "palindrome line",
+      "fgHex": "#8A7420",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 2.50937726821819,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "palindrome line",
+      "fgHex": "#E38B67",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 1.4153511032155635,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "palindrome line",
+      "fgHex": "#95B8DD",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 1.1340220110304862,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "palindrome line",
+      "fgHex": "#DE9374",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 1.3528888106272743,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "palindrome line",
+      "fgHex": "#E38B67",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 1.4153511032155635,
+      "pass": false
+     },
+     {
+      "fg": "given digit",
+      "bg": "between line",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#C0C0F0",
+      "need": "large",
+      "ratio": 1.4274447858467239,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "between line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0F0",
+      "need": "large",
+      "ratio": 1.2034425030014824,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "between line",
+      "fgHex": "#E38B67",
+      "bgHex": "#C0C0F0",
+      "need": "large",
+      "ratio": 1.4763069532922566,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "between line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0F0",
+      "need": "text",
+      "ratio": 1.2034425030014824,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "between line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0F0",
+      "need": "text",
+      "ratio": 1.2034425030014824,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "between line",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#C0C0F0",
+      "need": "text",
+      "ratio": 1.278625225593363,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "between line",
+      "fgHex": "#8A7420",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 2.617450257457294,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "between line",
+      "fgHex": "#E38B67",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 1.4763069532922566,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "between line",
+      "fgHex": "#95B8E4",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 1.1740723784850875,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "between line",
+      "fgHex": "#DE937C",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 1.4047567203571822,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "between line",
+      "fgHex": "#E38B67",
+      "bgHex": "#C0C0F0",
+      "need": "graphic",
+      "ratio": 1.4763069532922566,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 1.2774292812742065,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 1.2774292812742065,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 1",
+      "fgHex": "#000000",
+      "bgHex": "#4A4640",
+      "need": "graphic",
+      "ratio": 2.2412658357995663,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 1",
+      "fgHex": "#000000",
+      "bgHex": "#4A4640",
+      "need": "graphic",
+      "ratio": 2.2412658357995663,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 2",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.831879007597763,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 2",
+      "fgHex": "#F067F0",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.753627255541135,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 2",
+      "fgHex": "#000000",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.87018013873895,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 2",
+      "fgHex": "#000000",
+      "bgHex": "#7A4A3B",
+      "need": "graphic",
+      "ratio": 2.87018013873895,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 3",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 2.200883499554003,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 3",
+      "fgHex": "#F067F0",
+      "bgHex": "#7A6430",
+      "need": "graphic",
+      "ratio": 2.140067698649177,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 4",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 2.3673630430507875,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 4",
+      "fgHex": "#F067F0",
+      "bgHex": "#4E6A33",
+      "need": "graphic",
+      "ratio": 2.3019470046622055,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 5",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 2.661333035944137,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 5",
+      "fgHex": "#F067F0",
+      "bgHex": "#345F78",
+      "need": "graphic",
+      "ratio": 2.5877938867396404,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 6",
+      "fgHex": "#000000",
+      "bgHex": "#56467A",
+      "need": "graphic",
+      "ratio": 2.5527784169108085,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 6",
+      "fgHex": "#000000",
+      "bgHex": "#56467A",
+      "need": "graphic",
+      "ratio": 2.5527784169108085,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 7",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.878932666073922,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 7",
+      "fgHex": "#F067F0",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.7993807062024283,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 7",
+      "fgHex": "#000000",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.823269532733895,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 7",
+      "fgHex": "#000000",
+      "bgHex": "#7A4460",
+      "need": "graphic",
+      "ratio": 2.823269532733895,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 8",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 2.445691007730269,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 8",
+      "fgHex": "#F067F0",
+      "bgHex": "#2F6A58",
+      "need": "graphic",
+      "ratio": 2.378110575857801,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 9",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 2.4458794828598833,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 9",
+      "fgHex": "#F067F0",
+      "bgHex": "#6B5F3A",
+      "need": "graphic",
+      "ratio": 2.3782938429580214,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "selected",
+      "fgHex": "#000000",
+      "bgHex": "#50451E",
+      "need": "graphic",
+      "ratio": 2.2110909253625004,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "selected",
+      "fgHex": "#000000",
+      "bgHex": "#50451E",
+      "need": "graphic",
+      "ratio": 2.2110909253625004,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 1 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 2.6057931237387755,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 1 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#675B32",
+      "need": "graphic",
+      "ratio": 2.533788678321934,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 2 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 2.295907924763871,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 2 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#815D2F",
+      "need": "graphic",
+      "ratio": 2.2324663662822215,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 3 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.997777537471853,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.9425740516918726,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.8369764412688796,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.9591583579906118,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 4 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 2.079911077529246,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 4 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 2.0224380408980958,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 4 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#696F2A",
+      "need": "graphic",
+      "ratio": 2.9536115088929296,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 5 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 2.2955320902712684,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 5 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#5B6850",
+      "need": "graphic",
+      "ratio": 2.2321009170170423,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 6 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 2.4867567681972336,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 6 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#6D5B52",
+      "need": "graphic",
+      "ratio": 2.4180415887958437,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 7 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 2.337688101503122,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 7 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#815A43",
+      "need": "graphic",
+      "ratio": 2.2730920544213906,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 8 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 2.1614192276419533,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 8 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#586F3F",
+      "need": "graphic",
+      "ratio": 2.1016939212153414,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 9 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 2.1207726899258907,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 9 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#79682E",
+      "need": "graphic",
+      "ratio": 2.0621705468769456,
+      "pass": false
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#4A463F",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 1.7527459656750368,
+      "pass": false
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 1.2774292812742065,
+      "pass": false
+     }
+    ],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 3,
+      "b": 9,
+      "d": 3.306259022120427
+     },
+     {
+      "vision": "protan",
+      "a": 3,
+      "b": 4,
+      "d": 0.32929165289984086
+     },
+     {
+      "vision": "deutan",
+      "a": 4,
+      "b": 9,
+      "d": 0.6362453533278968
+     },
+     {
+      "vision": "tritan",
+      "a": 2,
+      "b": 7,
+      "d": 1.2850642540712542
+     }
+    ]
+   }
+  },
+  "1A": {
+   "light": {
+    "palette": {
+     "bg": "#F6F4EF",
+     "surface": "#FFFFFF",
+     "surface2": "#EEEBE4",
+     "line": "#DAD5CB",
+     "ink": "#1C1A17",
+     "ink2": "#5D5850",
+     "ink3": "#8D877C",
+     "gridThin": "#9A9489",
+     "gridThick": "#1C1A17",
+     "given": "#1C1A17",
+     "entered": "#2E5C8A",
+     "select": "#F3CF55",
+     "me": "#2E5C8A",
+     "partner": "#C4572F",
+     "colours": [
+      "",
+      "#E8E8E8",
+      "#C59080",
+      "#F0CD6F",
+      "#B9FAAE",
+      "#6CD5FF",
+      "#A598B1",
+      "#EB9ED1",
+      "#B7D6CD",
+      "#C9B78F"
+     ],
+     "pencil": "#2E5C8A",
+     "selectEdge": "#A87A00",
+     "conflict": "#B3261E",
+     "sameDigit": "#A9C8E8"
+    },
+    "setter": {
+     "thermo": "#949494",
+     "arrow": "#949494",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#48A848",
+     "renban": "#E161E1",
+     "palindrome": "#949494",
+     "between": "#9191B6",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 0,
+      "b": 1,
+      "d": 6.900085843034047
+     },
+     {
+      "vision": "protan",
+      "a": 6,
+      "b": 7,
+      "d": 6.5142038576208705
+     },
+     {
+      "vision": "deutan",
+      "a": 7,
+      "b": 8,
+      "d": 6.46829970953968
+     },
+     {
+      "vision": "tritan",
+      "a": 7,
+      "b": 9,
+      "d": 6.666757287922703
+     }
+    ]
+   },
+   "dark": {
+    "palette": {
+     "bg": "#171614",
+     "surface": "#211F1C",
+     "surface2": "#2B2925",
+     "line": "#3A3732",
+     "ink": "#ECE8E0",
+     "ink2": "#B3ADA2",
+     "ink3": "#847E74",
+     "gridThin": "#6C6963",
+     "gridThick": "#ECE8E0",
+     "given": "#ECE8E0",
+     "entered": "#8DB7E2",
+     "select": "#8A7420",
+     "me": "#8DB7E2",
+     "partner": "#E38B67",
+     "colours": [
+      "",
+      "#6F6D67",
+      "#4F3E35",
+      "#805F00",
+      "#7E8467",
+      "#087BA6",
+      "#654590",
+      "#6F2B62",
+      "#366049",
+      "#9B7C1E"
+     ],
+     "pencil": "#8DB7E2",
+     "selectEdge": "#C9A93A",
+     "conflict": "#F08A7E",
+     "sameDigit": "#3A5F86"
+    },
+    "setter": {
+     "thermo": "#6A6A6A",
+     "arrow": "#6A6A6A",
+     "arrowPaper": "#1F1F1F",
+     "whisper": "#67F067",
+     "renban": "#F067F0",
+     "palindrome": "#6A6A6A",
+     "between": "#C0C0F0",
+     "dotStroke": "#FFFFFF",
+     "clue": "#FFFFFF"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 1,
+      "b": 4,
+      "d": 7.40898744788702
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 8,
+      "d": 6.9517825995880855
+     },
+     {
+      "vision": "deutan",
+      "a": 2,
+      "b": 7,
+      "d": 6.842834904066911
+     },
+     {
+      "vision": "tritan",
+      "a": 1,
+      "b": 4,
+      "d": 6.677224488711361
+     }
+    ]
+   }
+  },
+  "1B": {
+   "light": {
+    "palette": {
+     "bg": "#F6F4EF",
+     "surface": "#FFFFFF",
+     "surface2": "#EEEBE4",
+     "line": "#DAD5CB",
+     "ink": "#1C1A17",
+     "ink2": "#5D5850",
+     "ink3": "#8D877C",
+     "gridThin": "#9A9489",
+     "gridThick": "#1C1A17",
+     "given": "#1C1A17",
+     "entered": "#2E5C8A",
+     "select": "#F3CF55",
+     "me": "#2E5C8A",
+     "partner": "#C4572F",
+     "colours": [
+      "",
+      "#F3EEE7",
+      "#FDBAAF",
+      "#FFE3AB",
+      "#DCF1CE",
+      "#A0E0F5",
+      "#CFC9D7",
+      "#FDC6EE",
+      "#CCE7E1",
+      "#E6D7BC"
+     ],
+     "pencil": "#2E5C8A",
+     "selectEdge": "#A87A00",
+     "conflict": "#B3261E",
+     "sameDigit": "#A9C8E8"
+    },
+    "setter": {
+     "thermo": "#949494",
+     "arrow": "#949494",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#48A848",
+     "renban": "#E161E1",
+     "palindrome": "#949494",
+     "between": "#9191B6",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 4,
+      "b": 8,
+      "d": 4.699324987924043
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 8,
+      "d": 3.1229285822478032
+     },
+     {
+      "vision": "deutan",
+      "a": 1,
+      "b": 4,
+      "d": 3.0115243687153024
+     },
+     {
+      "vision": "tritan",
+      "a": 3,
+      "b": 9,
+      "d": 3.17949388136691
+     }
+    ]
+   },
+   "dark": {
+    "palette": {
+     "bg": "#171614",
+     "surface": "#211F1C",
+     "surface2": "#2B2925",
+     "line": "#3A3732",
+     "ink": "#ECE8E0",
+     "ink2": "#B3ADA2",
+     "ink3": "#847E74",
+     "gridThin": "#6C6963",
+     "gridThick": "#ECE8E0",
+     "given": "#ECE8E0",
+     "entered": "#8DB7E2",
+     "select": "#8A7420",
+     "me": "#8DB7E2",
+     "partner": "#E38B67",
+     "colours": [
+      "",
+      "#56524D",
+      "#452B24",
+      "#645014",
+      "#414D35",
+      "#245B69",
+      "#382E41",
+      "#613455",
+      "#2D433A",
+      "#4D3B1B"
+     ],
+     "pencil": "#8DB7E2",
+     "selectEdge": "#C9A93A",
+     "conflict": "#F08A7E",
+     "sameDigit": "#3A5F86"
+    },
+    "setter": {
+     "thermo": "#6A6A6A",
+     "arrow": "#6A6A6A",
+     "arrowPaper": "#1F1F1F",
+     "whisper": "#67F067",
+     "renban": "#F067F0",
+     "palindrome": "#6A6A6A",
+     "between": "#C0C0F0",
+     "dotStroke": "#FFFFFF",
+     "clue": "#FFFFFF"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 4,
+      "b": 8,
+      "d": 4.827987488102341
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 4,
+      "d": 4.223246718658319
+     },
+     {
+      "vision": "deutan",
+      "a": 4,
+      "b": 9,
+      "d": 4.13417301569688
+     },
+     {
+      "vision": "tritan",
+      "a": 7,
+      "b": 9,
+      "d": 4.0254057129977205
+     }
+    ]
+   }
+  },
+  "1C": {
+   "light": {
+    "palette": {
+     "bg": "#F6F4EF",
+     "surface": "#FFFFFF",
+     "surface2": "#EEEBE4",
+     "line": "#DAD5CB",
+     "ink": "#1C1A17",
+     "ink2": "#5D5850",
+     "ink3": "#8D877C",
+     "gridThin": "#9A9489",
+     "gridThick": "#1C1A17",
+     "given": "#1C1A17",
+     "entered": "#2E5C8A",
+     "select": "#F3CF55",
+     "me": "#2E5C8A",
+     "partner": "#C4572F",
+     "colours": [
+      "",
+      "#D3CEC5",
+      "#F0AE98",
+      "#F5CF7F",
+      "#BFDD98",
+      "#9FCBE3",
+      "#C3B0E6",
+      "#F0ABCB",
+      "#A9DCCB",
+      "#E3D3A6"
+     ],
+     "pencil": "#2E5C8A",
+     "selectEdge": "#A87A00",
+     "conflict": "#B3261E",
+     "sameDigit": "#A9C8E8"
+    },
+    "setter": {
+     "thermo": "#949494",
+     "arrow": "#949494",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#48A848",
+     "renban": "#E161E1",
+     "palindrome": "#949494",
+     "between": "#9191B6",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 3,
+      "b": 9,
+      "d": 4.68093695820293
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 8,
+      "d": 2.2193848581126505
+     },
+     {
+      "vision": "deutan",
+      "a": 1,
+      "b": 8,
+      "d": 1.0095656418770937
+     },
+     {
+      "vision": "tritan",
+      "a": 2,
+      "b": 7,
+      "d": 1.9468975832438067
+     }
+    ]
+   },
+   "dark": {
+    "palette": {
+     "bg": "#171614",
+     "surface": "#211F1C",
+     "surface2": "#2B2925",
+     "line": "#3A3732",
+     "ink": "#ECE8E0",
+     "ink2": "#B3ADA2",
+     "ink3": "#847E74",
+     "gridThin": "#6C6963",
+     "gridThick": "#ECE8E0",
+     "given": "#ECE8E0",
+     "entered": "#8DB7E2",
+     "select": "#8A7420",
+     "me": "#8DB7E2",
+     "partner": "#E38B67",
+     "colours": [
+      "",
+      "#4A4640",
+      "#7A4A3B",
+      "#7A6430",
+      "#4E6A33",
+      "#345F78",
+      "#56467A",
+      "#7A4460",
+      "#2F6A58",
+      "#6B5F3A"
+     ],
+     "pencil": "#8DB7E2",
+     "selectEdge": "#C9A93A",
+     "conflict": "#F08A7E",
+     "sameDigit": "#3A5F86"
+    },
+    "setter": {
+     "thermo": "#6A6A6A",
+     "arrow": "#6A6A6A",
+     "arrowPaper": "#1F1F1F",
+     "whisper": "#67F067",
+     "renban": "#F067F0",
+     "palindrome": "#6A6A6A",
+     "between": "#C0C0F0",
+     "dotStroke": "#FFFFFF",
+     "clue": "#FFFFFF"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 3,
+      "b": 9,
+      "d": 3.306259022120427
+     },
+     {
+      "vision": "protan",
+      "a": 3,
+      "b": 4,
+      "d": 0.32929165289984086
+     },
+     {
+      "vision": "deutan",
+      "a": 4,
+      "b": 9,
+      "d": 0.6362453533278968
+     },
+     {
+      "vision": "tritan",
+      "a": 2,
+      "b": 7,
+      "d": 1.2850642540712542
+     }
+    ]
+   }
+  },
+  "2A": {
+   "light": {
+    "palette": {
+     "bg": "#F6F4EF",
+     "surface": "#FFFFFF",
+     "surface2": "#EEEBE4",
+     "line": "#DAD5CB",
+     "ink": "#1C1A17",
+     "ink2": "#5D5850",
+     "ink3": "#8D877C",
+     "gridThin": "#9A9489",
+     "gridThick": "#1C1A17",
+     "given": "#1C1A17",
+     "entered": "#2E5C8A",
+     "select": "#F3CF55",
+     "me": "#2E5C8A",
+     "partner": "#C4572F",
+     "colours": [
+      "",
+      "#E8E8E8",
+      "#C59080",
+      "#F0CD6F",
+      "#B9FAAE",
+      "#6CD5FF",
+      "#A598B1",
+      "#EB9ED1",
+      "#B7D6CD",
+      "#C9B78F"
+     ],
+     "pencil": "#2E5C8A",
+     "selectEdge": "#A87A00",
+     "conflict": "#B3261E",
+     "sameDigit": "#A9C8E8"
+    },
+    "setter": {
+     "thermo": "#949494",
+     "arrow": "#949494",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#48A848",
+     "renban": "#E161E1",
+     "palindrome": "#949494",
+     "between": "#9191B6",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 0,
+      "b": 1,
+      "d": 6.900085843034047
+     },
+     {
+      "vision": "protan",
+      "a": 6,
+      "b": 7,
+      "d": 6.5142038576208705
+     },
+     {
+      "vision": "deutan",
+      "a": 7,
+      "b": 8,
+      "d": 6.46829970953968
+     },
+     {
+      "vision": "tritan",
+      "a": 7,
+      "b": 9,
+      "d": 6.666757287922703
+     }
+    ]
+   },
+   "dark": {
+    "palette": {
+     "bg": "#171614",
+     "surface": "#211F1C",
+     "surface2": "#2B2925",
+     "line": "#3A3732",
+     "ink": "#ECE8E0",
+     "ink2": "#B3ADA2",
+     "ink3": "#847E74",
+     "gridThin": "#6C6963",
+     "gridThick": "#ECE8E0",
+     "given": "#ECE8E0",
+     "entered": "#8DB7E2",
+     "select": "#8A7420",
+     "me": "#8DB7E2",
+     "partner": "#E38B67",
+     "colours": [
+      "",
+      "#6F6D67",
+      "#4F3E35",
+      "#805F00",
+      "#7E8467",
+      "#087BA6",
+      "#654590",
+      "#6F2B62",
+      "#366049",
+      "#9B7C1E"
+     ],
+     "pencil": "#8DB7E2",
+     "selectEdge": "#C9A93A",
+     "conflict": "#F08A7E",
+     "sameDigit": "#3A5F86"
+    },
+    "setter": {
+     "thermo": "#6A6A6A",
+     "arrow": "#6A6A6A",
+     "arrowPaper": "#1F1F1F",
+     "whisper": "#67F067",
+     "renban": "#F067F0",
+     "palindrome": "#6A6A6A",
+     "between": "#C0C0F0",
+     "dotStroke": "#FFFFFF",
+     "clue": "#FFFFFF"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": true,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 1,
+      "b": 4,
+      "d": 7.40898744788702
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 8,
+      "d": 6.9517825995880855
+     },
+     {
+      "vision": "deutan",
+      "a": 2,
+      "b": 7,
+      "d": 6.842834904066911
+     },
+     {
+      "vision": "tritan",
+      "a": 1,
+      "b": 4,
+      "d": 6.677224488711361
+     }
+    ]
+   }
+  },
+  "2B": {
+   "light": {
+    "palette": {
+     "bg": "#F6F4EF",
+     "surface": "#FFFFFF",
+     "surface2": "#EEEBE4",
+     "line": "#DAD5CB",
+     "ink": "#1C1A17",
+     "ink2": "#5D5850",
+     "ink3": "#8D877C",
+     "gridThin": "#9A9489",
+     "gridThick": "#1C1A17",
+     "given": "#1C1A17",
+     "entered": "#2E5C8A",
+     "select": "#F3CF55",
+     "me": "#2E5C8A",
+     "partner": "#C4572F",
+     "colours": [
+      "",
+      "#E8E8E8",
+      "#C59080",
+      "#F0CD6F",
+      "#B9FAAE",
+      "#6CD5FF",
+      "#A598B1",
+      "#EB9ED1",
+      "#B7D6CD",
+      "#C9B78F"
+     ],
+     "pencil": "#2E5C8A",
+     "selectEdge": "#A87A00",
+     "conflict": "#B3261E",
+     "sameDigit": "#A9C8E8"
+    },
+    "setter": {
+     "thermo": "#4E4E4E",
+     "arrow": "#4E4E4E",
+     "arrowPaper": "#FFFFFF",
+     "whisper": "#265926",
+     "renban": "#783378",
+     "palindrome": "#4E4E4E",
+     "between": "#4D4D61",
+     "dotStroke": "#000000",
+     "clue": "#000000"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": false,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 0,
+      "b": 1,
+      "d": 6.900085843034047
+     },
+     {
+      "vision": "protan",
+      "a": 6,
+      "b": 7,
+      "d": 6.5142038576208705
+     },
+     {
+      "vision": "deutan",
+      "a": 7,
+      "b": 8,
+      "d": 6.46829970953968
+     },
+     {
+      "vision": "tritan",
+      "a": 7,
+      "b": 9,
+      "d": 6.666757287922703
+     }
+    ]
+   },
+   "dark": {
+    "palette": {
+     "bg": "#171614",
+     "surface": "#211F1C",
+     "surface2": "#2B2925",
+     "line": "#3A3732",
+     "ink": "#ECE8E0",
+     "ink2": "#B3ADA2",
+     "ink3": "#847E74",
+     "gridThin": "#6C6963",
+     "gridThick": "#ECE8E0",
+     "given": "#ECE8E0",
+     "entered": "#8DB7E2",
+     "select": "#8A7420",
+     "me": "#8DB7E2",
+     "partner": "#E38B67",
+     "colours": [
+      "",
+      "#6F6D67",
+      "#4F3E35",
+      "#805F00",
+      "#7E8467",
+      "#087BA6",
+      "#654590",
+      "#6F2B62",
+      "#366049",
+      "#9B7C1E"
+     ],
+     "pencil": "#8DB7E2",
+     "selectEdge": "#C9A93A",
+     "conflict": "#F08A7E",
+     "sameDigit": "#3A5F86"
+    },
+    "setter": {
+     "thermo": "#E2E2E2",
+     "arrow": "#E2E2E2",
+     "arrowPaper": "#1F1F1F",
+     "whisper": "#9FF69F",
+     "renban": "#FBD7FB",
+     "palindrome": "#E2E2E2",
+     "between": "#E0E0F8",
+     "dotStroke": "#FFFFFF",
+     "clue": "#FFFFFF"
+    },
+    "render": {
+     "selectAlpha": 0.45,
+     "sameDigitAlpha": 0.35,
+     "penAlpha": 1,
+     "halo": true,
+     "casing": true,
+     "setterCasing": false,
+     "adaptSetter": true
+    },
+    "pairs": 735,
+    "failures": [],
+    "cvd": [
+     {
+      "vision": "normal",
+      "a": 1,
+      "b": 4,
+      "d": 7.40898744788702
+     },
+     {
+      "vision": "protan",
+      "a": 1,
+      "b": 8,
+      "d": 6.9517825995880855
+     },
+     {
+      "vision": "deutan",
+      "a": 2,
+      "b": 7,
+      "d": 6.842834904066911
+     },
+     {
+      "vision": "tritan",
+      "a": 1,
+      "b": 4,
+      "d": 6.677224488711361
+     }
+    ]
+   }
+  }
+ }
+}
