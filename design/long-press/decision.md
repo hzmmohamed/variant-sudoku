@@ -1,6 +1,6 @@
-# Long-press a cell: smart select (draft, 2026-12-09)
+# Long-press a cell: smart select (2026-12-09)
 
-**Status: draft, waiting for the owner's OK.** No app code until then.
+**Status: accepted by the owner, 2026-12-09.**
 
 Why: holding a cell drew a "bullseye" (the collaborative ping) that nobody
 understood, even when solving alone. SudokuPad users expect a long-press

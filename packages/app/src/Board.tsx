@@ -7,7 +7,10 @@
  * Touch: one pan gesture.
  * - Touching a cell selects it; dragging adds cells whose centre zone the
  *   finger passes through, so diagonal drags don't catch corner cells.
- * - Holding still on a cell for 450 ms pings it ("look here").
+ * - Holding still on a cell for 450 ms smart-selects cells like it
+ *   (design/long-press/decision.md); the rest of that touch is ignored.
+ * - A two-finger tap on a cell pings it ("look here") when `onPing` is set
+ *   (only while a partner is in the room); the selection stays as it was.
  * - Colour mode with Alternate on: a tap paints instead of selecting.
  * - Pen mode: dragging draws a stroke snapped to cell centres and corners;
  *   tapping a stroke erases it.
@@ -29,7 +32,7 @@ import {
 } from "@shopify/react-native-skia"
 import { type ReactElement, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
+import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler"
 import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 import type { Theme } from "./theme"
 import type { Chain } from "./useSolve"
@@ -57,6 +60,9 @@ export interface BoardProps {
   readonly flash?: ReadonlySet<CellIndex>
   readonly onSelect?: (cells: Array<CellIndex>) => void
   readonly onPaint?: (cell: CellIndex) => void
+  /** Held still on a cell: smart select. */
+  readonly onLongPress?: (cell: CellIndex) => void
+  /** Two-finger tap on a cell. Pass it only while a partner is in the room. */
   readonly onPing?: (cell: CellIndex) => void
   readonly onPen?: (points: Array<readonly [number, number]>) => void
   readonly onErasePen?: (id: string) => void
@@ -80,6 +86,10 @@ export function Board(props: BoardProps) {
   // Gesture -------------------------------------------------------------
   const dragging = useRef<Array<CellIndex>>([])
   const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  /** The long-press fired: ignore the rest of this touch. */
+  const held = useRef(false)
+  /** The selection before this touch, restored when it turns out to be a ping. */
+  const before = useRef<ReadonlyArray<CellIndex>>([])
   const [stroke, setStroke] = useState<Array<readonly [number, number]>>([])
   const strokeRef = useRef<Array<readonly [number, number]>>([])
 
@@ -124,6 +134,8 @@ export function Board(props: BoardProps) {
 
   const pan = usePanGesture({
     minDistance: 0,
+    // A second finger makes it a ping (two-finger tap), not a drag.
+    maxPointers: 1,
     runOnJS: true,
     onBegin: (e) => {
       if (readOnly) return
@@ -134,14 +146,19 @@ export function Board(props: BoardProps) {
       }
       const target = hit(e.x, e.y, false)
       if (target === undefined) return
-      if (props.onPing) {
+      held.current = false
+      before.current = selection
+      const painting = mode === "colour" && chain?.on
+      if (props.onLongPress && !painting) {
         cancelHold()
         hold.current = setTimeout(() => {
           hold.current = undefined
-          if (dragging.current.length <= 1) props.onPing?.(target)
+          if (dragging.current.length > 1) return
+          held.current = true
+          props.onLongPress?.(target)
         }, HOLD_MS)
       }
-      if (mode === "colour" && chain?.on) {
+      if (painting) {
         props.onPaint?.(target)
         dragging.current = []
         return
@@ -160,7 +177,7 @@ export function Board(props: BoardProps) {
         }
         return
       }
-      if (dragging.current.length === 0) return
+      if (dragging.current.length === 0 || held.current) return
       const target = hit(e.x, e.y, true)
       if (target === undefined || dragging.current.includes(target)) return
       cancelHold()
@@ -182,6 +199,21 @@ export function Board(props: BoardProps) {
     },
   })
 
+  const ping = useTapGesture({
+    minPointers: 2,
+    runOnJS: true,
+    enabled: !readOnly && props.onPing !== undefined,
+    onActivate: (e) => {
+      const target = hit(e.x, e.y, false)
+      if (target === undefined) return
+      cancelHold()
+      held.current = true
+      props.onSelect?.([...before.current])
+      props.onPing?.(target)
+    },
+  })
+  const gesture = useSimultaneousGestures(pan, ping)
+
   const canvas = (
     <View style={{ width: size, height: size }}>
       <Canvas style={{ width: size, height: size }}>
@@ -189,7 +221,7 @@ export function Board(props: BoardProps) {
       </Canvas>
     </View>
   )
-  return readOnly ? canvas : <GestureDetector gesture={pan}>{canvas}</GestureDetector>
+  return readOnly ? canvas : <GestureDetector gesture={gesture}>{canvas}</GestureDetector>
 }
 
 /** Distance from point p to segment ab, all [row, col]. */
