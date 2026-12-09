@@ -106,7 +106,7 @@ export function ToggleRow({ theme, label, value, onChange }: { theme: Theme; lab
 }
 
 export function SectionLabel({ theme, children }: { theme: Theme; children: string }) {
-  return <Text style={{ fontSize: 12, fontWeight: "600", letterSpacing: 0.6, color: theme.ink3, marginTop: 20, marginBottom: 4, textTransform: "uppercase" }}>{children}</Text>
+  return <Text style={{ fontSize: 12, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: 20, marginBottom: 4, textTransform: "uppercase" }}>{children}</Text>
 }
 
 const styles = StyleSheet.create({

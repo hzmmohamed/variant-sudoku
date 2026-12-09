@@ -32,6 +32,7 @@ import {
   Skia,
   type SkFont,
   type SkPath,
+  type SkTypeface,
   Text,
   useTypeface,
 } from "@shopify/react-native-skia"
@@ -211,13 +212,24 @@ function segmentDistance(p: readonly [number, number], a: readonly [number, numb
 }
 
 
+// Typefaces load once per app run: a board that mounts later (a library
+// thumbnail, the board flying into its card) draws its digits on the first
+// frame instead of a frame or two later.
+const typefaces = new Map<unknown, SkTypeface>()
+function useTypefaceOnce(source: number) {
+  const cached = typefaces.get(source)
+  const loaded = useTypeface(cached ? null : source)
+  if (loaded && !cached) typefaces.set(source, loaded)
+  return cached ?? loaded
+}
+
 export type BoardFonts = NonNullable<ReturnType<typeof useBoardFonts>>
 
 /** Skia fonts for a board with cells of `cell` px (null until loaded). */
 export function useBoardFonts(cell: number) {
-  const medium = useTypeface(FONT_MEDIUM)
-  const regular = useTypeface(FONT_REGULAR)
-  const bold = useTypeface(FONT_BOLD)
+  const medium = useTypefaceOnce(FONT_MEDIUM)
+  const regular = useTypefaceOnce(FONT_REGULAR)
+  const bold = useTypefaceOnce(FONT_BOLD)
   return useMemo(() => {
     if (!medium || !regular || !bold) return null
     return {
