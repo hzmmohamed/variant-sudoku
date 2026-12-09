@@ -224,6 +224,23 @@ def inked_rows():
     return screen(body, key=True, crop="0,100,390,400")
 
 
+# --- 1D Inked rows + gallery Continue card (round 2) ------------------------------
+def gallery_continue(first=False):
+    board = hero(240, entered=not first, marks=not first, last=not first)
+    sub = "0 of 73 · thermo, whispers, killer" if first else "38 of 73 · 23:10 · yesterday"
+    return (f'<p class="section">Continue</p><div style="{CARD}padding:12px;margin-top:8px">'
+            f'<div class="rv-diff" style="{THUMB}width:240px;margin:0 auto">{board}</div>'
+            '<b style="display:block;font-size:17px;margin-top:10px">Thermal Drift</b>'
+            '<small style="color:var(--ink-2);font-size:12px">Ines Moreau</small>'
+            f'<div style="margin:8px 0 4px">{bar(0 if first else 38 / 73)}</div>'
+            f'<small style="color:var(--ink-2);font-size:12px">{sub}</small></div>')
+
+
+def inked_gallery():
+    body = header() + f'<div style="padding:0 16px">{gallery_continue()}{library_rows(44, True)}{find_row()}</div>'
+    return screen(body, key=True, crop="0,100,390,400")
+
+
 # --- 2: leaving a puzzle ----------------------------------------------------------------------
 BOARD_Y = 84
 
@@ -284,7 +301,8 @@ def first_after():
 
 frames = {
     "now": now_library(), "now_empty": now_empty(),
-    "1A": desk(), "1B": gallery(), "1C": inked_rows(),
+    "1A": desk(), "1B": gallery(), "1C": inked_rows(), "1D": inked_gallery(),
+    "3d": screen(header() + f'<div style="padding:0 16px">{gallery_continue(first=True)}{find_row()}</div>'),
     "2A0": shrink(0), "2A1": shrink(1), "2A2": shrink(2),
     "2B0": ink_in(0), "2B1": ink_in(1),
     "3y": first_run(), "3y2": first_after(),

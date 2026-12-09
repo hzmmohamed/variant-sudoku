@@ -228,3 +228,13 @@ export class SolveState {
     return [...this.log].sort((a, b) => compareStamps(a.stamp, b.stamp))
   }
 }
+
+/**
+ * The board after a list of events, for a still picture of a solve (the
+ * library's thumbnails). Order does not matter, as with `SolveState`.
+ */
+export const boardAfter = (puzzle: Puzzle, events: ReadonlyArray<SolveEvent>): Array<CellView> => {
+  const s = new SolveState(puzzle)
+  for (const e of events) s.apply(e)
+  return s.view()
+}

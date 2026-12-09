@@ -1,10 +1,10 @@
 <header class="rv-top"><div class="rv-wrap">
-  <div class="rv-title"><h1>Progress you can trust</h1><span>Round 1 · 4 decisions open · design system: design/_kit/kit.css</span></div>
-  <nav class="rv-nav"><a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#Now">Now</a><a href="#1A" class="rec">1A Desk</a><a href="#1B">1B Gallery</a><a href="#1C">1C Inked rows</a><a href="#2A" class="rec">2A Shrink into the card</a><a href="#2B">2B Ink draws in</a><a href="#3">3 First run</a><a href="#appendix">Appendix</a></nav>
+  <div class="rv-title"><h1>Progress you can trust</h1><span>Round 2 · all decided (1D, 2A, 3 yes, 4 yes) · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav"><a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#Now">Now</a><a href="#1A" class="rec">1A Desk</a><a href="#1B">1B Gallery</a><a href="#1C">1C Inked rows</a><a href="#1D" class="rec">1D Inked rows + gallery card</a><a href="#2A" class="rec">2A Shrink into the card</a><a href="#2B">2B Ink draws in</a><a href="#3">3 First run</a><a href="#appendix">Appendix</a></nav>
 </div></header>
 <main class="rv-wrap">
 <section class="rv-view" id="decide">
-  <p class="rv-lede">Players from SudokuPad fear that backing out or closing the app loses their work. Saving is already instant; the home screen and the way out of a puzzle should prove it without words.</p>
+  <p class="rv-lede"><b>Decided 2026-12-09:</b> 1D (1C's screen with 1B's gallery card as the Continue card; the word "Continue" is what says "still in progress"), 2A, 3 yes, 4 yes. Players from SudokuPad fear that backing out or closing the app loses their work. Saving is already instant; the home screen and the way out of a puzzle should prove it without words.</p>
   <details><summary>Why today's library doesn't teach it</summary><ul class="rv-notes">
     <li><b>The thumbnails never show your work.</b> They draw only the setter's givens, so a half-solved puzzle looks exactly like an untouched one. The only sign of progress is "38 of 73" in 12 px grey.</li>
     <li><b>Leaving is a hard cut.</b> The board vanishes and a list appears; nothing shows where the board went.</li>
@@ -13,12 +13,13 @@
     <li><b>Closing the app</b> always reopens on the library, never on the board you were on, which is what SudokuPad users are used to.</li>
   </ul></details>
 
-  <article class="rv-q" data-q="1" data-status="open">
+  <article class="rv-q" data-q="1" data-status="decided">
     <h3><b>1</b>How should the home screen show the puzzles you're on?</h3>
     <div class="rv-opts">
       <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Desk <small>· 1.5 days</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q1" value="B"><span><b>1B</b> Gallery <small>· 1 day</small></span></label>
       <label><input type="radio" name="q1" value="C"><span><b>1C</b> Inked rows <small>· ½ day</small></span></label>
+      <label><input type="radio" name="q1" value="D" checked><span><b>1D</b> Inked rows + gallery Continue card <small>· 1 day · picked</small></span></label>
     </div>
     <p class="rv-why" data-why><b>Why 1A:</b> the puzzle you left sits large, your digits and marks on it, the last cell lit: proof at a glance.
       <span class="rv-principle">One focal point per screen</span><span class="rv-principle">Recognition over recall</span></p>
@@ -30,10 +31,10 @@
     </ul></details>
   </article>
 
-  <article class="rv-q" data-q="2" data-status="open">
+  <article class="rv-q" data-q="2" data-status="decided">
     <h3><b>2</b>What happens on screen when you leave a puzzle?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Shrink into the card <small>· 1.5 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q2" value="A" checked><span><b>2A</b> Shrink into the card <small>· 1.5 days</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q2" value="B"><span><b>2B</b> Ink draws in <small>· ½ day</small></span></label>
     </div>
     <p class="rv-why" data-why><b>Why 2A:</b> you watch the board, digits and all, fly into its card; opening reverses it. The puzzle is visibly put away.
@@ -44,10 +45,10 @@
     </ul></details>
   </article>
 
-  <article class="rv-q" data-q="3" data-status="open">
+  <article class="rv-q" data-q="3" data-status="decided">
     <h3><b>3</b>On first run, put the warm-up in the Continue spot?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q3" value="yes"><span>Yes</span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q3" value="yes" checked><span>Yes</span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q3" value="no"><span>No, keep the text and demo row</span></label>
     </div>
     <p class="rv-why" data-why><b>Why yes:</b> the first puzzle you leave lands where you started it, so the first exit teaches the rule.
@@ -58,10 +59,10 @@
     </ul></details>
   </article>
 
-  <article class="rv-q" data-q="4" data-status="open">
+  <article class="rv-q" data-q="4" data-status="decided">
     <h3><b>4</b>If the app closes mid-puzzle, reopen on that puzzle?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q4" value="yes"><span>Yes</span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q4" value="yes" checked><span>Yes</span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q4" value="no"><span>No, always open on the library</span></label>
     </div>
     <p class="rv-why" data-why><b>Why yes:</b> it answers "did closing lose it?" with the board itself. SudokuPad and most Android apps behave this way.
@@ -132,6 +133,13 @@
 <section class="rv-view" id="1C" data-decision="1">
   <p class="rv-lede"><b>1C Inked rows</b> · today's layout; thumbnails show your digits; Continue's grows to 112 px · ½ day</p>
   <div class="rv-state on" data-state="main">{{1C}}</div>
+</section>
+
+<section class="rv-view" id="1D" data-decision="1">
+  <p class="rv-lede"><b>1D Inked rows + gallery card</b> · 1C's screen; the Continue card is 1B's tile, a big inked board over title and progress · 1 day</p>
+  <div class="rv-states"><button data-state="main">Library</button><button data-state="first">First run (3: yes)</button></div>
+  <div class="rv-state on" data-state="main">{{1D}}</div>
+  <div class="rv-state" data-state="first">{{3d}}</div>
 </section>
 
 <section class="rv-view" id="2A" data-decision="2">
