@@ -1,0 +1,170 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Progress you can trust</h1><span>Round 1 · 4 decisions open · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav"><a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#Now">Now</a><a href="#1A" class="rec">1A Desk</a><a href="#1B">1B Gallery</a><a href="#1C">1C Inked rows</a><a href="#2A" class="rec">2A Shrink into the card</a><a href="#2B">2B Ink draws in</a><a href="#3">3 First run</a><a href="#appendix">Appendix</a></nav>
+</div></header>
+<main class="rv-wrap">
+<section class="rv-view" id="decide">
+  <p class="rv-lede">Players from SudokuPad fear that backing out or closing the app loses their work. Saving is already instant; the home screen and the way out of a puzzle should prove it without words.</p>
+  <details><summary>Why today's library doesn't teach it</summary><ul class="rv-notes">
+    <li><b>The thumbnails never show your work.</b> They draw only the setter's givens, so a half-solved puzzle looks exactly like an untouched one. The only sign of progress is "38 of 73" in 12 px grey.</li>
+    <li><b>Leaving is a hard cut.</b> The board vanishes and a list appears; nothing shows where the board went.</li>
+    <li><b>The paste box is the focal point,</b> above a 72 px Continue thumbnail. The screen reads "add a puzzle", not "your puzzles".</li>
+    <li><b>First run is text.</b> Three grey lines and a demo row; the place where puzzles live doesn't exist until you've left one.</li>
+    <li><b>Closing the app</b> always reopens on the library, never on the board you were on, which is what SudokuPad users are used to.</li>
+  </ul></details>
+
+  <article class="rv-q" data-q="1" data-status="open">
+    <h3><b>1</b>How should the home screen show the puzzles you're on?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Desk <small>· 1.5 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Gallery <small>· 1 day</small></span></label>
+      <label><input type="radio" name="q1" value="C"><span><b>1C</b> Inked rows <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1A:</b> the puzzle you left sits large, your digits and marks on it, the last cell lit: proof at a glance.
+      <span class="rv-principle">One focal point per screen</span><span class="rv-principle">Recognition over recall</span></p>
+    <details><summary>What 1A gives up, and why not the others</summary><ul class="rv-notes">
+      <li><b>1A gives up:</b> solved puzzles move below the fold, and Story is no longer one tap from the list (it stays on the solved board).</li>
+      <li><b>Not 1B:</b> every puzzle gets equal weight; the one you just left is one tile among many.</li>
+      <li><b>Not 1C:</b> right fix, too small: 44 px thumbnails show ink as specks, not your work.</li>
+      <li>All three draw your digits on every thumbnail. That alone is the biggest gap.</li>
+    </ul></details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="open">
+    <h3><b>2</b>What happens on screen when you leave a puzzle?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Shrink into the card <small>· 1.5 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> Ink draws in <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> you watch the board, digits and all, fly into its card; opening reverses it. The puzzle is visibly put away.
+      <span class="rv-principle">Direct manipulation</span><span class="rv-principle">Feedback within 400 ms</span></p>
+    <details><summary>What 2A gives up, and why not 2B</summary><ul class="rv-notes">
+      <li><b>2A gives up:</b> 320 ms on every exit; needs the card's position measured before the library is shown. Reduced motion: a 120 ms fade.</li>
+      <li><b>Not 2B:</b> the digits you placed this session draw in on the card. Cheaper, but the library still appears by a cut, so the link between board and card is inferred, not seen.</li>
+    </ul></details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="open">
+    <h3><b>3</b>On first run, put the warm-up in the Continue spot?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="yes"><span>Yes</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="no"><span>No, keep the text and demo row</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why yes:</b> the first puzzle you leave lands where you started it, so the first exit teaches the rule.
+      <span class="rv-principle">Consistency</span><span class="rv-principle">Progressive disclosure</span></p>
+    <details><summary>Details</summary><ul class="rv-notes">
+      <li>The three grey lines go; "Find puzzles" stays under the card. The intro's "Bring any puzzle" card shows this same card as its picture, and its last sentence becomes "Your puzzles wait here, just as you left them." That is the one onboarding beat.</li>
+      <li><b>Gives up:</b> the explicit "copy its link, paste it above" instructions move to Find puzzles.</li>
+    </ul></details>
+  </article>
+
+  <article class="rv-q" data-q="4" data-status="open">
+    <h3><b>4</b>If the app closes mid-puzzle, reopen on that puzzle?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q4" value="yes"><span>Yes</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q4" value="no"><span>No, always open on the library</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why yes:</b> it answers "did closing lose it?" with the board itself. SudokuPad and most Android apps behave this way.
+      <span class="rv-principle">Jakob's law</span></p>
+    <details><summary>Details</summary><ul class="rv-notes">
+      <li>Only when the app was on a puzzle when it closed. Backing out with ‹ or Android back still lands on the library. The back arrow then plays decision 2's exit, so the library is one tap away and learned.</li>
+      <li>Not for a shared room whose invite has expired: open the library instead.</li>
+      <li><b>Gives up:</b> someone who wants the library after a restart taps back once.</li>
+    </ul></details>
+  </article>
+
+  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · The home screen</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th>Now</th><th class="rec">1A Desk ★</th><th>1B Gallery</th><th>1C Inked rows</th></tr></thead>
+    <tbody>
+      <tr><th>Your digits visible</th><td class="worst">Never</td><td class="best">Large, with marks</td><td>Medium, every puzzle</td><td>Small specks</td></tr>
+      <tr><th>Where you were</th><td class="worst">No</td><td class="best">Last cell lit</td><td>Last cell lit</td><td>Last cell lit, tiny</td></tr>
+      <tr><th>Focal point</th><td class="worst">Paste box</td><td class="best">The puzzle you left</td><td>None; equal tiles</td><td>Continue card</td></tr>
+      <tr><th>Puzzles above the fold</th><td>5</td><td>8</td><td>4</td><td class="best">5</td></tr>
+      <tr><th>Cost</th><td>—</td><td>1.5 days</td><td>1 day</td><td class="best">½ day</td></tr>
+    </tbody>
+  </table></div>
+  <h2>2 · Leaving a puzzle</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th>Now</th><th class="rec">2A Shrink ★</th><th>2B Ink draws in</th></tr></thead>
+    <tbody>
+      <tr><th>Shows where the board went</th><td class="worst">No, a cut</td><td class="best">Flies into its card</td><td>Card glows, no path</td></tr>
+      <tr><th>Shows your work came along</th><td class="worst">No</td><td class="best">The whole board</td><td>This session's digits</td></tr>
+      <tr><th>Time added to an exit</th><td class="best">0</td><td>320 ms</td><td class="best">0 (plays after)</td></tr>
+      <tr><th>Cost</th><td>—</td><td>1.5 days</td><td class="best">½ day</td></tr>
+    </tbody>
+  </table></div>
+  <h2>3 · First run</h2>
+  <p class="rv-notes">Yes: see <a href="#3">3 First run</a>. No: see <a href="#Now/empty">Now, first run</a>.</p>
+  <h2>4 · Reopen on the puzzle</h2>
+  <p class="rv-notes">Nothing new is drawn: yes opens straight on the solve screen as you left it.</p>
+</section>
+
+<section class="rv-view" id="Now" data-decision="1">
+  <p class="rv-lede">Now · thumbnails show only the setter's givens; progress is a small grey line of text.</p>
+  <div class="rv-states"><button data-state="library">Library</button><button data-state="empty">First run</button></div>
+  <div class="rv-state on" data-state="library">{{now}}</div>
+  <div class="rv-state" data-state="empty">{{now_empty}}</div>
+</section>
+
+<section class="rv-view" id="1A" data-decision="1">
+  <p class="rv-lede"><b>1A Desk</b> · the puzzle you left, large and inked; others on a shelf; solved as filled boards · 1.5 days</p>
+  <div class="rv-state on" data-state="main">{{1A}}</div>
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>The big board shows digits, pencil marks and your last selected cell, exactly as left. Colours too.</li>
+    <li>The shelf scrolls sideways; the cut-off tile says so. A solved tile opens the solved board, where Story lives.</li>
+    <li>With a shared room, the card carries the "together" badge and your partner's digits in their colour.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1B" data-decision="1">
+  <p class="rv-lede"><b>1B Gallery</b> · every puzzle a medium inked tile, two columns, most recent first · 1 day</p>
+  <div class="rv-state on" data-state="main">{{1B}}</div>
+</section>
+
+<section class="rv-view" id="1C" data-decision="1">
+  <p class="rv-lede"><b>1C Inked rows</b> · today's layout; thumbnails show your digits; Continue's grows to 112 px · ½ day</p>
+  <div class="rv-state on" data-state="main">{{1C}}</div>
+</section>
+
+<section class="rv-view" id="2A" data-decision="2">
+  <p class="rv-lede"><b>2A Shrink into the card</b> · back: the board flies into its card as the library fades in · 1.5 days</p>
+  <div class="rv-states"><button data-state="tap">1 · Tap back</button><button data-state="fly">2 · In flight</button><button data-state="land">3 · Landed</button></div>
+  <div class="rv-state" data-state="tap">{{2A0}}</div>
+  <div class="rv-state on" data-state="fly">{{2A1}}</div>
+  <div class="rv-state" data-state="land">{{2A2}}</div>
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>320 ms, ease-out; the library fades 0 → 1 under the board. Opening a card plays it in reverse, card → board.</li>
+    <li>Drawn here into 1A's card; with 1B or 1C it lands in that tile or thumbnail the same way.</li>
+    <li>Reduced motion: 120 ms cross-fade, and the card's last cell still lights.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2B" data-decision="2">
+  <p class="rv-lede"><b>2B Ink draws in</b> · cut to the library, then this session's digits write themselves onto the card · ½ day</p>
+  <div class="rv-states"><button data-state="arrive">1 · Arrive</button><button data-state="settled">2 · Settled</button></div>
+  <div class="rv-state on" data-state="arrive">{{2B0}}</div>
+  <div class="rv-state" data-state="settled">{{2B1}}</div>
+  <p class="rv-notes">Ringed cells write in one by one over 400 ms.</p>
+</section>
+
+<section class="rv-view" id="3" data-decision="3">
+  <p class="rv-lede"><b>3 First run</b> · the warm-up sits in the Continue spot from the start · with 1A</p>
+  <div class="rv-states"><button data-state="first">First launch</button><button data-state="after">After leaving it</button></div>
+  <div class="rv-state on" data-state="first">{{3y}}</div>
+  <div class="rv-state" data-state="after">{{3y2}}</div>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, pasted unedited (mirrors packages/app/src/theme.ts). No new tokens: cards use surface, line and radius; the progress bar is ink on line as today. The kit's header still says "no UI code yet"; left alone here because another thread is changing board colour tokens.</p></details>
+  <details><summary>Regions and their limits</summary><p class="rv-notes">1A hero card: board 196 px, info column 126 px; title wraps to two lines, then ellipsis. Shelf tiles 112 px, titles one line. Solved grid: 4 per row at 390 px, 6 per row on tablets.</p></details>
+  <details><summary>For engineering</summary><p class="rv-notes">Thumbnails: the library's Thumb draws givens only; feed it the board view from the saved events (the same fold the solve screen uses) — digits and colours for small sizes, plus corner and centre marks and the last selected cell for the hero. Saved puzzles need the last selection persisted (one cell list). 2A: measure the target card with onLayout, render the board in an overlay at the solve board's rect and animate translate + scale with Reanimated; the library mounts under it. 4: persist the open puzzle id in settings on open, clear it on back; on start, open it if it is still in the store.</p></details>
+</section>
+</main>
