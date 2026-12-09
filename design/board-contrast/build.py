@@ -178,7 +178,7 @@ def pattern(rc, k):
     q = Z / 4
     if k == 1: return ""
     if k == 2: return f'<path class="bc-pat" d="{"".join(f"M{x},{y + i * q}L{x + i * q},{y}" for i in range(1, 4))}{"".join(f"M{x + i * q},{y + Z}L{x + Z},{y + i * q}" for i in range(0, 4))}"/>'
-    if k == 3: return "".join(f'<circle class="bc-pat-dot" cx="{x + a * q}" cy="{y + b * q}" r="1.6"/>' for a in (1, 3) for b in (1, 3))
+    if k == 3: return "".join(f'<circle class="bc-pat-dot" cx="{x + a * Z}" cy="{y + b * Z}" r="1.6"/>' for a in (0.125, 0.375, 0.625, 0.875) for b in (0.125, 0.375, 0.625, 0.875))
     if k == 4: return f'<path class="bc-pat" d="{"".join(f"M{x},{y + i * q}h{Z}" for i in (1, 2, 3))}"/>'
     if k == 5: return f'<path class="bc-pat" d="{"".join(f"M{x + Z},{y + i * q}L{x + Z - i * q},{y}" for i in range(1, 4))}{"".join(f"M{x + Z - i * q},{y + Z}L{x},{y + i * q}" for i in range(0, 4))}"/>'
     if k == 6: return f'<path class="bc-pat" d="M{x},{y}L{x + Z},{y + Z}M{x + Z},{y}L{x},{y + Z}"/>'

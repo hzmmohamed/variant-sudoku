@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics"
 import { useEffect, useRef, useState } from "react"
 import { Platform, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native"
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
+import { Swatch } from "./patterns"
 import type { Theme } from "./theme"
 import type { Mode, Solve } from "./useSolve"
 
@@ -32,15 +33,17 @@ interface ToolsProps {
   readonly theme: Theme
   readonly keyH: number
   readonly haptics: boolean
+  /** Show each colour's pattern on its key (Settings → Patterns on colours). */
+  readonly patterns?: boolean
 }
 
-export function Tools({ solve, theme, keyH, haptics }: ToolsProps) {
+export function Tools({ solve, theme, keyH, haptics, patterns = false }: ToolsProps) {
   return (
     <View style={{ gap: 10 }}>
       <ModeBar solve={solve} theme={theme} />
       <View style={{ height: padHeight(keyH) }}>
         {solve.mode === "colour" ? (
-          <ColourPad solve={solve} theme={theme} keyH={keyH} />
+          <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
         ) : solve.mode === "pen" ? (
           <PenPad solve={solve} theme={theme} keyH={keyH} />
         ) : (
@@ -193,7 +196,7 @@ function PenPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: numb
   )
 }
 
-function ColourPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: number }) {
+function ColourPad({ solve, theme, keyH, patterns }: { solve: Solve; theme: Theme; keyH: number; patterns: boolean }) {
   const s = styles(theme)
   const { chain } = solve
   const chip = (label: string, on: boolean, onPress: () => void, colour?: string) => (
@@ -220,7 +223,7 @@ function ColourPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: n
               </Key>
             ) : (
               <Key key={k} onPress={() => solve.pressKey(String(k))} style={({ pressed }: { pressed: boolean }) => [s.key, { padding: 5 }, pressed && s.keyPressed]} accessibilityLabel={`Colour ${k}`}>
-                <View style={{ flex: 1, alignSelf: "stretch", borderRadius: 8, backgroundColor: theme.colours[k] }} />
+                <Swatch k={k} theme={theme} patterns={patterns} />
               </Key>
             ),
           )}
