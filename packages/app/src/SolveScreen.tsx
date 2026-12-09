@@ -212,7 +212,13 @@ export function SolveScreen(props: Props) {
       else if (p.status === "away" && was !== "away") snack.show({ text: `${who} stepped away.` })
       else if (p.status === "here" && was === "away") snack.show({ text: `${who} is back.` })
     }
-    for (const a of prevPeers.current.keys()) if (!now.has(a)) snack.show({ text: `${savedRef.current.partnerNames?.[a] ?? "Your partner"} left.` })
+    // Leaving ourselves empties the list too; leaveRoom says so instead.
+    if (invite)
+      for (const a of prevPeers.current.keys())
+        if (!now.has(a)) {
+          const who = savedRef.current.partnerNames?.[a] ?? "Your partner"
+          snack.show({ text: room.peers.length === 0 ? `${who} left — you're solving on your own now.` : `${who} left.` })
+        }
     prevPeers.current = now
     if (room.peers.length > 0) {
       const names = { ...(savedRef.current.partnerNames ?? {}) }
@@ -360,10 +366,13 @@ export function SolveScreen(props: Props) {
     }
     setSheet("invite")
   }
+  /** Anyone can leave, the same for both: the board and everything on it stay here; the others carry on. */
   const leaveRoom = () => {
+    const others = room.peers.map((p) => p.name || "your partner")
     setInvite(undefined)
     persist({ invite: undefined })
     setSheet(undefined)
+    snack.show({ text: `You left the room. Your progress stays on this board${others.length === 1 ? `, and ${others[0]} can keep solving` : ""}.` })
   }
   const startOver = () => {
     const ops: Array<SolveOp> = []
@@ -498,6 +507,7 @@ export function SolveScreen(props: Props) {
         ]
       : [{ label: "Share where you are", onPress: () => setSheet("share"), disabled: paused }]),
     { label: "Open the original puzzle ↗", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
+    { label: "Leave the room", confirm: "Tap again to leave", onPress: leaveRoom, hidden: !invite },
     { label: "Start over…", confirm: "Tap again to clear your work", onPress: startOver },
     { label: "Send feedback", onPress: () => setSheet("feedback") },
     { label: "Settings", onPress: onOpenSettings },
