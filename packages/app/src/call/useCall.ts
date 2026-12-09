@@ -102,9 +102,13 @@ export const useCall = ({ actor, peer, connected, inCall, sendSignal, server }: 
   useEffect(() => {
     if (!inCall) return
     let disposed = false
-    void audioRoute.start()
-    void rtc
-      .getUserMedia({ audio: true, video: false })
+    // One permission prompt at a time: Bluetooth (for the route list), then the mic.
+    const started = audioRoute.start().catch(() => undefined)
+    void started
+      .then(() => {
+        if (disposed) throw new Error("left")
+        return rtc.getUserMedia({ audio: true, video: false })
+      })
       .then((media) => {
         if (disposed) return rtc.release(media)
         for (const t of media.getAudioTracks()) t.enabled = !mutedRef.current
@@ -124,7 +128,8 @@ export const useCall = ({ actor, peer, connected, inCall, sendSignal, server }: 
       localStream.current = undefined
       setLocal(undefined)
       setVideoOn(false)
-      audioRoute.stop()
+      // Stop only after start finished, or a late start would keep the audio.
+      void started.then(() => audioRoute.stop())
       setRoutes([])
       setRoute(undefined)
     }
