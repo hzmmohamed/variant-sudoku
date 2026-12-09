@@ -157,6 +157,8 @@ export interface BoardPalette {
   readonly conflict?: string
   /** Same-digit tint (not drawn yet; checked so it is ready). */
   readonly sameDigit?: string
+  /** Pairs-and-triples highlight (design/hints); always drawn with a surface casing. */
+  readonly hint?: string
   /** Solver colours, index 1–9 (index 0 unused). */
   readonly colours: ReadonlyArray<string>
 }
@@ -316,6 +318,7 @@ export const contrastMatrix = (p: BoardPalette, r: BoardRender): ReadonlyArray<P
     add("your pen stroke", over(p.me, r.penAlpha, ug.hex), ug, "graphic")
     add("partner pen stroke", over(p.partner, r.penAlpha, ug.hex), ug, "graphic")
     add("ping ring", p.partner, ug, "graphic")
+    if (p.hint) add("pairs and triples highlight", p.hint, surface, "graphic")
   }
   for (const g of fills) {
     add("thick grid line", p.gridThick, g, "graphic")
@@ -395,7 +398,7 @@ export const DECORATIVE_TOKENS: Readonly<Record<string, string>> = {
 /** Tokens the board and UI matrices measure. */
 export const CHECKED_TOKENS: ReadonlyArray<string> = [
   ...UI_TEXT, ...UI_SURFACES, "surface", "line", "ink", "ink2", "gridThin", "gridThick", "given", "entered", "pencil",
-  "select", "selectEdge", "me", "partner", "conflict", "sameDigit", "colours",
+  "select", "selectEdge", "me", "partner", "conflict", "sameDigit", "hint", "colours",
 ]
 
 // --- colour-blind distinguishability of the solver colours ------------------
