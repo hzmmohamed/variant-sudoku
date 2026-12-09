@@ -11,7 +11,9 @@
  * - The app going to the background (native): Bye with `away`, then close;
  *   the others see "away" until we're back, or "left" after 2 minutes. Not
  *   while `stayInBackground` (a live call needs its signalling).
- * - The tab closing (web): Bye on `pagehide`.
+ * - The tab closing (web): Bye on `pagehide`. A tab hidden for 4 minutes
+ *   steps away like a backgrounded app: Chrome then slows its timers to
+ *   one a minute, too slow for the heartbeat.
  * - Killed or crashed: nothing we can send; the server notices the missing
  *   heartbeat and shows us as reconnecting, then left.
  * A heartbeat every 10 s also tells us when our own socket has silently
@@ -66,6 +68,9 @@ export interface RoomOptions extends RoomHandlers {
 /** The longest backoff is 15 s; core's RECONNECT_GRACE_MS (20 s) relies on that. */
 const backoff = (attempt: number) => Math.min(15_000, 500 * 2 ** Math.min(attempt, 5))
 
+/** How long a hidden web tab keeps its connection before stepping away. */
+const HIDDEN_TAB_MS = 4 * 60_000
+
 /** Web only: the page's own events (react-native's types don't include the DOM). */
 const page = Platform.OS === "web" ? (globalThis as unknown as { addEventListener?: (type: string, f: (e: { persisted?: boolean }) => void) => void; removeEventListener?: (type: string, f: (e: { persisted?: boolean }) => void) => void }) : undefined
 
@@ -99,6 +104,7 @@ export const useRoom = (options: RoomOptions) => {
     let retry: ReturnType<typeof setTimeout> | undefined
     let heartbeat: ReturnType<typeof setInterval> | undefined
     let heard = 0
+    let hiding: ReturnType<typeof setTimeout> | undefined
 
     /** Release the socket and its timers; say Bye first when leaving on purpose. */
     const hangUp = (bye?: { readonly away: boolean }) => {
@@ -207,17 +213,24 @@ export const useRoom = (options: RoomOptions) => {
       attempt = 0
       connect()
     }
-    const appState =
-      Platform.OS === "web"
-        ? undefined
-        : AppState.addEventListener("change", (state) => {
-            if (state === "active") resume()
-            else if (state === "background" && !paused && !stopped && !latest.current.stayInBackground?.()) {
-              paused = true
-              hangUp({ away: true })
-              setStatus("paused")
-            }
-          })
+    const stepAway = () => {
+      hiding = undefined
+      if (paused || stopped || latest.current.stayInBackground?.()) return
+      paused = true
+      hangUp({ away: true })
+      setStatus("paused")
+    }
+    // On web, "background" means the tab is hidden.
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        if (hiding) clearTimeout(hiding)
+        hiding = undefined
+        resume()
+      } else if (state === "background" && !hiding) {
+        if (Platform.OS === "web") hiding = setTimeout(stepAway, HIDDEN_TAB_MS)
+        else stepAway()
+      }
+    })
     // Web: closing the tab or navigating away is leaving; coming back from the back/forward cache rejoins.
     const onPageHide = () => {
       if (stopped || paused) return
@@ -233,8 +246,9 @@ export const useRoom = (options: RoomOptions) => {
     connect()
     return () => {
       stopped = true
+      if (hiding) clearTimeout(hiding)
       hangUp({ away: false })
-      appState?.remove()
+      appState.remove()
       page?.removeEventListener?.("pagehide", onPageHide)
       page?.removeEventListener?.("pageshow", onPageShow)
     }
