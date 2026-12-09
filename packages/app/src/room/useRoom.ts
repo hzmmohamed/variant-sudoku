@@ -1,23 +1,44 @@
 /**
- * Connection to a shared room on the room server (packages/server).
+ * Connection to a shared room on the room server (packages/server, or the
+ * Worker in packages/worker).
  *
  * Keeps one WebSocket open while `invite` is set, reconnecting with backoff.
  * Every (re)connect sends Hello with this device's whole history, so edits
  * made while offline reach the room; the server drops duplicates.
+ *
+ * Presence (packages/core/src/presence.ts) has to stay right however we go:
+ * - Leaving the room, or the screen unmounting: Bye, then close.
+ * - The app going to the background (native): Bye with `away`, then close;
+ *   the others see "away" until we're back, or "left" after 2 minutes. Not
+ *   while `stayInBackground` (a live call needs its signalling).
+ * - The tab closing (web): Bye on `pagehide`.
+ * - Killed or crashed: nothing we can send; the server notices the missing
+ *   heartbeat and shows us as reconnecting, then left.
+ * A heartbeat every 10 s also tells us when our own socket has silently
+ * died (half-open after a network change), so we reconnect instead of
+ * waiting on it forever.
  */
 import {
+  applyPeerMessage,
   type ClientMessage,
+  HEARTBEAT,
+  HEARTBEAT_MS,
+  HEARTBEAT_REPLY,
   type Invite,
   type Peer,
+  type PeerView,
   parseServerMessage,
   type Puzzle,
   roomSocketUrl,
   type ServerMessage,
+  SILENT_MS,
   type SolveEvent,
 } from "@variant-sudoku/core"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { AppState, Platform } from "react-native"
 
-export type RoomStatus = "off" | "connecting" | "connected" | "reconnecting" | "error"
+/** `paused`: the app is in the background and we said Bye (away) until it's back. */
+export type RoomStatus = "off" | "connecting" | "connected" | "reconnecting" | "paused" | "error"
 
 export interface RoomHandlers {
   readonly onWelcome?: (puzzle: Puzzle, events: ReadonlyArray<SolveEvent>, peers: ReadonlyArray<Peer>) => void
@@ -38,13 +59,21 @@ export interface RoomOptions extends RoomHandlers {
   readonly peek?: boolean
   /** Change to force a fresh connection (Try again). */
   readonly retryKey?: number
+  /** Asked when the app goes to the background: true keeps the connection (a live call). */
+  readonly stayInBackground?: () => boolean
 }
+
+/** The longest backoff is 15 s; core's RECONNECT_GRACE_MS (20 s) relies on that. */
+const backoff = (attempt: number) => Math.min(15_000, 500 * 2 ** Math.min(attempt, 5))
+
+/** Web only: the page's own events (react-native's types don't include the DOM). */
+const page = Platform.OS === "web" ? (globalThis as unknown as { addEventListener?: (type: string, f: (e: { persisted?: boolean }) => void) => void; removeEventListener?: (type: string, f: (e: { persisted?: boolean }) => void) => void }) : undefined
 
 export const useRoom = (options: RoomOptions) => {
   const { invite, actor, name } = options
   const [status, setStatus] = useState<RoomStatus>(invite ? "connecting" : "off")
   const [error, setError] = useState<string | undefined>()
-  const [peers, setPeers] = useState<ReadonlyArray<Peer>>([])
+  const [peers, setPeers] = useState<ReadonlyArray<PeerView>>([])
   const socket = useRef<WebSocket | undefined>(undefined)
   const latest = useRef(options)
   latest.current = options
@@ -58,17 +87,59 @@ export const useRoom = (options: RoomOptions) => {
   useEffect(() => {
     if (!invite) {
       setStatus("off")
+      setPeers([])
       return
     }
-    let closed = false
+    /** Done for good: unmounted, another room, or the server refused us. */
+    let stopped = false
+    /** In the background (native) or the page is hidden away (web): no reconnecting. */
+    let paused = false
     let attempt = 0
-    let timer: ReturnType<typeof setTimeout> | undefined
+    let ws: WebSocket | undefined
+    let retry: ReturnType<typeof setTimeout> | undefined
+    let heartbeat: ReturnType<typeof setInterval> | undefined
+    let heard = 0
+
+    /** Release the socket and its timers; say Bye first when leaving on purpose. */
+    const hangUp = (bye?: { readonly away: boolean }) => {
+      if (heartbeat) clearInterval(heartbeat)
+      if (retry) clearTimeout(retry)
+      heartbeat = retry = undefined
+      const sock = ws
+      ws = undefined
+      if (socket.current === sock) socket.current = undefined
+      if (!sock) return
+      sock.onopen = sock.onmessage = sock.onclose = sock.onerror = null
+      try {
+        if (bye && !latest.current.peek && sock.readyState === WebSocket.OPEN) sock.send(JSON.stringify({ _tag: "Bye", away: bye.away } satisfies ClientMessage))
+        sock.close(1000)
+      } catch {
+        // already closing
+      }
+    }
+
+    /** The socket closed or went silent: try again, unless we're done or away. */
+    const dropped = () => {
+      hangUp()
+      if (stopped || paused) return
+      attempt += 1
+      setStatus("reconnecting")
+      retry = setTimeout(connect, backoff(attempt))
+    }
 
     const connect = () => {
+      retry = undefined
       setStatus(attempt === 0 ? "connecting" : "reconnecting")
-      const ws = new WebSocket(roomSocketUrl(invite.server, invite.room))
-      socket.current = ws
-      ws.onopen = () => {
+      const sock = new WebSocket(roomSocketUrl(invite.server, invite.room))
+      ws = sock
+      socket.current = sock
+      heard = Date.now()
+      heartbeat = setInterval(() => {
+        if (Date.now() - heard > SILENT_MS) return dropped()
+        if (sock.readyState === WebSocket.OPEN) sock.send(HEARTBEAT)
+      }, HEARTBEAT_MS)
+      sock.onopen = () => {
+        heard = Date.now()
         const o = latest.current
         const hello: ClientMessage = {
           _tag: "Hello",
@@ -80,12 +151,17 @@ export const useRoom = (options: RoomOptions) => {
           ...(o.history ? { events: [...o.history()] } : {}),
           ...(o.peek ? { peek: true } : {}),
         }
-        ws.send(JSON.stringify(hello))
+        // A heartbeat first: the server only starts timing us out once it has heard one.
+        sock.send(HEARTBEAT)
+        sock.send(JSON.stringify(hello))
       }
-      ws.onmessage = (ev) => {
+      sock.onmessage = (ev) => {
+        heard = Date.now()
+        const text = String(ev.data)
+        if (text === HEARTBEAT_REPLY) return
         let msg: ServerMessage
         try {
-          msg = parseServerMessage(String(ev.data))
+          msg = parseServerMessage(text)
         } catch {
           return
         }
@@ -95,18 +171,10 @@ export const useRoom = (options: RoomOptions) => {
             attempt = 0
             setStatus("connected")
             setError(undefined)
-            setPeers(msg.peers.filter((p) => p.actor !== actor))
             o.onWelcome?.(msg.puzzle as Puzzle, msg.events, msg.peers)
             break
           case "Events":
             o.onEvents?.(msg.events)
-            break
-          case "PeerJoined":
-            if (msg.actor === actor) break // our own other connection, not a partner
-            setPeers((ps) => [...ps.filter((p) => p.actor !== msg.actor), { actor: msg.actor, name: msg.name }])
-            break
-          case "PeerLeft":
-            setPeers((ps) => ps.filter((p) => p.actor !== msg.actor))
             break
           case "Presence":
             o.onPresence?.(msg.actor, msg.selection, msg.ping)
@@ -115,31 +183,60 @@ export const useRoom = (options: RoomOptions) => {
             o.onSignal?.(msg.from, msg.data)
             break
           case "Error":
+            // Servers from before the heartbeat answer it with this; it's not a refusal.
+            if (msg.reason === "Malformed message") break
             setError(msg.reason)
             setStatus("error")
-            closed = true // the server refused us: don't hammer it
-            ws.close()
-            break
+            setPeers([])
+            stopped = true // the server refused us: don't hammer it
+            hangUp()
+            return
         }
+        const next = msg
+        setPeers((ps) => applyPeerMessage(ps, next, actor))
       }
-      ws.onclose = () => {
-        if (socket.current === ws) socket.current = undefined
-        setPeers([])
-        if (closed) return
-        attempt += 1
-        setStatus("reconnecting")
-        timer = setTimeout(connect, Math.min(15_000, 500 * 2 ** Math.min(attempt, 5)))
-      }
-      ws.onerror = () => {
+      sock.onclose = dropped
+      sock.onerror = () => {
         // onclose follows and schedules the retry
       }
     }
+
+    const resume = () => {
+      if (!paused || stopped) return
+      paused = false
+      attempt = 0
+      connect()
+    }
+    const appState =
+      Platform.OS === "web"
+        ? undefined
+        : AppState.addEventListener("change", (state) => {
+            if (state === "active") resume()
+            else if (state === "background" && !paused && !stopped && !latest.current.stayInBackground?.()) {
+              paused = true
+              hangUp({ away: true })
+              setStatus("paused")
+            }
+          })
+    // Web: closing the tab or navigating away is leaving; coming back from the back/forward cache rejoins.
+    const onPageHide = () => {
+      if (stopped || paused) return
+      paused = true
+      hangUp({ away: false })
+    }
+    const onPageShow = (e: { persisted?: boolean }) => {
+      if (e.persisted) resume()
+    }
+    page?.addEventListener?.("pagehide", onPageHide)
+    page?.addEventListener?.("pageshow", onPageShow)
+
     connect()
     return () => {
-      closed = true
-      if (timer) clearTimeout(timer)
-      socket.current?.close()
-      socket.current = undefined
+      stopped = true
+      hangUp({ away: false })
+      appState?.remove()
+      page?.removeEventListener?.("pagehide", onPageHide)
+      page?.removeEventListener?.("pageshow", onPageShow)
     }
     // Reconnect only when the room itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

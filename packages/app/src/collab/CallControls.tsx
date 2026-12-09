@@ -7,7 +7,7 @@
  *   "Leave the room".
  * - VideoTile: draggable, springs to the nearest corner; tap swaps views.
  */
-import type { Peer } from "@variant-sudoku/core"
+import type { PeerView } from "@variant-sudoku/core"
 import { useState } from "react"
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
@@ -19,10 +19,20 @@ import type { Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button, Row } from "../ui/kit"
 
-export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<Peer>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
+export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
   const peer = peers[0]
   const connecting = status !== "connected"
-  const label = connecting ? "Connecting to the room" : peer ? `Solving with ${peer.name || "your partner"}${call.muted ? ", muted" : ""}` : "Waiting for your friend"
+  const who = peer?.name || "your partner"
+  const label = connecting
+    ? "Connecting to the room"
+    : !peer
+      ? "Waiting for your friend"
+      : peer.status === "away"
+        ? `${who} stepped away`
+        : peer.status === "reconnecting"
+          ? `${who} is reconnecting`
+          : `Solving with ${who}${call.muted ? ", muted" : ""}`
+  const absent = peer !== undefined && peer.status !== "here"
   return (
     <Pressable
       onPress={onPress}
@@ -32,7 +42,7 @@ export function CallPill({ theme, peers, call, status, inCall, onPress, onToggle
       accessibilityLabel={label}
       accessibilityHint="Opens call controls. Hold to mute."
     >
-      <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3 }]}>
+      <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3, opacity: absent ? 0.45 : 1 }]}>
         <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 12 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
       </View>
       {peer && inCall && <Text style={{ fontSize: 14, color: call.muted ? theme.partner : theme.ink, textDecorationLine: call.muted ? "line-through" : "none" }}>🎙</Text>}
@@ -46,7 +56,7 @@ interface SheetProps {
   readonly theme: Theme
   readonly call: Call
   readonly inCall: boolean
-  readonly peers: ReadonlyArray<Peer>
+  readonly peers: ReadonlyArray<PeerView>
   readonly onJoinCall: () => void
   readonly onInvite: () => void
   readonly onLeave: () => void
@@ -57,13 +67,17 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
   const title = peer ? `With ${peer.name || "your partner"}` : "Solving together"
   const status = !peer
     ? "Nobody else is here yet."
-    : !inCall
-      ? "You're not in the call."
-      : call.status === "connected"
-        ? "In a call."
-        : call.status === "failed"
-          ? "The call couldn't connect. You can still solve together."
-          : "Connecting the call…"
+    : peer.status === "away"
+      ? "They stepped away from the app. If they don't come back in a couple of minutes, they'll show as left."
+      : peer.status === "reconnecting"
+        ? "Their connection dropped. Waiting for them to reconnect…"
+        : !inCall
+          ? "You're not in the call."
+          : call.status === "connected"
+            ? "In a call."
+            : call.status === "failed"
+              ? "The call couldn't connect. You can still solve together."
+              : "Connecting the call…"
   const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false) => (
     <Pressable onPress={onPress} style={{ alignItems: "center", gap: 6, flex: 1 }} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label}>
       <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.line, backgroundColor: theme.surface }]}>
