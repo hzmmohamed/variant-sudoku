@@ -8,7 +8,10 @@
  *
  * - Timer chip = pause. Paused, the board is replaced by a blank cover.
  *   Auto-pause when the app leaves the foreground (resumes by itself if back
- *   within 5 s) and after 5 quiet minutes (setting).
+ *   within 5 s) and after 5 quiet minutes (setting). In a room the clock is
+ *   the room's (solve/useTimer.ts): a pause pauses everyone and says who, and
+ *   the auto-pauses happen only when nobody is active
+ *   (design/shared-timer/decision.md).
  * - First open: the rules open over the tools with "Start solving"; the
  *   clock starts when they close or the board is first touched.
  * - Solved: input locks, an ink ring crosses the board, the pad gives way to
@@ -17,7 +20,7 @@
  *   a dashed outline, holding a cell pings it, their digits flash (4A), and a
  *   P2P call runs alongside.
  */
-import { type CellIndex, type Feedback, type Invite, isSolved, newInvite, type SolveOp, solveArc } from "@variant-sudoku/core"
+import { type CellIndex, type Feedback, type Invite, isSolved, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
@@ -44,6 +47,7 @@ import { Sheet } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Button } from "./ui/kit"
 import { useScreenshot } from "./useScreenshot"
+import { useTimer } from "./solve/useTimer"
 import { useSolve } from "./useSolve"
 
 interface Props {
@@ -81,64 +85,61 @@ export function SolveScreen(props: Props) {
   const [sheet, setSheet] = useState<SheetName>()
 
   // --- clock and pause ------------------------------------------------------
-  const [elapsed, setElapsed] = useState(initial.elapsedMs ?? 0)
-  const elapsedRef = useRef(elapsed)
-  const [started, setStarted] = useState((initial.elapsedMs ?? 0) > 0 || !!initial.rulesSeen || initial.events.length > 0)
-  const [paused, setPaused] = useState(false)
-  const pausedRef = useRef(false)
-  pausedRef.current = paused
+  const roomRef = useRef<ReturnType<typeof useRoom> | undefined>(undefined)
   const [solved, setSolved] = useState(initial.solved)
   const solvedRef = useRef(initial.solved)
   solvedRef.current = solved
   const lastTouch = useRef(Date.now())
+  const timerNotice = useRef<(e: TimerEvent) => void>(() => undefined)
+  const timer = useTimer({
+    actor: settings.actor,
+    initialElapsed: initial.elapsedMs ?? 0,
+    started: (initial.elapsedMs ?? 0) > 0 || !!initial.rulesSeen || initial.events.length > 0,
+    solved: initial.solved,
+    send: (id, op) => roomRef.current?.sendTimer(id, op) ?? false,
+    sendActive: (active, reason) => void roomRef.current?.sendActive(active, reason),
+    onRemote: (e) => timerNotice.current(e),
+  })
+  const started = timer.state.started
+  const paused = started && !timer.state.running && !solved
+  const elapsed = timer.elapsed
 
   useEffect(() => {
-    let last = Date.now()
-    let active = AppState.currentState === "active" || Platform.OS === "web"
-    let leftAt = 0
     const tick = setInterval(() => {
-      const now = Date.now()
-      if (active && started && !pausedRef.current && !solvedRef.current) {
-        elapsedRef.current += now - last
-        setElapsed(elapsedRef.current)
-        if (settings.idlePause && now - lastTouch.current > IDLE_MS) {
-          setPaused(true)
-          snack.show({ text: "Paused after 5 quiet minutes." })
-        }
-      }
-      last = now
+      if (settings.idlePause && timer.isActive() && Date.now() - lastTouch.current > IDLE_MS) timer.setActive(false, "idle")
     }, 1000)
     const sub = AppState.addEventListener("change", (st) => {
-      const wasActive = active
-      active = st === "active"
-      last = Date.now()
-      if (wasActive && !active) {
-        leftAt = Date.now()
-        if (!pausedRef.current && !solvedRef.current) setPaused(true)
+      if (st === "active") {
+        lastTouch.current = Date.now()
+        timer.setActive(true)
+      } else {
+        timer.setActive(false, "away")
         persist({})
-      } else if (active && leftAt && Date.now() - leftAt < 5000) {
-        setPaused(false)
       }
     })
     return () => {
       clearInterval(tick)
       sub.remove()
     }
-    // persist and snack are stable enough for the interval's purposes
+    // persist and timer's callbacks are stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, settings.idlePause])
+  }, [settings.idlePause])
+
+  // Solved stops the clock (for everyone, in a room).
+  useEffect(() => {
+    if (solved && timer.state.running) timer.request({ _tag: "Pause", reason: "solved" })
+  }, [solved, timer.state.running, timer.request])
 
   const persist = useCallback(
     (patch: Partial<SavedPuzzle>) => {
-      savedRef.current = { ...savedRef.current, ...patch, elapsedMs: elapsedRef.current, updatedAt: Date.now() }
+      savedRef.current = { ...savedRef.current, ...patch, elapsedMs: timer.elapsedNow(), updatedAt: Date.now() }
       onSave(savedRef.current)
     },
-    [onSave],
+    [onSave, timer.elapsedNow],
   )
   useEffect(() => () => persist({}), [persist])
 
   // --- solve state, room, call ------------------------------------------------
-  const roomRef = useRef<ReturnType<typeof useRoom> | undefined>(undefined)
   const [justSolved, setJustSolved] = useState(false)
   const lastPlaced = useRef<CellIndex>(0)
   const solve = useSolve(initial.puzzle, {
@@ -187,7 +188,13 @@ export function SolveScreen(props: Props) {
     name: settings.name || "Someone",
     puzzle: initial.puzzle,
     history: solve.history,
-    onWelcome: (_puzzle, events) => solve.applyRemote(events, { flashDigits: false }),
+    timer: timer.seed,
+    active: timer.isActive,
+    onWelcome: (_puzzle, events, _peers, clock, now) => {
+      solve.applyRemote(events, { flashDigits: false })
+      timer.welcome(clock, now)
+    },
+    onTimer: timer.remote,
     onEvents: (events) => solve.applyRemote(events),
     onPresence: (_actor, selection, ping) => {
       setPartnerSelection(selection)
@@ -197,6 +204,23 @@ export function SolveScreen(props: Props) {
   })
   roomRef.current = room
   const peer = room.peers[0]
+  const nameOf = (actor: string) => room.peers.find((p) => p.actor === actor)?.name || savedRef.current.partnerNames?.[actor] || "Your partner"
+  // Someone else resumed the room's clock (their pause shows on the cover).
+  timerNotice.current = (e) => {
+    if (e.actor !== ROOM_ACTOR && e.op._tag === "Run") snack.show({ text: `${nameOf(e.actor)} resumed.` })
+  }
+  const pausedBy = timer.state.pausedBy
+  const pauseNotice = !paused || !pausedBy
+    ? undefined
+    : pausedBy.actor === ROOM_ACTOR
+      ? pausedBy.reason === "idle"
+        ? "Paused after 5 quiet minutes."
+        : timer.shared
+          ? "Paused while everyone was away."
+          : undefined
+      : timer.shared && pausedBy.actor !== settings.actor
+        ? `${nameOf(pausedBy.actor)} paused.`
+        : undefined
 
   // Partner joined / left.
   const prevPeers = useRef<ReadonlyArray<string>>([])
@@ -247,7 +271,6 @@ export function SolveScreen(props: Props) {
   useEffect(() => {
     if (!justSolved) return
     setSheet(undefined)
-    setPaused(false)
     solve.setSelection([])
     if (settings.haptics && Platform.OS !== "web") void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     ring.value = 0
@@ -277,7 +300,7 @@ export function SolveScreen(props: Props) {
     setRulesOpen(false)
     if (rulesFirst) {
       setRulesFirst(false)
-      setStarted(true)
+      if (!timer.state.started) timer.request({ _tag: "Run" })
       persist({ rulesSeen: true })
     }
   }
@@ -332,8 +355,9 @@ export function SolveScreen(props: Props) {
   // --- actions --------------------------------------------------------------------------
   const touch = () => {
     lastTouch.current = Date.now()
+    timer.setActive(true)
     if (!started && !solvedRef.current) {
-      setStarted(true)
+      timer.request({ _tag: "Run" })
       if (rulesFirst) {
         setRulesFirst(false)
         persist({ rulesSeen: true })
@@ -350,6 +374,7 @@ export function SolveScreen(props: Props) {
   }
   const leaveRoom = () => {
     setInvite(undefined)
+    timer.leaveRoom()
     persist({ invite: undefined })
     setSheet(undefined)
   }
@@ -359,8 +384,7 @@ export function SolveScreen(props: Props) {
     ops.push({ _tag: "SetValue", cells: open, digit: null }, { _tag: "ClearMarks", cells: open, mode: "corner" }, { _tag: "ClearMarks", cells: open, mode: "centre" }, { _tag: "ClearColours", cells: open })
     for (const p of solve.pen) ops.push({ _tag: "SetPen", cells: [], id: p.id, points: null })
     solve.applyOps(ops)
-    elapsedRef.current = 0
-    setElapsed(0)
+    timer.request({ _tag: "Set", elapsedMs: 0, running: true })
     setSolved(false)
     solvedRef.current = false
     setSettled(false)
@@ -379,7 +403,7 @@ export function SolveScreen(props: Props) {
       size: [initial.puzzle.rows, initial.puzzle.cols],
       constraints: [...new Set(initial.puzzle.constraints.map((c) => c._tag))],
     },
-    solve: { mode: solve.mode, filled: placed, toFill, elapsedMs: elapsedRef.current, solved },
+    solve: { mode: solve.mode, filled: placed, toFill, elapsedMs: timer.elapsedNow(), solved },
     ...(invite ? { room: { status: room.status, peers: room.peers.length, call: call.status, video: call.videoOn } } : {}),
   })
   const shareData = (): CardData => ({
@@ -387,7 +411,7 @@ export function SolveScreen(props: Props) {
     view: solve.view,
     pen: solve.pen,
     solved,
-    elapsedMs: elapsedRef.current,
+    elapsedMs: timer.elapsedNow(),
     placed,
     toFill,
     arc,
@@ -421,7 +445,7 @@ export function SolveScreen(props: Props) {
   const clockLabel = !started ? "0:00" : solved ? `✓ ${formatClock(elapsed)}` : `${paused ? "▶" : "⏸"} ${settings.showClock || paused ? formatClock(elapsed) : ""}`
 
   const board = paused ? (
-    <PauseCover size={boardSize} theme={theme} regions={initial.puzzle.regions} rows={initial.puzzle.rows} cols={initial.puzzle.cols} elapsedMs={elapsed} placed={placed} toFill={toFill} {...(partnerName ? { partnerName } : {})} />
+    <PauseCover size={boardSize} theme={theme} regions={initial.puzzle.regions} rows={initial.puzzle.rows} cols={initial.puzzle.cols} elapsedMs={elapsed} placed={placed} toFill={toFill} {...(pauseNotice ? { notice: pauseNotice } : {})} />
   ) : (
     <Animated.View entering={FadeIn.duration(180)}>
       <Board
@@ -454,7 +478,7 @@ export function SolveScreen(props: Props) {
 
   const tools = paused ? (
     <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={{ height: toolsH, justifyContent: "flex-end" }}>
-      <Button theme={theme} label="Resume" height={56} onPress={() => (setPaused(false), (lastTouch.current = Date.now()))} />
+      <Button theme={theme} label="Resume" height={56} onPress={() => (timer.request({ _tag: "Run" }), (lastTouch.current = Date.now()))} />
     </Animated.View>
   ) : panelShown && solved && arc ? (
     <SolvedPanel
@@ -512,7 +536,7 @@ export function SolveScreen(props: Props) {
           )}
           </View>
           <Pressable
-            onPress={() => (solved || !started ? undefined : setPaused(!paused))}
+            onPress={() => (solved || !started ? undefined : timer.request(paused ? { _tag: "Run" } : { _tag: "Pause", reason: "user" }))}
             disabled={solved || !started}
             style={[s.timer, paused && { backgroundColor: theme.ink, borderColor: theme.ink }]}
             accessibilityRole="button"

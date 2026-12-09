@@ -9,7 +9,7 @@
  *   /fdroid/…       our F-Droid repo and its landing page, from R2
  *   anything else   the web app (static assets, served before the Worker)
  */
-import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent } from "@variant-sudoku/core"
+import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent, type TimerEvent } from "@variant-sudoku/core"
 import { DurableObject } from "cloudflare:workers"
 import { serveFdroid } from "./fdroid"
 import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
@@ -93,6 +93,7 @@ export class Room extends DurableObject<Env> {
     const sql = ctx.storage.sql
     sql.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     sql.exec("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT UNIQUE NOT NULL, json TEXT NOT NULL)")
+    sql.exec("CREATE TABLE IF NOT EXISTS timer (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, json TEXT NOT NULL)")
     this.store = {
       meta: () => {
         const rows = sql.exec<{ key: string; value: string }>("SELECT key, value FROM meta").toArray()
@@ -114,6 +115,8 @@ export class Room extends DurableObject<Env> {
         }
         return fresh
       },
+      timer: () => sql.exec<{ json: string }>("SELECT json FROM timer ORDER BY seq").toArray().map((r) => JSON.parse(r.json) as TimerEvent),
+      appendTimer: (e) => void sql.exec("INSERT OR IGNORE INTO timer (id, json) VALUES (?, ?)", e.id, JSON.stringify(e)),
     }
   }
 

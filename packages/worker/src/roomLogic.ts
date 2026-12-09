@@ -7,11 +7,25 @@
  * time, so membership lives on each socket's attachment and the puzzle and
  * log live in storage.
  */
-import { type ClientMessage, parseClientMessage, type ServerMessage, type SolveEvent } from "@variant-sudoku/core"
+import {
+  autoTimer,
+  type ClientMessage,
+  foldTimer,
+  parseClientMessage,
+  randomId,
+  ROOM_ACTOR,
+  type ServerMessage,
+  type SolveEvent,
+  stampTimer,
+  type TimerEvent,
+  type TimerOp,
+} from "@variant-sudoku/core"
 
 export interface Member {
   readonly actor: string
   readonly name: string
+  /** In the foreground and in use (absent: yes). Counts for the clock's auto-pause. */
+  readonly active?: boolean
 }
 
 /**
@@ -34,6 +48,9 @@ export interface RoomStore {
   readonly events: () => Array<SolveEvent>
   /** Append, skipping events already stored; returns the new ones. */
   readonly append: (events: ReadonlyArray<SolveEvent>) => Array<SolveEvent>
+  /** The shared clock's events, oldest first. */
+  readonly timer: () => Array<TimerEvent>
+  readonly appendTimer: (event: TimerEvent) => void
 }
 
 export interface RoomDeps {
@@ -43,6 +60,7 @@ export interface RoomDeps {
   readonly conns: () => ReadonlyArray<Conn>
   readonly hash: (secret: string) => Promise<string>
   readonly maxMembers?: number
+  readonly now?: () => number
 }
 
 const send = (conn: Conn, msg: ServerMessage) => conn.send(JSON.stringify(msg))
@@ -59,6 +77,28 @@ const peersOf = (conns: ReadonlyArray<Conn>, except?: Conn): Array<Member> => {
 const broadcast = (deps: RoomDeps, from: Conn, msg: ServerMessage) => {
   const text = JSON.stringify(msg)
   for (const c of deps.conns()) if (c.id !== from.id && c.member()) c.send(text)
+}
+
+const now = (deps: RoomDeps) => (deps.now ?? Date.now)()
+
+const stamp = (deps: RoomDeps, op: TimerOp, actor: string, id: string = randomId(12)): TimerEvent | undefined => {
+  const ev = stampTimer(foldTimer(deps.store.timer()), op, actor, now(deps), id)
+  if (ev) deps.store.appendTimer(ev)
+  return ev
+}
+
+/** The room's own pause or resume, counting active members except `leaving`. */
+const auto = (deps: RoomDeps, inactive: "away" | "idle" | "left", leaving?: Conn): Array<TimerEvent> => {
+  const active = deps.conns().filter((c) => c.id !== leaving?.id && c.member() && c.member()!.active !== false).length
+  const op = autoTimer(foldTimer(deps.store.timer()), active, now(deps), inactive)
+  const ev = op && stamp(deps, op, ROOM_ACTOR)
+  return ev ? [ev] : []
+}
+
+const timerToAll = (deps: RoomDeps, events: Array<TimerEvent>, except?: Conn) => {
+  if (events.length === 0) return
+  const text = JSON.stringify({ _tag: "Timer", events, now: now(deps) } satisfies ServerMessage)
+  for (const c of deps.conns()) if (c.id !== except?.id && c.member()) c.send(text)
 }
 
 export const handleMessage = async (deps: RoomDeps, conn: Conn, text: string): Promise<void> => {
@@ -85,6 +125,17 @@ export const handleMessage = async (deps: RoomDeps, conn: Conn, text: string): P
         if (c.member()?.actor === msg.to) send(c, { _tag: "Signal", from: me.actor, data: msg.data })
       }
       break
+    case "Timer": {
+      const ev = deps.store.timer().some((e) => e.id === msg.id) ? undefined : stamp(deps, msg.op, me.actor, msg.id)
+      const events = ev ? [ev] : []
+      send(conn, { _tag: "Timer", events, now: now(deps), ack: msg.id })
+      timerToAll(deps, events, conn)
+      break
+    }
+    case "Active":
+      conn.setMember({ ...me, active: msg.active })
+      timerToAll(deps, auto(deps, msg.reason ?? "away"))
+      break
   }
 }
 
@@ -101,15 +152,23 @@ const hello = async (deps: RoomDeps, conn: Conn, msg: Extract<ClientMessage, { _
     return send(conn, { _tag: "Error", reason: "Wrong invite secret" })
   }
   const peers = peersOf(deps.conns(), conn)
-  if (msg.peek) return send(conn, { _tag: "Welcome", puzzle: meta.puzzle, events: deps.store.events(), peers })
+  if (msg.peek) return send(conn, { _tag: "Welcome", puzzle: meta.puzzle, events: deps.store.events(), peers, timer: deps.store.timer(), now: now(deps) })
   if (deps.conns().filter((c) => c.member()).length >= (deps.maxMembers ?? 8)) {
     return send(conn, { _tag: "Error", reason: "Room is full" })
   }
   const fresh = deps.store.append(msg.events ?? [])
+  // A solo solve becoming a room brings its clock along; a room's own clock wins after that.
+  const timer: Array<TimerEvent> = []
+  if (msg.timer && deps.store.timer().length === 0) {
+    const seed = stamp(deps, { _tag: "Set", ...msg.timer }, msg.actor)
+    if (seed) timer.push(seed)
+  }
   const me = { actor: msg.actor, name: msg.name.slice(0, 40) }
-  conn.setMember(me)
-  send(conn, { _tag: "Welcome", puzzle: meta.puzzle, events: deps.store.events(), peers })
+  conn.setMember(msg.active === false ? { ...me, active: false } : me)
+  timer.push(...auto(deps, "left"))
+  send(conn, { _tag: "Welcome", puzzle: meta.puzzle, events: deps.store.events(), peers, timer: deps.store.timer(), now: now(deps) })
   if (fresh.length > 0) broadcast(deps, conn, { _tag: "Events", events: fresh })
+  timerToAll(deps, timer, conn)
   if (!peers.some((p) => p.actor === me.actor)) broadcast(deps, conn, { _tag: "PeerJoined", actor: me.actor, name: me.name })
 }
 
@@ -119,6 +178,7 @@ export const handleClose = (deps: RoomDeps, conn: Conn): void => {
   if (!me) return
   const stillHere = deps.conns().some((c) => c.id !== conn.id && c.member()?.actor === me.actor)
   if (!stillHere) broadcast(deps, conn, { _tag: "PeerLeft", actor: me.actor })
+  timerToAll(deps, auto(deps, "left", conn), conn)
 }
 
 export const sha256 = async (text: string): Promise<string> => {

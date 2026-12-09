@@ -1,11 +1,13 @@
 import { assert, describe, it } from "@effect/vitest"
-import { type ClientMessage, parseServerMessage, type ServerMessage, type SolveEvent } from "@variant-sudoku/core"
+import { type ClientMessage, foldTimer, parseServerMessage, ROOM_ACTOR, type ServerMessage, type SolveEvent, type TimerEvent, timerElapsed } from "@variant-sudoku/core"
 import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "../src/roomLogic"
 
 /** In-memory twin of the Durable Object: a store and a set of sockets. */
 const room = (id = "room00001") => {
   let meta: { secretHash: string; puzzle: unknown } | undefined
   const log: Array<SolveEvent> = []
+  const timer: Array<TimerEvent> = []
+  let clock = 1_000_000
   const store: RoomStore = {
     meta: () => meta,
     create: (secretHash, puzzle) => void (meta = { secretHash, puzzle }),
@@ -15,11 +17,13 @@ const room = (id = "room00001") => {
       log.push(...fresh)
       return fresh
     },
+    timer: () => [...timer],
+    appendTimer: (e) => void (timer.some((t) => t.id === e.id) || timer.push(e)),
   }
   const sockets = new Set<Conn & { inbox: Array<ServerMessage> }>()
   // Like the Durable Object, hand out fresh wrapper objects on every call:
   // logic must not rely on object identity of connections.
-  const deps: RoomDeps = { room: id, store, conns: () => [...sockets].map((s) => ({ ...s })), hash: sha256 }
+  const deps: RoomDeps = { room: id, store, conns: () => [...sockets].map((s) => ({ ...s })), hash: sha256, now: () => clock }
   const connect = () => {
     let member: Member | undefined
     const conn = {
@@ -41,7 +45,7 @@ const room = (id = "room00001") => {
       },
     }
   }
-  return { connect, log }
+  return { connect, log, timer, tick: (ms: number) => void (clock += ms), now: () => clock }
 }
 
 const ev = (t: number, actor: string, cell: number, digit: string): SolveEvent => ({
@@ -77,6 +81,57 @@ describe("room logic (Durable Object)", () => {
 
     b.leave()
     assert.deepStrictEqual(a.last("PeerLeft"), { _tag: "PeerLeft", actor: "bob" })
+  })
+
+  it("shares one clock: seeded by the creator, paused by anyone, paused by the room when everyone is away", async () => {
+    const r = room()
+    const hello = { _tag: "Hello", room: "room00001", secret: "secret0001" } as const
+    const a = r.connect()
+    await a.say({ ...hello, actor: "alice", name: "Alice", puzzle, timer: { elapsedMs: 30_000, running: true } })
+    const wa = a.last("Welcome")!
+    assert.strictEqual(timerElapsed(foldTimer(wa.timer!), wa.now!), 30_000)
+
+    r.tick(10_000)
+    const b = r.connect()
+    // Bob's own (stale) clock does not override the room's.
+    await b.say({ ...hello, actor: "bob", name: "Bob", timer: { elapsedMs: 999_000, running: false } })
+    const wb = b.last("Welcome")!
+    assert.strictEqual(timerElapsed(foldTimer(wb.timer!), wb.now!), 40_000)
+
+    await b.say({ _tag: "Timer", id: "bob-pause", op: { _tag: "Pause", reason: "user" } })
+    assert.strictEqual(b.last("Timer")?.ack, "bob-pause")
+    const paused = a.last("Timer")!
+    assert.isUndefined(paused.ack)
+    assert.deepStrictEqual(paused.events.map((e) => [e.id, e.actor]), [["bob-pause", "bob"]])
+    // A second pause changes nothing, but still gets its ack.
+    await a.say({ _tag: "Timer", id: "alice-pause", op: { _tag: "Pause", reason: "user" } })
+    assert.deepStrictEqual(a.last("Timer"), { _tag: "Timer", events: [], now: r.now(), ack: "alice-pause" })
+    await a.say({ _tag: "Timer", id: "alice-run", op: { _tag: "Run" } })
+
+    // One backgrounds: nothing. Both: the room pauses itself.
+    await a.say({ _tag: "Active", active: false, reason: "away" })
+    assert.isTrue(foldTimer(r.timer).running)
+    r.tick(1000)
+    await b.say({ _tag: "Active", active: false, reason: "away" })
+    assert.deepStrictEqual(foldTimer(r.timer).pausedBy, { actor: ROOM_ACTOR, reason: "away", at: r.now() })
+    // Back within 5 s: it resumes by itself.
+    r.tick(2000)
+    await a.say({ _tag: "Active", active: true })
+    assert.isTrue(foldTimer(r.timer).running)
+
+    // Everyone leaves: paused; someone rejoins later: running again.
+    // Alice leaves while Bob is still in the background: nobody active, so it pauses...
+    a.leave()
+    assert.strictEqual(foldTimer(r.timer).pausedBy?.reason, "left")
+    // ...and Bob coming back is like reopening the puzzle: it runs.
+    await b.say({ _tag: "Active", active: true })
+    assert.isTrue(foldTimer(r.timer).running)
+    b.leave()
+    assert.strictEqual(foldTimer(r.timer).pausedBy?.reason, "left")
+    r.tick(3_600_000)
+    const c = r.connect()
+    await c.say({ ...hello, actor: "alice", name: "Alice" })
+    assert.isTrue(foldTimer(c.last("Welcome")!.timer!).running)
   })
 
   it("peeks without joining, and rejects wrong secrets, unknown rooms and mismatched ids", async () => {

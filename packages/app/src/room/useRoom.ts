@@ -4,6 +4,10 @@
  * Keeps one WebSocket open while `invite` is set, reconnecting with backoff.
  * Every (re)connect sends Hello with this device's whole history, so edits
  * made while offline reach the room; the server drops duplicates.
+ *
+ * The shared clock rides along: Hello carries this device's clock (to seed a
+ * new room) and whether the app is active; Welcome and Timer carry the room's
+ * clock events and the server's time (see solve/useTimer.ts).
  */
 import {
   type ClientMessage,
@@ -14,13 +18,24 @@ import {
   roomSocketUrl,
   type ServerMessage,
   type SolveEvent,
+  type TimerEvent,
+  type TimerOp,
+  type TimerSeed,
 } from "@variant-sudoku/core"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 export type RoomStatus = "off" | "connecting" | "connected" | "reconnecting" | "error"
 
 export interface RoomHandlers {
-  readonly onWelcome?: (puzzle: Puzzle, events: ReadonlyArray<SolveEvent>, peers: ReadonlyArray<Peer>) => void
+  readonly onWelcome?: (
+    puzzle: Puzzle,
+    events: ReadonlyArray<SolveEvent>,
+    peers: ReadonlyArray<Peer>,
+    /** Undefined from servers without a shared clock. */
+    timer: ReadonlyArray<TimerEvent> | undefined,
+    now: number | undefined,
+  ) => void
+  readonly onTimer?: (events: ReadonlyArray<TimerEvent>, now: number, ack: string | undefined) => void
   readonly onEvents?: (events: ReadonlyArray<SolveEvent>) => void
   readonly onPresence?: (actor: string, selection: ReadonlyArray<number>, ping: number | null) => void
   readonly onSignal?: (from: string, data: unknown) => void
@@ -34,6 +49,10 @@ export interface RoomOptions extends RoomHandlers {
   readonly puzzle?: Puzzle
   /** This device's full history, sent on every (re)connect. */
   readonly history?: () => ReadonlyArray<SolveEvent>
+  /** This device's clock, to seed a room that has none yet. */
+  readonly timer?: () => TimerSeed | undefined
+  /** Whether the app is in the foreground and in use. */
+  readonly active?: () => boolean
   /** Look without joining (the join screen). */
   readonly peek?: boolean
   /** Change to force a fresh connection (Try again). */
@@ -49,9 +68,12 @@ export const useRoom = (options: RoomOptions) => {
   const latest = useRef(options)
   latest.current = options
 
-  const send = useCallback((msg: ClientMessage) => {
+  /** Send if connected; false when the message could not go out. */
+  const send = useCallback((msg: ClientMessage): boolean => {
     const ws = socket.current
-    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false
+    ws.send(JSON.stringify(msg))
+    return true
   }, [])
 
   const inviteKey = invite ? `${invite.server}|${invite.room}|${invite.secret}|${options.retryKey ?? 0}` : ""
@@ -79,6 +101,8 @@ export const useRoom = (options: RoomOptions) => {
           ...(o.puzzle ? { puzzle: o.puzzle } : {}),
           ...(o.history ? { events: [...o.history()] } : {}),
           ...(o.peek ? { peek: true } : {}),
+          ...(o.timer?.() ? { timer: o.timer()! } : {}),
+          ...(o.active && !o.active() ? { active: false } : {}),
         }
         ws.send(JSON.stringify(hello))
       }
@@ -96,7 +120,7 @@ export const useRoom = (options: RoomOptions) => {
             setStatus("connected")
             setError(undefined)
             setPeers(msg.peers.filter((p) => p.actor !== actor))
-            o.onWelcome?.(msg.puzzle as Puzzle, msg.events, msg.peers)
+            o.onWelcome?.(msg.puzzle as Puzzle, msg.events, msg.peers, msg.timer, msg.now)
             break
           case "Events":
             o.onEvents?.(msg.events)
@@ -113,6 +137,9 @@ export const useRoom = (options: RoomOptions) => {
             break
           case "Signal":
             o.onSignal?.(msg.from, msg.data)
+            break
+          case "Timer":
+            o.onTimer?.(msg.events, msg.now, msg.ack)
             break
           case "Error":
             setError(msg.reason)
@@ -155,6 +182,11 @@ export const useRoom = (options: RoomOptions) => {
       [send],
     ),
     sendSignal: useCallback((to: string, data: unknown) => send({ _tag: "Signal", to, data }), [send]),
+    sendTimer: useCallback((id: string, op: TimerOp) => send({ _tag: "Timer", id, op }), [send]),
+    sendActive: useCallback(
+      (active: boolean, reason?: "away" | "idle") => send({ _tag: "Active", active, ...(reason ? { reason } : {}) }),
+      [send],
+    ),
   }
 }
 
