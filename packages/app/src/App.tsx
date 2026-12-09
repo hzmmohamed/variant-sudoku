@@ -19,6 +19,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 import { JoinScreen } from "./collab/JoinScreen"
 import { baseContext, flushFeedback } from "./feedback"
 import { LibraryScreen } from "./LibraryScreen"
+import { fetchPuzzleText } from "./puzzleFetch"
 import { IntroScreen } from "./onboarding/IntroScreen"
 import { thermalDrift } from "./puzzles/thermalDrift"
 import { useSettings } from "./settings"
@@ -47,12 +48,6 @@ const fresh = (puzzle: Puzzle): SavedPuzzle => {
   const now = Date.now()
   return { id: puzzleId(puzzle), puzzle, events: [], createdAt: now, updatedAt: now, filled: puzzle.givens.length, solved: false }
 }
-
-const fetchText = (url: string) =>
-  Effect.tryPromise({
-    try: async () => (await fetch(url)).text(),
-    catch: (cause) => new Error(String(cause)),
-  })
 
 export default function App() {
   return (
@@ -127,9 +122,12 @@ function Shell() {
       const invite = parseInvite(target)
       if (invite) return setRoute({ _tag: "Join", invite })
       if (/sudokupad\.app|f-puzzles\.com|svencodes\.com|crackingthecryptic\.com/.test(target)) {
-        void Effect.runPromise(Effect.result(loadPuzzle(target, fetchText))).then((r) => {
+        void Effect.runPromise(Effect.result(loadPuzzle(target, fetchPuzzleText))).then((r) => {
           if (r._tag === "Success") void openPuzzle(r.success)
-          else snack.show({ text: "That link doesn't hold a puzzle we can read." })
+          else {
+            const e = r.failure
+            snack.show({ text: "_tag" in e && e._tag === "ImportError" ? "That link doesn't hold a puzzle we can read." : e.message })
+          }
         })
       }
     },
