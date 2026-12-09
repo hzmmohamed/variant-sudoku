@@ -10,6 +10,7 @@
  */
 import {
   type CellIndex,
+  cellsWithDigit,
   type CellView,
   type InputMode,
   inverseOps,
@@ -22,6 +23,7 @@ import {
   type SolveEvent,
   type SolveOp,
   SolveState,
+  smartSelect,
 } from "@variant-sudoku/core"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
@@ -211,8 +213,14 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
 
   /** Long-press a digit key: select every cell that shows it. */
   const selectDigit = useCallback(
-    (digit: string) => setSelection(view.flatMap((c, i) => (c.value === digit ? [i] : []))),
+    (digit: string) => setSelection(cellsWithDigit(view, digit)),
     [view],
+  )
+
+  /** Long-press a cell: select the cells like it, for the current tool (design/long-press). */
+  const smartSelectAt = useCallback(
+    (cell: CellIndex) => setSelection(smartSelect(view, cell, inputMode).cells),
+    [view, inputMode],
   )
 
   const history = useCallback(() => state.history(), [state])
@@ -239,6 +247,7 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     drawPen,
     erasePen,
     selectDigit,
+    smartSelectAt,
     applyRemote,
     history,
     /** Commit ops as one undoable step (e.g. Start over). */

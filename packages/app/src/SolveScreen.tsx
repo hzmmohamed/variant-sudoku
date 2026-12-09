@@ -23,7 +23,7 @@
  * - Solved: input locks, an ink ring crosses the board, the pad gives way to
  *   the Solved panel. The story is reachable only after solving.
  * - Together: edits sync through the room server, the partner's selection is
- *   a dashed outline, holding a cell pings it, their digits flash (4A), and a
+ *   a dashed outline, a two-finger tap pings a cell, their digits flash (4A), and a
  *   P2P call runs alongside.
  */
 import { type CellIndex, type Feedback, type Invite, isSolved, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent } from "@variant-sudoku/core"
@@ -255,6 +255,14 @@ export function SolveScreen(props: Props) {
       room.sendPresence(solve.selection, cell)
     },
     [room, solve.selection, showPing],
+  )
+
+  const longPress = useCallback(
+    (cell: CellIndex) => {
+      solve.smartSelectAt(cell)
+      if (settings.haptics && Platform.OS !== "web") void Haptics.selectionAsync()
+    },
+    [solve.smartSelectAt, settings.haptics],
   )
 
   // The call is opt-in: the room never touches the mic until "Join the call".
@@ -495,7 +503,8 @@ export function SolveScreen(props: Props) {
           : {
               onSelect: solve.setSelection,
               onPaint: solve.paintChain,
-              onPing: ping,
+              onLongPress: longPress,
+              ...(peer ? { onPing: ping } : {}),
               onPen: solve.drawPen,
               onErasePen: solve.erasePen,
             })}
