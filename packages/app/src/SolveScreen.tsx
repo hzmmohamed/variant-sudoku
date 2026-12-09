@@ -60,8 +60,6 @@ interface Props {
   readonly saved: SavedPuzzle
   readonly theme: Theme
   readonly settings: Settings
-  /** Joined through an invite: start the call with the mic on or muted. */
-  readonly joinWithMic?: boolean
   readonly onSave: (saved: SavedPuzzle) => void
   readonly onBack: () => void
   readonly onStory: (saved: SavedPuzzle) => void
@@ -80,7 +78,7 @@ const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | undefined
 
 export function SolveScreen(props: Props) {
-  const { saved: initial, theme, settings, joinWithMic, onSave, onBack, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen } = props
+  const { saved: initial, theme, settings, onSave, onBack, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
@@ -255,20 +253,27 @@ export function SolveScreen(props: Props) {
     [room, solve.selection, showPing],
   )
 
-  const [inCall, setInCall] = useState(true)
+  // The call is opt-in: the room never touches the mic until "Join the call".
+  const [inCall, setInCall] = useState(false)
   const call = useCall({
     actor: settings.actor,
     peer: peer?.actor,
-    enabled: inCall && room.status === "connected",
+    connected: room.status === "connected",
+    inCall: inCall && !!invite,
     sendSignal: room.sendSignal,
     ...(invite ? { server: invite.server } : {}),
   })
-  callSignal.current = (from, data) => void call.handleSignal(from, data as never)
+  callSignal.current = (from, data) => void call.handleSignal(from, data)
+  // The partner started the call: offer it once, never join for you.
+  const partnerWasInCall = useRef(false)
   useEffect(() => {
-    if (joinWithMic === false) call.setMuted(true)
-    // first mount only
+    if (call.peerInCall && !partnerWasInCall.current && !inCall) {
+      snack.show({ text: `${peer?.name || "Your partner"} started a call.`, action: { label: "Join", onPress: () => setInCall(true) } })
+    }
+    partnerWasInCall.current = call.peerInCall
+    // snack is stable; peer name is read at the moment
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [call.peerInCall])
 
   // --- the solved moment ---------------------------------------------------
   const ring = useSharedValue(0)
@@ -379,6 +384,7 @@ export function SolveScreen(props: Props) {
     setSheet("invite")
   }
   const leaveRoom = () => {
+    setInCall(false)
     setInvite(undefined)
     timer.leaveRoom()
     persist({ invite: undefined })
@@ -617,7 +623,7 @@ export function SolveScreen(props: Props) {
             { title: "What a tap writes", body: "Pick a mode: digit, corner or centre marks, colour, or pen. It stays until you change it. Undo and redo sit by the digits.", target: tipRects.tools },
             { title: "Drag to select", body: "Drag across cells to select several, then tap a digit. Hold a digit key to select every cell with that digit. Hold a cell to point it out to your partner.", target: tipRects.board, radius: 4 },
             ...(tablet || !tipRects.title ? [] : [{ title: "The rules live here", body: "Tap the title for the setter's rules at any time. They open over the tools, never the board.", target: tipRects.title, radius: 8 }]),
-            { title: "Solve together", body: invite ? "Your call and your partner live here: mute, video, and who's on the board." : "Invite sends a link. Your friend joins this board and a voice call.", target: tipRects.invite, radius: 16 },
+            { title: "Solve together", body: invite ? "Your partner lives here, and the voice call when you want one: join, mute, leave." : "Invite sends a link. Your friend joins this board; a voice call is there if you want it.", target: tipRects.invite, radius: 16 },
           ]}
         />
       )}
@@ -645,6 +651,7 @@ export function SolveScreen(props: Props) {
         inCall={inCall}
         peers={room.peers}
         onJoinCall={() => setInCall(true)}
+        onLeaveCall={() => setInCall(false)}
         onInvite={() => {
           setSheet(undefined)
           setTimeout(() => setSheet("invite"), 160)
