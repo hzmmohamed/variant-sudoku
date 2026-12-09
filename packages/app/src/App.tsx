@@ -17,7 +17,7 @@ import * as Linking from "expo-linking"
 import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Platform, useColorScheme } from "react-native"
+import { Platform, useColorScheme, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaProvider } from "react-native-safe-area-context"
@@ -241,6 +241,8 @@ function Shell() {
       {route._tag === "Library" && !settings.introSeen ? (
         <IntroScreen theme={theme} demo={thermalDrift} onDone={() => update({ introSeen: true })} />
       ) : route._tag === "Solve" ? (
+        // Paper behind the solve screen while a board flies onto it.
+        <View style={{ flex: 1, backgroundColor: theme.bg }}>
         <Animated.View style={[{ flex: 1 }, solveStyle]}>
         <SolveScreen
           key={route.saved.id + (route.saved.invite?.room ?? "")}
@@ -258,6 +260,7 @@ function Shell() {
           onBoardLayout={flight?.dir === "in" && !flight.to ? flyTo("in", route.saved.id) : undefined}
         />
         </Animated.View>
+        </View>
       ) : route._tag === "Story" ? (
         <StoryScreen saved={route.saved} theme={theme} me={settings.actor} onBack={() => setRoute(route.back)} />
       ) : route._tag === "Join" ? (
