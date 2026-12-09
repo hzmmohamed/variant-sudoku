@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import {
   autoTimer,
-  AWAY_GRACE_MS,
+  AUTO_RESUME_GRACE_MS,
   EMPTY_TIMER,
   foldTimer,
   parseClientMessage,
@@ -130,8 +130,8 @@ describe("automatic pause and resume", () => {
   })
 
   it("resumes after a short trip away or a rejoin, but not after idling or a person's pause", () => {
-    assert.deepStrictEqual(autoTimer(pausedByRoom("away"), 1, 10_000 + AWAY_GRACE_MS - 1), run)
-    assert.isUndefined(autoTimer(pausedByRoom("away"), 1, 10_000 + AWAY_GRACE_MS))
+    assert.deepStrictEqual(autoTimer(pausedByRoom("away"), 1, 10_000 + AUTO_RESUME_GRACE_MS - 1), run)
+    assert.isUndefined(autoTimer(pausedByRoom("away"), 1, 10_000 + AUTO_RESUME_GRACE_MS))
     assert.deepStrictEqual(autoTimer(pausedByRoom("left"), 1, 10_000_000), run)
     assert.isUndefined(autoTimer(pausedByRoom("idle"), 1, 10_001))
     assert.isUndefined(autoTimer(foldTimer([e("a", 0, run), e("b", 1, pause(), "bob")]), 2, 2))

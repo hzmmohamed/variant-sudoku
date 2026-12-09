@@ -47,7 +47,7 @@ export type TimerEvent = typeof TimerEvent.Type
 /** Actor of the pauses and resumes the room makes by itself. */
 export const ROOM_ACTOR = "room"
 /** Back within this long after everyone stepped away: the clock resumes by itself. */
-export const AWAY_GRACE_MS = 5000
+export const AUTO_RESUME_GRACE_MS = 5000
 
 export interface TimerState {
   /** Any event at all: the clock has started at some point. */
@@ -127,7 +127,7 @@ export const autoTimer = (s: TimerState, activeMembers: number, now: number, ina
   if (activeMembers === 0) return s.running ? { _tag: "Pause", reason: inactive } : undefined
   const p = s.pausedBy
   if (s.running || !p || p.actor !== ROOM_ACTOR) return undefined
-  if (p.reason === "left" || (p.reason === "away" && now - p.at < AWAY_GRACE_MS)) return { _tag: "Run" }
+  if (p.reason === "left" || (p.reason === "away" && now - p.at < AUTO_RESUME_GRACE_MS)) return { _tag: "Run" }
   return undefined
 }
 

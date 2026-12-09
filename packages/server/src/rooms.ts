@@ -52,6 +52,7 @@ interface RoomState {
   readonly timer: Array<TimerEvent>
   readonly members: Map<Member, { actor: string; name: string; active: boolean }>
   /** Members gone for now (away or reconnecting), not yet announced as left. */
+  departures: Departures
   lastActive: number
   dirty: boolean
 }
