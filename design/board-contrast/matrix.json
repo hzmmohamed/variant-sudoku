@@ -2594,6 +2594,224 @@
       "pass": false
      }
     ],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "renban line",
+      "fgHex": "#1C1A17",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 6.53441156362898,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "renban line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 2.622212078603573,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "renban line",
+      "fgHex": "#C4572F",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 1.6633575459448096,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "renban line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 2.622212078603573,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "renban line",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 2.622212078603573,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "renban line",
+      "fgHex": "#5D5850",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 2.6546814724876437,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 4 + selected",
+      "fgHex": "#F3CF55",
+      "bgHex": "#D6D77A",
+      "need": "graphic",
+      "ratio": 1.0004913431179037,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "renban line",
+      "fgHex": "#C4572F",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.6633575459448096,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "renban line",
+      "fgHex": "#4B5E99",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 2.352040355137409,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "renban line",
+      "fgHex": "#CB594C",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.5580539564657687,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "renban line",
+      "fgHex": "#C4572F",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.6633575459448096,
+      "pass": false
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 6",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 8.824423599781506,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "colour 6",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 8.824423599781506,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 1 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#E1CE93",
+      "need": "graphic",
+      "ratio": 1.0020710219428755,
+      "pass": false
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 6",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.3131378520866228,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 9",
+      "fgHex": "#67F067",
+      "bgHex": "#E3D3A6",
+      "need": "graphic",
+      "ratio": 1.0072222505479955,
+      "pass": false
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 6",
+      "fgHex": "#F067F0",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 1.3504542090521054,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 7",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#F0ABCB",
+      "need": "graphic",
+      "ratio": 1.0131424310933563,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 5",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#9FCBE3",
+      "need": "graphic",
+      "ratio": 1.00717376905139,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 6",
+      "fgHex": "#000000",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 10.67318824742996,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 6",
+      "fgHex": "#000000",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 10.67318824742996,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#BDB6A8",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 2.015282858454054,
+      "pass": false
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 21,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5168,6 +5386,224 @@
       "pass": false
      }
     ],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "whisper line",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#67F067",
+      "need": "large",
+      "ratio": 1.207140671810864,
+      "pass": false
+     },
+     {
+      "fg": "entered digit",
+      "bg": "palindrome line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0C0",
+      "need": "large",
+      "ratio": 1.1537530663804,
+      "pass": false
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "renban line",
+      "fgHex": "#E38B67",
+      "bgHex": "#F067F0",
+      "need": "large",
+      "ratio": 1.0318437984506863,
+      "pass": false
+     },
+     {
+      "fg": "corner mark",
+      "bg": "palindrome line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 1.1537530663804,
+      "pass": false
+     },
+     {
+      "fg": "centre mark",
+      "bg": "palindrome line",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#C0C0C0",
+      "need": "text",
+      "ratio": 1.1537530663804,
+      "pass": false
+     },
+     {
+      "fg": "colour order number",
+      "bg": "renban line",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#F067F0",
+      "need": "text",
+      "ratio": 1.1913719077905143,
+      "pass": false
+     },
+     {
+      "fg": "selection outline",
+      "bg": "colour 3 + selected",
+      "fgHex": "#8A7420",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.130549988317741,
+      "pass": false
+     },
+     {
+      "fg": "partner outline",
+      "bg": "renban line",
+      "fgHex": "#E38B67",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.0318437984506863,
+      "pass": false
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "palindrome line",
+      "fgHex": "#95B8DD",
+      "bgHex": "#C0C0C0",
+      "need": "graphic",
+      "ratio": 1.1340220110304862,
+      "pass": false
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "renban line",
+      "fgHex": "#E5867C",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.0163578276617504,
+      "pass": false
+     },
+     {
+      "fg": "ping ring",
+      "bg": "renban line",
+      "fgHex": "#E38B67",
+      "bgHex": "#F067F0",
+      "need": "graphic",
+      "ratio": 1.0318437984506863,
+      "pass": false
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 4.224035168608451,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "colour 3 + selected",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 4.224035168608451,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 3 + selected",
+      "fgHex": "#CFCFCF",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 3.313047377145323,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 3 + selected",
+      "fgHex": "#A1A1A1",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.997777537471853,
+      "pass": false
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#67F067",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 3.499207066125826,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#F067F0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 1.9425740516918726,
+      "pass": false
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C0C0C0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.8369764412688796,
+      "pass": false
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 2.9591583579906118,
+      "pass": false
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 1.2774292812742065,
+      "pass": false
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 1.2774292812742065,
+      "pass": false
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#4A463F",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 1.7527459656750368,
+      "pass": false
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 1.2774292812742065,
+      "pass": false
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5252,6 +5688,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#B3261E",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.536488984854359,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#5D5850",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 7.053706857518743,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#A87A00",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.854074023310097,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 2",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 6.3456262888381545,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#48A848",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.01283807801325,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#E161E1",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0005844535390156,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#9191B6",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0304832723385315,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#9A9489",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.012395873981103,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 21,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5334,6 +5997,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#F08A7E",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.764927276452647,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.37097256973406,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#C9A93A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.217453103088821,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 4",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.1922787694134995,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#67F067",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 11.144728657335113,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#F067F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.186961872723743,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 9.424711464818703,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#6C6963",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.0048079401111107,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 16.43926619487928,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5418,6 +6308,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#B3261E",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.536488984854359,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#5D5850",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 7.053706857518743,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#A87A00",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.854074023310097,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 2 + same digit",
+      "fgHex": "#1C1A17",
+      "bgHex": "#E0BFC3",
+      "need": "graphic",
+      "ratio": 10.260231337333455,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#48A848",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.01283807801325,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#E161E1",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0005844535390156,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#9191B6",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0304832723385315,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#9A9489",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.012395873981103,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 21,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5500,6 +6617,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#F08A7E",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.764927276452647,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.37097256973406,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#C9A93A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.217453103088821,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#756019",
+      "need": "graphic",
+      "ratio": 4.990633289006938,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#67F067",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 11.144728657335113,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#F067F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.186961872723743,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 9.424711464818703,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#6C6963",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.0048079401111107,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 16.43926619487928,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5584,6 +6928,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#B3261E",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.536488984854359,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#5D5850",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 7.053706857518743,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#A87A00",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.854074023310097,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 6",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C3B0E6",
+      "need": "graphic",
+      "ratio": 8.824423599781506,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#48A848",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.01283807801325,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#E161E1",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0005844535390156,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#9191B6",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0304832723385315,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#9A9489",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.012395873981103,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 21,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5666,6 +7237,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#F08A7E",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.764927276452647,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.37097256973406,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#C9A93A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.217453103088821,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 3 + selected",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#816B29",
+      "need": "graphic",
+      "ratio": 4.224035168608451,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#67F067",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 11.144728657335113,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#F067F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.186961872723743,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 9.424711464818703,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#6C6963",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.0048079401111107,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 16.43926619487928,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5750,6 +7548,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#B3261E",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.536488984854359,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#5D5850",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 7.053706857518743,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#A87A00",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.854074023310097,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 2",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 6.3456262888381545,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#48A848",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.01283807801325,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#E161E1",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0005844535390156,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#949494",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0334698257384747,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#9191B6",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.0304832723385315,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 21,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#9A9489",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.012395873981103,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 21,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5832,6 +7857,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#F08A7E",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.764927276452647,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.37097256973406,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#C9A93A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.217453103088821,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 4",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.1922787694134995,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "empty",
+      "fgHex": "#67F067",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 11.144728657335113,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "empty",
+      "fgHex": "#F067F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.186961872723743,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "empty",
+      "fgHex": "#6A6A6A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.039361531848073,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "empty",
+      "fgHex": "#C0C0F0",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 9.424711464818703,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 16.43926619487928,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#6C6963",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.0048079401111107,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 16.43926619487928,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5916,6 +8168,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#B3261E",
+      "bgHex": "#FFFFFF",
+      "need": "large",
+      "ratio": 6.536488984854359,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#5D5850",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 7.053706857518743,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#A87A00",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.854074023310097,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#2E5C8A",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 6.967433009347825,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#C4572F",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 4.419677708957628,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 2",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 6.3456262888381545,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "colour 2",
+      "fgHex": "#1C1A17",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 6.3456262888381545,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 2",
+      "fgHex": "#4E4E4E",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 3.0411880336545165,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 2",
+      "fgHex": "#4E4E4E",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 3.0411880336545165,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 2",
+      "fgHex": "#265926",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 3.0224503743775797,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 2",
+      "fgHex": "#783378",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 3.017691708679792,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 2",
+      "fgHex": "#4E4E4E",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 3.0411880336545165,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 2",
+      "fgHex": "#4D4D61",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 3.010161133107287,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 2",
+      "fgHex": "#000000",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 7.675069443661673,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 2",
+      "fgHex": "#000000",
+      "bgHex": "#C59080",
+      "need": "graphic",
+      "ratio": 7.675069443661673,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#9A9489",
+      "bgHex": "#FFFFFF",
+      "need": "graphic",
+      "ratio": 3.012395873981103,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#1C1A17",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 17.362468580092163,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#000000",
+      "bgHex": "#FFFFFF",
+      "need": "text",
+      "ratio": 21,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
@@ -5998,6 +8477,233 @@
     },
     "pairs": 735,
     "failures": [],
+    "worst": [
+     {
+      "fg": "given digit",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "entered digit",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner's digit",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "conflicting digit",
+      "bg": "empty",
+      "fgHex": "#F08A7E",
+      "bgHex": "#211F1C",
+      "need": "large",
+      "ratio": 6.764927276452647,
+      "pass": true
+     },
+     {
+      "fg": "corner mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "centre mark",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "colour order number",
+      "bg": "empty",
+      "fgHex": "#B3ADA2",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 7.37097256973406,
+      "pass": true
+     },
+     {
+      "fg": "selection outline",
+      "bg": "empty",
+      "fgHex": "#C9A93A",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.217453103088821,
+      "pass": true
+     },
+     {
+      "fg": "partner outline",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "your pen stroke",
+      "bg": "empty",
+      "fgHex": "#8DB7E2",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 7.831459701076466,
+      "pass": true
+     },
+     {
+      "fg": "partner pen stroke",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "ping ring",
+      "bg": "empty",
+      "fgHex": "#E38B67",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 6.383978239620839,
+      "pass": true
+     },
+     {
+      "fg": "thick grid line",
+      "bg": "colour 4",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.1922787694134995,
+      "pass": true
+     },
+     {
+      "fg": "cage outline",
+      "bg": "colour 4",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.1922787694134995,
+      "pass": true
+     },
+     {
+      "fg": "thermo",
+      "bg": "colour 4",
+      "fgHex": "#E2E2E2",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.0111521887819523,
+      "pass": true
+     },
+     {
+      "fg": "arrow line and circle",
+      "bg": "colour 4",
+      "fgHex": "#E2E2E2",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.0111521887819523,
+      "pass": true
+     },
+     {
+      "fg": "whisper line",
+      "bg": "colour 4",
+      "fgHex": "#9FF69F",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.0012409649738894,
+      "pass": true
+     },
+     {
+      "fg": "renban line",
+      "bg": "colour 4",
+      "fgHex": "#FBD7FB",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.0119951856224745,
+      "pass": true
+     },
+     {
+      "fg": "palindrome line",
+      "bg": "colour 4",
+      "fgHex": "#E2E2E2",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.0111521887819523,
+      "pass": true
+     },
+     {
+      "fg": "between line",
+      "bg": "colour 4",
+      "fgHex": "#E0E0F8",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.0068227640609693,
+      "pass": true
+     },
+     {
+      "fg": "black dot",
+      "bg": "colour 4",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.900819506361101,
+      "pass": true
+     },
+     {
+      "fg": "white dot outline",
+      "bg": "colour 4",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#7E8467",
+      "need": "graphic",
+      "ratio": 3.900819506361101,
+      "pass": true
+     },
+     {
+      "fg": "thin grid line",
+      "bg": "empty",
+      "fgHex": "#6C6963",
+      "bgHex": "#211F1C",
+      "need": "graphic",
+      "ratio": 3.0048079401111107,
+      "pass": true
+     },
+     {
+      "fg": "cage sum",
+      "bg": "empty",
+      "fgHex": "#ECE8E0",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 13.453255238565296,
+      "pass": true
+     },
+     {
+      "fg": "setter clue text",
+      "bg": "empty",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#211F1C",
+      "need": "text",
+      "ratio": 16.43926619487928,
+      "pass": true
+     }
+    ],
     "cvd": [
      {
       "vision": "normal",
