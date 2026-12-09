@@ -8,6 +8,7 @@
  */
 import { Schema } from "effect"
 import { SolveEvent } from "./board"
+import { TimerEvent, TimerOp, TimerSeed } from "./timer"
 
 const Peer = Schema.Struct({ actor: Schema.String, name: Schema.String })
 export type Peer = typeof Peer.Type
@@ -23,12 +24,20 @@ export const ClientMessage = Schema.Union([
     events: Schema.optional(Schema.Array(SolveEvent)),
     /** Only look (join screen): get the Welcome without becoming a member. */
     peek: Schema.optional(Schema.Boolean),
+    /** This device's clock, used only to seed a room that has none yet (a solo solve becoming a room). */
+    timer: Schema.optional(TimerSeed),
+    /** Whether the app is in the foreground and in use; absent means yes. */
+    active: Schema.optional(Schema.Boolean),
   }),
   Schema.TaggedStruct("Events", { events: Schema.Array(SolveEvent) }),
   /** Ephemeral: what this member has selected, and an optional ping. */
   Schema.TaggedStruct("Presence", { selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   /** WebRTC signalling for the call, relayed as-is to one member. */
   Schema.TaggedStruct("Signal", { to: Schema.String, data: Schema.Unknown }),
+  /** Start, pause, resume or reset the shared clock; the server stamps the time. */
+  Schema.TaggedStruct("Timer", { id: Schema.String, op: TimerOp }),
+  /** The app went to the background or quiet ("away" / "idle"), or came back. */
+  Schema.TaggedStruct("Active", { active: Schema.Boolean, reason: Schema.optional(Schema.Literals(["away", "idle"])) }),
 ])
 export type ClientMessage = typeof ClientMessage.Type
 
@@ -37,6 +46,10 @@ export const ServerMessage = Schema.Union([
     puzzle: Schema.Unknown,
     events: Schema.Array(SolveEvent),
     peers: Schema.Array(Peer),
+    /** The shared clock's events; absent from servers that predate it. */
+    timer: Schema.optional(Schema.Array(TimerEvent)),
+    /** The server's clock (ms) when sent, so the client can measure its offset. */
+    now: Schema.optional(Schema.Number),
   }),
   Schema.TaggedStruct("Events", { events: Schema.Array(SolveEvent) }),
   Schema.TaggedStruct("PeerJoined", { actor: Schema.String, name: Schema.String }),
@@ -44,6 +57,11 @@ export const ServerMessage = Schema.Union([
   Schema.TaggedStruct("Presence", { actor: Schema.String, selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   Schema.TaggedStruct("Signal", { from: Schema.String, data: Schema.Unknown }),
   Schema.TaggedStruct("Error", { reason: Schema.String }),
+  /**
+   * New clock events, sent to every member. The member who asked also gets
+   * `ack` (its request id), even when the request changed nothing.
+   */
+  Schema.TaggedStruct("Timer", { events: Schema.Array(TimerEvent), now: Schema.Number, ack: Schema.optional(Schema.String) }),
 ])
 export type ServerMessage = typeof ServerMessage.Type
 
