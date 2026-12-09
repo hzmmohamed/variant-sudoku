@@ -1,4 +1,4 @@
-import type { Invite, Puzzle, SolveEvent } from "@variant-sudoku/core"
+import type { CellIndex, Invite, Puzzle, SolveEvent } from "@variant-sudoku/core"
 
 /**
  * A puzzle in the library, with everything written on it.
@@ -21,6 +21,8 @@ export interface SavedPuzzle {
   readonly invite?: Invite
   /** The rules were shown once (first open opens them with "Start solving"). */
   readonly rulesSeen?: boolean
+  /** Cells selected when you last left the board (the library lights them). */
+  readonly lastSelection?: ReadonlyArray<CellIndex>
   /** Partner names seen in the room, for the solved panel and story. */
   readonly partnerNames?: Readonly<Record<string, string>>
 }
@@ -42,6 +44,8 @@ export interface Settings {
   readonly introSeen?: boolean
   /** The first-puzzle tips were shown. */
   readonly tipsSeen?: boolean
+  /** The puzzle on screen, so the app reopens on it after being closed (design/progress-trust, 4). */
+  readonly openPuzzle?: string | undefined
   /** Feedback that couldn't be sent yet (retried on start). */
   readonly pendingFeedback?: ReadonlyArray<string>
 }

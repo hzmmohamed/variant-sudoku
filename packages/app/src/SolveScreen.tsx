@@ -33,6 +33,7 @@ import type { CardData } from "./share/ShareCard"
 import { FeedbackSheet } from "./sheets/FeedbackSheet"
 import { InviteSheet } from "./sheets/InviteSheet"
 import { type Rect, Tips } from "./onboarding/Tips"
+import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock, PauseCover } from "./solve/PauseCover"
@@ -53,7 +54,10 @@ interface Props {
   /** Joined through an invite: start the call with the mic on or muted. */
   readonly joinWithMic?: boolean
   readonly onSave: (saved: SavedPuzzle) => void
-  readonly onBack: () => void
+  /** Leave for the library; `board` is where the board was, in window coordinates, for the flight into its card. */
+  readonly onBack: (board?: BoardRect) => void
+  /** Where the board sits, in window coordinates, once laid out (a board flying in from the library lands there). */
+  readonly onBoardLayout?: ((board: BoardRect) => void) | undefined
   readonly onStory: (saved: SavedPuzzle) => void
   readonly onOpenSettings: () => void
   readonly onName: (name: string) => void
@@ -70,7 +74,7 @@ const PEEK = 40
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | undefined
 
 export function SolveScreen(props: Props) {
-  const { saved: initial, theme, settings, joinWithMic, onSave, onBack, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen } = props
+  const { saved: initial, theme, settings, joinWithMic, onSave, onBack: leaveTo, onBoardLayout, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
@@ -284,6 +288,13 @@ export function SolveScreen(props: Props) {
 
   // --- first-puzzle tips (design/onboarding, 1C) ------------------------------------
   const boardRef = useRef<HostInstance>(null)
+  // Leaving saves where you were (the library lights it), then hands over where the board sits.
+  const onBack = () => {
+    persist({ lastSelection: solve.selection })
+    const el = boardRef.current
+    if (!el || paused) return leaveTo()
+    el.measureInWindow((x, y, w) => leaveTo(w > 0 ? { x, y, size: w } : undefined))
+  }
   const toolsRef = useRef<HostInstance>(null)
   const inviteRef = useRef<HostInstance>(null)
   const [tipRects, setTipRects] = useState<{ tools?: Rect; board?: Rect; invite?: Rect } | undefined>()
@@ -526,7 +537,13 @@ export function SolveScreen(props: Props) {
         </View>
 
         <View style={{ flexDirection: tablet ? "row" : "column", gap: 16, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
-          <View ref={boardRef} collapsable={false}>{board}</View>
+          <View
+            ref={boardRef}
+            collapsable={false}
+            onLayout={onBoardLayout ? () => boardRef.current?.measureInWindow((x, y, w) => w > 0 && onBoardLayout({ x, y, size: w })) : undefined}
+          >
+            {board}
+          </View>
           <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : PEEK + insets.bottom + 8 }}>
             {tablet && (
               <ScrollView style={{ maxHeight: 260, marginBottom: 12 }} contentContainerStyle={{ paddingBottom: 8 }}>
