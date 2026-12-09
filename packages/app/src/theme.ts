@@ -29,6 +29,8 @@ export interface Theme {
   readonly sameDigit: string
   readonly me: string
   readonly partner: string
+  /** Pairs-and-triples highlight and hint outlines (design/hints): always drawn cased by the surface. */
+  readonly hint: string
   /** Solver colour palette, index 1–9 (index 0 unused). */
   readonly colours: ReadonlyArray<string>
 }
@@ -52,6 +54,7 @@ export const light: Theme = {
   sameDigit: "#A9C8E8",
   me: "#2E5C8A",
   partner: "#AF4D2A",
+  hint: "#5B2C9E",
   colours: ["", "#E8E8E8", "#C59080", "#F0CD6F", "#B9FAAE", "#6CD5FF", "#A598B1", "#EB9ED1", "#B7D6CD", "#C9B78F"],
 }
 
@@ -74,5 +77,6 @@ export const dark: Theme = {
   sameDigit: "#3A5F86",
   me: "#8DB7E2",
   partner: "#E38B67",
+  hint: "#D2B8FF",
   colours: ["", "#6F6D67", "#4F3E35", "#805F00", "#7E8467", "#087BA6", "#654590", "#6F2B62", "#366049", "#9B7C1E"],
 }

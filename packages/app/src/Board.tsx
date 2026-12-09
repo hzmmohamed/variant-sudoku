@@ -21,7 +21,7 @@
  * - Pen mode: dragging draws a stroke from cell centre to cell centre;
  *   tapping a stroke erases it.
  */
-import type { BoxShape, CellIndex, CellView, InputMode, LineShape, PenPoint, PenStroke, Point, Puzzle } from "@variant-sudoku/core"
+import type { BoxShape, CellIndex, CellView, InputMode, LineShape, MarkSubset, PenPoint, PenStroke, Point, Puzzle } from "@variant-sudoku/core"
 import { extendPenStroke } from "@variant-sudoku/core"
 import { boxColours, cageColours, FIXED_RENDER, lineColours } from "@variant-sudoku/core"
 import {
@@ -32,6 +32,7 @@ import {
   Oval,
   Path,
   Rect,
+  RoundedRect,
   Skia,
   type SkFont,
   type SkPath,
@@ -68,6 +69,8 @@ export interface BoardProps {
   readonly pings?: ReadonlyArray<CellIndex>
   /** Cells whose digit was just written by the partner (shown in their colour, decision 4A). */
   readonly flash?: ReadonlySet<CellIndex>
+  /** Pairs and triples to highlight in the centre marks (design/hints 1A capsules). */
+  readonly subsets?: ReadonlyArray<MarkSubset>
   readonly onSelect?: (cells: Array<CellIndex>) => void
   readonly onPaint?: (cell: CellIndex) => void
   /** Held still on a cell: smart select. */
@@ -329,6 +332,7 @@ export function BoardLayers(props: BoardLayersProps) {
         {staticLayer.over}
         {fonts && boxTexts(puzzle, cell, fonts.centre, theme)}
       </Group>
+      {fonts && props.subsets && <Capsules subsets={props.subsets} view={view} cols={puzzle.cols} cell={cell} font={fonts.centre} theme={theme} />}
       {fonts &&
         view.map((c, i) => {
           const { x, y } = at(i)
@@ -395,6 +399,34 @@ export function BoardLayers(props: BoardLayersProps) {
       })}
       {ring && <SolvedRing ring={ring} cols={puzzle.cols} cell={cell} color={theme.me} />}
     </Group>
+  )
+}
+
+/**
+ * A paper capsule with a hint-coloured edge around the centre marks of every
+ * cell in a pair (solid) or triple (dashed). Cased by the surface, so it reads
+ * on any fill; the marks drawn over it sit on paper.
+ */
+function Capsules({ subsets, view, cols, cell, font, theme }: { subsets: ReadonlyArray<MarkSubset>; view: ReadonlyArray<CellView>; cols: number; cell: number; font: SkFont; theme: Theme }) {
+  const sw = Math.max(1.5, cell * 0.04)
+  const h = cell * 0.38
+  return subsets.flatMap((g) =>
+    g.cells.map((i) => {
+      const marks = view[i]?.centre.join("") ?? ""
+      const w = Math.min(cell - 4, font.measureText(marks).width + cell * 0.24)
+      const x = PAD + (i % cols) * cell + (cell - w) / 2
+      const y = PAD + Math.floor(i / cols) * cell + (cell - h) / 2
+      const r = h / 2
+      return (
+        <Group key={`cap${g.kind}${g.cells.join(",")}-${i}`}>
+          <RoundedRect x={x} y={y} width={w} height={h} r={r} style="stroke" strokeWidth={sw + 3} color={theme.surface} />
+          <RoundedRect x={x} y={y} width={w} height={h} r={r} color={theme.surface} />
+          <RoundedRect x={x} y={y} width={w} height={h} r={r} style="stroke" strokeWidth={sw} color={theme.hint}>
+            {g.kind === "triple" && <DashPathEffect intervals={[cell * 0.09, cell * 0.05]} />}
+          </RoundedRect>
+        </Group>
+      )
+    }),
   )
 }
 

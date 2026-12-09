@@ -37,12 +37,19 @@ interface ToolsProps {
   readonly haptics: boolean
   /** Show each colour's pattern on its key (Settings → Patterns on colours). */
   readonly patterns?: boolean
+  /** The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs, not a mode. */
+  readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
 }
 
-export function Tools({ solve, theme, keyH, haptics, patterns = false }: ToolsProps) {
+export function Tools({ solve, theme, keyH, haptics, patterns = false, lens }: ToolsProps) {
   return (
     <View style={{ gap: 10 }}>
-      <ModeBar solve={solve} theme={theme} />
+      <View style={{ flexDirection: "row", gap: GAP }}>
+        <View style={{ flex: 1 }}>
+          <ModeBar solve={solve} theme={theme} />
+        </View>
+        {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} />}
+      </View>
       <View style={{ height: padHeight(keyH) }}>
         {solve.mode === "colour" ? (
           <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
@@ -101,6 +108,28 @@ function ModeTab({ mode, label, on, theme, onPress }: { mode: Mode; label: strin
         )}
       </Pressable>
     </Animated.View>
+  )
+}
+
+/** Two capsules: the pairs-and-triples lens. Filled with ink while on. */
+function LensKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle: () => void }) {
+  const fg = on ? theme.bg : theme.ink
+  const capsule = { width: 9, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: fg }
+  return (
+    <Pressable
+      onPress={onToggle}
+      style={({ pressed }) => [
+        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 3 },
+        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
+        pressed && { transform: [{ scale: 0.96 }] },
+      ]}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel="Highlight pairs and triples"
+    >
+      <View style={capsule} />
+      <View style={capsule} />
+    </Pressable>
   )
 }
 

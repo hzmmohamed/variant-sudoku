@@ -42,6 +42,8 @@ export interface Settings {
   readonly haptics: boolean
   /** A faint pattern on each solver colour (design/board-contrast 3B). */
   readonly colourPatterns?: boolean
+  /** Highlight pairs and triples in centre marks (design/hints, 2A lens key). */
+  readonly pairs?: boolean
   /** The first-launch cards were shown (design/onboarding). */
   readonly introSeen?: boolean
   /** The first-puzzle tips were shown. */

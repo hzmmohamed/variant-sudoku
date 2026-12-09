@@ -26,7 +26,7 @@
  *   a dashed outline, a two-finger tap pings a cell, their digits flash (4A), and a
  *   P2P call runs alongside.
  */
-import { type CellIndex, type Feedback, type Invite, isSolved, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent } from "@variant-sudoku/core"
+import { type CellIndex, type Feedback, houses, type Invite, isSolved, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
@@ -72,6 +72,8 @@ interface Props {
   readonly queueFeedback: (body: string) => void
   /** The first-puzzle tips were shown (or skipped). */
   readonly onTipsSeen: () => void
+  /** Turn the pairs-and-triples lens on or off (a device setting). */
+  readonly onPairs: (on: boolean) => void
 }
 
 const PING_MS = 2000
@@ -82,7 +84,7 @@ const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | undefined
 
 export function SolveScreen(props: Props) {
-  const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen } = props
+  const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen, onPairs } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
@@ -309,6 +311,28 @@ export function SolveScreen(props: Props) {
   }, [justSolved])
   const arc = useMemo(() => (solved ? solveArc(initial.puzzle, solve.history()) : undefined), [solved, initial.puzzle, solve])
 
+  // --- pairs and triples lens (design/hints 1A/2A): local to this device -------------------
+  const units = useMemo(() => houses(initial.puzzle), [initial.puzzle])
+  const lensOn = !!settings.pairs && !solved
+  const subsets = useMemo(() => (lensOn ? markSubsets(initial.puzzle, solve.view, units) : []), [lensOn, initial.puzzle, solve.view, units])
+  const subsetsRef = useRef(subsets)
+  subsetsRef.current = subsets
+  // Tapping a cell in a group names it.
+  const tapped = solve.selection.length === 1 ? solve.selection[0] : undefined
+  useEffect(() => {
+    if (tapped === undefined) return
+    const group = subsetsRef.current.find((g) => g.cells.includes(tapped))
+    if (group) snack.show({ text: `${group.kind === "pair" ? "Pair" : "Triple"} ${group.digits.join(" ")} · ${group.units.map(unitLabel).join(", ")}` })
+    // only when the tapped cell changes; snack is stable
+  }, [tapped])
+  const lensCount = (() => {
+    const pairs = subsets.filter((g) => g.kind === "pair").length
+    const triples = subsets.length - pairs
+    const n = (k: number, one: string) => `${k} ${one}${k === 1 ? "" : "s"}`
+    if (subsets.length === 0) return "No pairs or triples in your centre marks yet"
+    return `${[pairs && n(pairs, "pair"), triples && n(triples, "triple")].filter(Boolean).join(" and ")} in your centre marks`
+  })()
+
   // --- rules ---------------------------------------------------------------------
   const firstOpen = !initial.rulesSeen && initial.events.length === 0
   const [rulesOpen, setRulesOpen] = useState(false)
@@ -495,6 +519,7 @@ export function SolveScreen(props: Props) {
         partnerSelection={solved ? [] : partnerSelection}
         pings={pings}
         flash={solve.flash}
+        subsets={subsets}
         settled={settled}
         patterns={settings.colourPatterns ?? false}
         {...(justSolved ? { ring: { cell: lastPlaced.current, progress: ring } } : {})}
@@ -533,7 +558,7 @@ export function SolveScreen(props: Props) {
     />
   ) : (
     <Animated.View exiting={FadeOut.duration(160)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
-      <Tools solve={solve} theme={theme} keyH={keyH} haptics={settings.haptics} patterns={settings.colourPatterns ?? false} />
+      <Tools solve={solve} theme={theme} keyH={keyH} haptics={settings.haptics} patterns={settings.colourPatterns ?? false} lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }} />
     </Animated.View>
   )
 
@@ -620,6 +645,11 @@ export function SolveScreen(props: Props) {
             <View>
               {/* floats just above the tools; keeps no empty strip of its own */}
               <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: 8 }} pointerEvents="box-none">
+                {lensOn && !paused && (
+                  <Text style={{ textAlign: "center", fontSize: 13, color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
+                    {lensCount}
+                  </Text>
+                )}
                 <SnackbarSlot theme={theme} />
               </View>
               <View ref={toolsRef} collapsable={false}>{tools}</View>

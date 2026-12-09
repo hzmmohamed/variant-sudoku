@@ -255,6 +255,7 @@ function Shell() {
           queueFeedback={queueFeedback}
           onTipsSeen={() => update({ tipsSeen: true })}
           onBoardLayout={flight?.dir === "in" && !flight.to ? flyTo("in", route.saved.id) : undefined}
+          onPairs={(pairs) => update({ pairs })}
         />
         </Animated.View>
         </View>
