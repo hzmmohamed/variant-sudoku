@@ -72,11 +72,21 @@ export const useTimer = (options: TimerOptions) => {
   const now = useCallback(() => Date.now() + offset.current, [])
   const current = useCallback(() => foldTimer(merged(logRef.current)), [])
 
+  // Re-render just after each whole elapsed second, so every device in a room
+  // turns over to the next second together rather than up to 1 s apart.
   useEffect(() => {
     if (!state.running) return
-    const t = setInterval(() => setTick((n) => n + 1), 1000)
-    return () => clearInterval(t)
-  }, [state.running])
+    let t: ReturnType<typeof setTimeout>
+    const schedule = () => {
+      const ms = timerElapsed(current(), now())
+      t = setTimeout(() => {
+        setTick((n) => n + 1)
+        schedule()
+      }, 1000 - (ms % 1000) + 15)
+    }
+    schedule()
+    return () => clearTimeout(t)
+  }, [state, current, now])
 
   /** Start, pause, resume or reset; in a room, for everyone. */
   const request = useCallback(

@@ -205,11 +205,9 @@ export function SolveScreen(props: Props) {
   roomRef.current = room
   const peer = room.peers[0]
   const nameOf = (actor: string) => room.peers.find((p) => p.actor === actor)?.name || savedRef.current.partnerNames?.[actor] || "Your partner"
-  // Someone else paused or resumed the room's clock.
+  // Someone else resumed the room's clock (their pause shows on the cover).
   timerNotice.current = (e) => {
-    if (e.actor === ROOM_ACTOR) return
-    if (e.op._tag === "Pause" && e.op.reason === "user") snack.show({ text: `${nameOf(e.actor)} paused.` })
-    else if (e.op._tag === "Run") snack.show({ text: `${nameOf(e.actor)} resumed.` })
+    if (e.actor !== ROOM_ACTOR && e.op._tag === "Run") snack.show({ text: `${nameOf(e.actor)} resumed.` })
   }
   const pausedBy = timer.state.pausedBy
   const pauseNotice = !paused || !pausedBy

@@ -24,7 +24,7 @@ fold. Now the clock is one too.
 
 | Situation | What happens |
 |---|---|
-| Someone taps pause | Everyone pauses. The others get a "Sam paused." snackbar, and the pause cover says "Sam paused." |
+| Someone taps pause | Everyone pauses. For the others, the pause cover says "Sam paused." |
 | Someone taps resume | Everyone resumes. The others see "Sam resumed." Anyone can resume any pause. |
 | One person backgrounds the app or goes quiet | Nothing changes for the others; their clock keeps running. |
 | Everyone backgrounds the app (or one backgrounds and the rest leave) | The room pauses itself (`away`). The cover says "Paused while everyone was away." |
@@ -50,4 +50,4 @@ members; core's `autoTimer` decides from that count.
 There is no new screen. The pause cover's old line, "Sam is still
 solving.", would now be false, so it is replaced by the notice above. Your
 own pauses get no notice, and neither does a solo "away" pause (same as
-before). Snackbars announce pauses and resumes made by others.
+before). A snackbar announces a resume made by someone else, since by then the cover is gone.
