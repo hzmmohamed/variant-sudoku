@@ -1,7 +1,8 @@
 /**
  * Join screen (decision 7A): shown when an invite link opens the app. It
- * connects to the room to learn the puzzle and who's there, then asks
- * whether to join with the microphone on or muted.
+ * connects to the room to learn the puzzle and who's there, then joins the
+ * board. Joining never starts the voice call: that's opt-in, from the call
+ * sheet, so people side by side (QR code) never meet a microphone prompt.
  */
 import type { Invite, Peer, Puzzle, SolveEvent } from "@variant-sudoku/core"
 import { SolveState } from "@variant-sudoku/core"
@@ -17,7 +18,7 @@ interface Props {
   readonly actor: string
   readonly name: string
   readonly onName: (name: string) => void
-  readonly onJoin: (puzzle: Puzzle, events: ReadonlyArray<SolveEvent>, withMic: boolean) => void
+  readonly onJoin: (puzzle: Puzzle, events: ReadonlyArray<SolveEvent>) => void
   readonly onCancel: () => void
 }
 
@@ -43,10 +44,10 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
     const view = st.view()
     return { view, placed: view.filter((c) => !c.given && c.value !== null).length, toFill: view.filter((c) => !c.given).length }
   }, [found])
-  const join = (withMic: boolean) => {
+  const join = () => {
     if (!found) return
     if (draftName.trim() && draftName.trim() !== name) onName(draftName.trim())
-    onJoin(found.puzzle, found.events, withMic)
+    onJoin(found.puzzle, found.events)
   }
 
   return (
@@ -95,13 +96,10 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
             placeholderTextColor={theme.ink3}
             accessibilityLabel="Your name"
           />
-          <Pressable style={s.btnPrimary} onPress={() => join(true)}>
-            <Text style={s.btnPrimaryText}>Join with microphone</Text>
+          <Pressable style={s.btnPrimary} onPress={join}>
+            <Text style={s.btnPrimaryText}>Join</Text>
           </Pressable>
-          <Pressable style={s.btn} onPress={() => join(false)}>
-            <Text style={s.btnText}>Join muted</Text>
-          </Pressable>
-          <Text style={[s.sub, { fontSize: 12, color: theme.ink3 }]}>Voice goes directly between your two phones. You can mute at any time.</Text>
+          <Text style={[s.sub, { fontSize: 12, color: theme.ink3 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
           <Pressable onPress={onCancel} style={{ minHeight: 44, justifyContent: "center" }}>
             <Text style={[s.sub, { fontSize: 14 }]}>Not now</Text>
           </Pressable>

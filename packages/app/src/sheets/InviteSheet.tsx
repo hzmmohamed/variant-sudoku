@@ -70,7 +70,7 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
         </Text>
       </View>
       <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginBottom: 12 }}>
-        Send a link. When your friend opens it, you're both on this board, with a voice call.
+        Send a link. When your friend opens it, you're both on this board. A voice call is there if you want one.
       </Text>
       {!name && (
         <TextInput

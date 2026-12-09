@@ -39,7 +39,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => undefined)
 
 type Route =
   | { readonly _tag: "Library" }
-  | { readonly _tag: "Solve"; readonly saved: SavedPuzzle; readonly joinWithMic?: boolean }
+  | { readonly _tag: "Solve"; readonly saved: SavedPuzzle }
   | { readonly _tag: "Story"; readonly saved: SavedPuzzle; readonly back: Route }
   | { readonly _tag: "Join"; readonly invite: Invite }
 
@@ -103,7 +103,7 @@ function Shell() {
     setRoute({ _tag: "Solve", saved })
   }, [])
 
-  const joinRoom = useCallback(async (invite: Invite, puzzle: Puzzle, events: ReadonlyArray<SolveEvent>, withMic: boolean) => {
+  const joinRoom = useCallback(async (invite: Invite, puzzle: Puzzle, events: ReadonlyArray<SolveEvent>) => {
     const existing = await store.get(puzzleId(puzzle))
     const base = existing ?? fresh(puzzle)
     const known = new Set(base.events.map((e) => `${e.stamp.t}|${e.stamp.actor}`))
@@ -112,7 +112,7 @@ function Shell() {
     await store.put(saved)
     // Arriving through an invite skips the cards; the tips still come on this board.
     update({ introSeen: true })
-    setRoute({ _tag: "Solve", saved, joinWithMic: withMic })
+    setRoute({ _tag: "Solve", saved })
   }, [update])
 
   const handleLink = useCallback(
@@ -170,7 +170,6 @@ function Shell() {
           saved={route.saved}
           theme={theme}
           settings={settings}
-          {...(route.joinWithMic !== undefined ? { joinWithMic: route.joinWithMic } : {})}
           onSave={save}
           onBack={back}
           onStory={(saved) => setRoute({ _tag: "Story", saved, back: { _tag: "Solve", saved } })}
@@ -188,7 +187,7 @@ function Shell() {
           actor={settings.actor}
           name={settings.name}
           onName={(name) => update({ name })}
-          onJoin={(puzzle, events, withMic) => void joinRoom(route.invite, puzzle, events, withMic)}
+          onJoin={(puzzle, events) => void joinRoom(route.invite, puzzle, events)}
           onCancel={back}
         />
       ) : (

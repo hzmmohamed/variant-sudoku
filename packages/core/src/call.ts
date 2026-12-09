@@ -23,7 +23,7 @@ export const parseCallSignal = (data: unknown): CallSignal | undefined => {
   const d = data as Record<string, unknown>
   const out: { -readonly [K in keyof CallSignal]: CallSignal[K] } = {}
   if (typeof d.description === "object" && d.description !== null && typeof (d.description as { type?: unknown }).type === "string") {
-    out.description = d.description as CallSignal["description"]
+    out.description = d.description as NonNullable<CallSignal["description"]>
   }
   if (typeof d.candidate === "object" && d.candidate !== null) out.candidate = d.candidate
   if (d.join === true) out.join = true
