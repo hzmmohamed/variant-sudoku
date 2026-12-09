@@ -26,6 +26,7 @@ import {
   shortShareUrl,
 } from "@variant-sudoku/core"
 import { Effect } from "effect"
+import { fetchPuzzleText } from "../puzzleFetch"
 
 export interface ShareLink {
   readonly url: string
@@ -79,10 +80,11 @@ export const openShareLink = (text: string): Promise<Opened> =>
       if (!link) return yield* Effect.fail(new Error("not a share link"))
       const payload = link._tag === "Payload" ? link.payload : (yield* fetchText(shortShareRawUrl(link.server, link.id))).trim()
       const shared = yield* decodeSharePayload(payload)
-      return yield* openShared(shared, fetchText)
+      // SudokuPad ids go through the CORS-safe fetch the importer uses.
+      return yield* openShared(shared, fetchPuzzleText)
     }),
   )
 
 /** Open a share file's text. */
 export const openShareFile = (text: string): Promise<Opened> =>
-  Effect.runPromise(Effect.flatMap(decodeShareFile(text), (shared) => openShared(shared, fetchText)))
+  Effect.runPromise(Effect.flatMap(decodeShareFile(text), (shared) => openShared(shared, fetchPuzzleText)))
