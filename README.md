@@ -35,7 +35,7 @@ Every merge to `main` publishes a new version to both.
   - Edits sync through a small room server.
   - Your partner's selection shows as a dashed outline. Holding a cell pings
     it for both of you, and your partner's new digits flash in their colour.
-  - A peer-to-peer voice call runs alongside, with optional video.
+  - An opt-in peer-to-peer voice call (optional video): joining a room never takes the mic.
 - **Solve story**: a progress curve over solving time with stuck stretches and
   break-ins marked, who placed what, and a replay you can scrub.
 

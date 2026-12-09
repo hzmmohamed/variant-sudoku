@@ -40,6 +40,21 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
     const givens = new Set(demo.givens.map((g) => g.cell))
     return Array.from({ length: demo.rows * demo.cols }, (_, i) => i).filter((i) => !givens.has(i))
   })()
+  // A few digits "you" placed, for the library card's picture: each one fits its row, column and box.
+  const placed = (() => {
+    const at = new Map(demo.givens.map((g) => [g.cell, Number(g.digit)]))
+    const box = (i: number) => Math.floor(Math.floor(i / demo.cols) / 3) * 3 + Math.floor((i % demo.cols) / 3)
+    const sees = (a: number, b: number) => Math.floor(a / demo.cols) === Math.floor(b / demo.cols) || a % demo.cols === b % demo.cols || box(a) === box(b)
+    const out: Record<number, number> = {}
+    for (const i of empty.filter((_, k) => k % 5 === 2).slice(0, 12)) {
+      const d = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((d) => ![...at].some(([j, e]) => e === d && sees(i, j)))
+      if (d === undefined) continue
+      at.set(i, d)
+      out[i] = d
+    }
+    return out
+  })()
+  const cardBoard = Math.max(96, Math.min(150, artH - 150))
 
   const cards = [
     {
@@ -54,21 +69,22 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
     },
     {
       title: "Bring any puzzle",
-      body: "Paste a SudokuPad or f-puzzles link, or share one to Cellmates from any app. Your puzzles wait in the library. Not sure where to look? “Find puzzles” in the library lists good places.",
+      body: "Paste a SudokuPad or f-puzzles link, or share one to Cellmates from any app. Your puzzles wait in the library, just as you left them. Not sure where to look? “Find puzzles” in the library lists good places.",
       art: (
         <View style={{ width: Math.min(pageW - 56, 340), gap: 10 }}>
           <View style={{ height: 48, borderRadius: 8, borderWidth: 1, borderColor: theme.ink, backgroundColor: theme.surface, paddingHorizontal: 12, justifyContent: "center" }}>
             <Text style={{ fontSize: 15, color: theme.ink }} numberOfLines={1}>⧉ sudokupad.app/…</Text>
           </View>
           <Text style={{ fontSize: 12, color: theme.ink3, textAlign: "center" }}>or share a link to Cellmates</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}>
-            <View style={{ borderRadius: 6, overflow: "hidden" }}>
-              <MiniBoard puzzle={demo} theme={theme} size={56} />
+          <View style={{ padding: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}>
+            <View style={{ alignSelf: "center", borderRadius: 6, overflow: "hidden" }}>
+              <MiniBoard puzzle={demo} theme={theme} size={cardBoard} entered={placed} selection={empty.length > 30 ? [empty[30]!] : []} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 15, fontWeight: "700", color: theme.ink }} numberOfLines={1}>{demo.meta.title ?? "A variant sudoku"}</Text>
-              <Text style={{ fontSize: 12, color: theme.ink2 }}>{demo.meta.author ? `${demo.meta.author} · ` : ""}in progress</Text>
+            <Text style={{ fontSize: 15, fontWeight: "700", color: theme.ink, marginTop: 8 }} numberOfLines={1}>{demo.meta.title ?? "A variant sudoku"}</Text>
+            <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, marginTop: 6, marginBottom: 4 }}>
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(100 * Object.keys(placed).length) / Math.max(1, empty.length)}%` }} />
             </View>
+            <Text style={{ fontSize: 12, color: theme.ink2 }}>{Object.keys(placed).length} of {empty.length} · yesterday</Text>
           </View>
         </View>
       ),

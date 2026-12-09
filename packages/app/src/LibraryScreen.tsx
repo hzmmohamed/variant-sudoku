@@ -3,17 +3,24 @@
  * Paste button, a preview before opening, a Continue card for the puzzle you
  * left, in-progress and solved lists with real thumbnails, Find puzzles.
  *
+ * design/progress-trust (1D, 3): every thumbnail shows what you wrote on the
+ * board, and the Continue card is a large board, marks and the cells you
+ * left selected included, so you can see your work was kept. On first run
+ * the warm-up sits in the Continue spot. A board flying back from the solve
+ * screen lands in its thumbnail (`flyingTo`, 2A).
+ *
  * The clipboard is read only when you tap Paste (Android shows a toast on
  * every read, and silent reads feel like snooping).
  */
 import { type CellView, type Invite, loadPuzzle, parseInvite, type Puzzle } from "@variant-sudoku/core"
-import { Canvas } from "@shopify/react-native-skia"
 import { Effect } from "effect"
 import * as Clipboard from "expo-clipboard"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { AppState, type HostInstance, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { BoardLayers, useBoardFonts } from "./Board"
+import { fetchPuzzleText } from "./puzzleFetch"
+import { BoardThumb } from "./library/BoardThumb"
+import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { formatClock } from "./solve/PauseCover"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
@@ -21,21 +28,12 @@ import type { Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Button, SectionLabel } from "./ui/kit"
 
-const fetchText = (url: string) =>
-  Effect.tryPromise({
-    try: async () => {
-      const res = await fetch(url)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return res.text()
-    },
-    catch: () => new Error(`Couldn't reach ${new URL(url).host}. Check your connection and try again.`),
-  })
-
 interface Props {
   readonly theme: Theme
   readonly puzzles: ReadonlyArray<SavedPuzzle>
   readonly demo: Puzzle
-  readonly onOpenSaved: (saved: SavedPuzzle) => void
+  /** `from`: where its thumbnail is, for the flight onto the board. */
+  readonly onOpenSaved: (saved: SavedPuzzle, from?: BoardRect) => void
   readonly onOpenNew: (puzzle: Puzzle) => void
   readonly onJoin: (invite: Invite) => void
   readonly onStory: (saved: SavedPuzzle) => void
@@ -44,6 +42,9 @@ interface Props {
   readonly onFindPuzzles: () => void
   readonly onFeedback: () => void
   readonly onSettings: () => void
+  /** A board is flying back into this puzzle's thumbnail: hide it, and report where it is. */
+  readonly flyingTo?: string | undefined
+  readonly onLanding?: (to: BoardRect) => void
 }
 
 type Preview =
@@ -67,7 +68,9 @@ const toFill = (s: SavedPuzzle) => s.puzzle.rows * s.puzzle.cols - s.puzzle.give
 const placed = (s: SavedPuzzle) => Math.max(0, s.filled - s.puzzle.givens.length)
 
 export function LibraryScreen(props: Props) {
-  const { theme, puzzles, demo, onOpenSaved, onOpenNew, onJoin, onStory, onStartOver, onRemove, onFindPuzzles, onFeedback, onSettings } = props
+  const { theme, puzzles, demo, onOpenSaved, onOpenNew, onJoin, onStory, onStartOver, onRemove, onFindPuzzles, onFeedback, onSettings, flyingTo, onLanding } = props
+  const { width } = useWindowDimensions()
+  const bigThumb = Math.round(Math.min(240, Math.min(width, 640) - 32 - 26))
   const s = styles(theme)
   const insets = useSafeAreaInsets()
   const snack = useSnackbar()
@@ -100,7 +103,7 @@ export function LibraryScreen(props: Props) {
         return
       }
       setPreview({ _tag: "Loading" })
-      void Effect.runPromise(Effect.result(loadPuzzle(text, fetchText))).then((r) => {
+      void Effect.runPromise(Effect.result(loadPuzzle(text, fetchPuzzleText))).then((r) => {
         if (r._tag === "Success") {
           const existing = puzzles.find((p) => p.id === puzzleId(r.success))
           setPreview({ _tag: "Ready", puzzle: r.success, ...(existing ? { existing } : {}) })
@@ -145,14 +148,14 @@ export function LibraryScreen(props: Props) {
         </View>
 
         <View style={s.inputWrap}>
-          <Text style={{ color: theme.ink3, fontSize: 16 }}>⌁</Text>
+          <Text style={{ color: theme.ink2, fontSize: 16 }}>⌁</Text>
           <TextInput
             style={s.input}
             value={link}
             onChangeText={onChange}
             onSubmitEditing={() => submit(link)}
             placeholder="Paste a puzzle or invite link"
-            placeholderTextColor={theme.ink3}
+            placeholderTextColor={theme.ink2}
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
@@ -169,7 +172,7 @@ export function LibraryScreen(props: Props) {
         {preview._tag === "Error" && <Text style={[s.hint, { color: theme.partner }]}>{preview.message}</Text>}
         {preview._tag === "Ready" && (
           <View style={s.card}>
-            <Thumb puzzle={preview.puzzle} theme={theme} size={52} />
+            <BoardThumb puzzle={preview.puzzle} events={preview.existing?.events ?? []} theme={theme} size={52} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.rowTitle} numberOfLines={1}>{preview.puzzle.meta.title ?? "Untitled puzzle"}</Text>
               <Text style={s.rowSub} numberOfLines={2}>
@@ -192,54 +195,27 @@ export function LibraryScreen(props: Props) {
           </View>
         )}
 
-        {empty && (
-          <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginTop: 20 }}>
-            Puzzles here come from their setters.{"\n"}Find one you like, copy its link, and paste it above.{"\n"}Or try the board with the demo below.
-          </Text>
-        )}
-
         {cont && (
           <>
             <SectionLabel theme={theme}>Continue</SectionLabel>
-            <Pressable onPress={() => onOpenSaved(cont)} onLongPress={() => setRowActions(cont)} style={({ pressed }) => [s.card, { padding: 12 }, pressed && { backgroundColor: theme.surface2 }]} accessibilityRole="button">
-              <Thumb puzzle={cont.puzzle} theme={theme} size={72} />
-              <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                <Text style={[s.rowTitle, { fontSize: 17 }]} numberOfLines={1}>{cont.puzzle.meta.title ?? "Untitled puzzle"}</Text>
-                {cont.puzzle.meta.author && <Text style={s.rowSub}>{cont.puzzle.meta.author}</Text>}
-                <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line }}>
-                  <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(100 * placed(cont)) / Math.max(1, toFill(cont))}%` }} />
-                </View>
-                <Text style={s.rowSub}>
-                  {placed(cont)} of {toFill(cont)}
-                  {cont.elapsedMs ? ` · ${formatClock(cont.elapsedMs)}` : ""} · {ago(cont.updatedAt)}
-                </Text>
-              </View>
-              {cont.invite && <Text style={s.badgeTogether}>together</Text>}
-            </Pressable>
+            <ContinueCard saved={cont} theme={theme} size={bigThumb} flyingTo={flyingTo} onLanding={onLanding} onPress={(from) => onOpenSaved(cont, from)} onLongPress={() => setRowActions(cont)} />
+          </>
+        )}
+        {empty && (
+          <>
+            <SectionLabel theme={theme}>Continue</SectionLabel>
+            <ContinueCard demo={demo} theme={theme} size={bigThumb} onPress={() => onOpenNew(demo)} />
           </>
         )}
 
         {inProgress.length > 0 && <SectionLabel theme={theme}>In progress</SectionLabel>}
         {inProgress.map((p) => (
-          <Row key={p.id} saved={p} theme={theme} onPress={() => onOpenSaved(p)} onLongPress={() => setRowActions(p)} />
+          <Row key={p.id} saved={p} theme={theme} flyingTo={flyingTo} onLanding={onLanding} onPress={(from) => onOpenSaved(p, from)} onLongPress={() => setRowActions(p)} />
         ))}
         {solved.length > 0 && <SectionLabel theme={theme}>Solved</SectionLabel>}
         {solved.map((p) => (
-          <Row key={p.id} saved={p} theme={theme} onPress={() => onOpenSaved(p)} onLongPress={() => setRowActions(p)} onStory={() => onStory(p)} />
+          <Row key={p.id} saved={p} theme={theme} flyingTo={flyingTo} onLanding={onLanding} onPress={(from) => onOpenSaved(p, from)} onLongPress={() => setRowActions(p)} onStory={() => onStory(p)} />
         ))}
-
-        {empty && (
-          <>
-            <SectionLabel theme={theme}>Start here</SectionLabel>
-            <Pressable style={({ pressed }) => [s.row, pressed && { backgroundColor: theme.surface2 }]} onPress={() => onOpenNew(demo)} accessibilityRole="button">
-              <Thumb puzzle={demo} theme={theme} size={44} />
-              <View style={{ flex: 1 }}>
-                <Text style={s.rowTitle}>Thermal Drift</Text>
-                <Text style={s.rowSub}>Try the board: thermo, whispers, killer</Text>
-              </View>
-            </Pressable>
-          </>
-        )}
 
         <SectionLabel theme={theme}>Find puzzles</SectionLabel>
         <Pressable style={({ pressed }) => [s.row, { minHeight: 56 }, pressed && { backgroundColor: theme.surface2 }]} onPress={onFindPuzzles} accessibilityRole="button">
@@ -247,7 +223,7 @@ export function LibraryScreen(props: Props) {
             <Text style={s.rowTitle}>Find puzzles</Text>
             <Text style={s.rowSub}>Where to look, and how to bring one back</Text>
           </View>
-          <Text style={{ color: theme.ink3, fontSize: 18 }}>›</Text>
+          <Text style={{ color: theme.ink2, fontSize: 18 }}>›</Text>
         </Pressable>
       </ScrollView>
 
@@ -287,21 +263,91 @@ export function LibraryScreen(props: Props) {
   )
 }
 
-function Row({ saved, theme, onPress, onLongPress, onStory }: { saved: SavedPuzzle; theme: Theme; onPress: () => void; onLongPress: () => void; onStory?: () => void }) {
+function Together({ theme }: { theme: Theme }) {
   const s = styles(theme)
+  return (
+    <View style={[s.badgeTogether, { flexDirection: "row", alignItems: "center", gap: 4 }]}>
+      <View style={s.badgeDot} />
+      <Text style={{ fontSize: 11, fontWeight: "600", color: theme.ink2 }}>together</Text>
+    </View>
+  )
+}
+
+interface Landing {
+  readonly flyingTo?: string | undefined
+  readonly onLanding?: ((to: BoardRect) => void) | undefined
+}
+
+/**
+ * A thumbnail's place on screen: measured when pressed (the board grows out
+ * of it) and, while a board is flying back to it, on layout (where it lands).
+ */
+function useThumbSpot(id: string | undefined, { flyingTo, onLanding }: Landing) {
+  const ref = useRef<HostInstance>(null)
+  const measure = (then: (r: BoardRect | undefined) => void) => {
+    const el = ref.current
+    if (!el) return then(undefined)
+    el.measureInWindow((x, y, w) => then(w > 0 ? { x, y, size: w } : undefined))
+  }
+  const landing = id !== undefined && id === flyingTo
+  const onLayout = landing ? () => measure((r) => r && onLanding?.(r)) : undefined
+  return { ref, measure, hidden: landing, onLayout }
+}
+
+/** The puzzle you left, as a large board with your work on it; or, on first run, the warm-up. */
+function ContinueCard(
+  props: Landing & { theme: Theme; size: number; onPress: (from?: BoardRect) => void; onLongPress?: () => void } & ({ saved: SavedPuzzle; demo?: undefined } | { saved?: undefined; demo: Puzzle }),
+) {
+  const { saved, demo, theme, size, onPress, onLongPress } = props
+  const s = styles(theme)
+  const spot = useThumbSpot(saved?.id, props)
+  const puzzle = saved?.puzzle ?? demo!
+  const fill = saved ? toFill(saved) : puzzle.rows * puzzle.cols - puzzle.givens.length
+  const done = saved ? placed(saved) : 0
+  const sub = saved
+    ? `${done} of ${fill}${saved.elapsedMs ? ` · ${formatClock(saved.elapsedMs)}` : ""} · ${ago(saved.updatedAt)}`
+    : [`0 of ${fill}`, kinds(puzzle)].filter(Boolean).join(" · ")
+  return (
+    <Pressable
+      onPress={() => spot.measure(onPress)}
+      {...(onLongPress ? { onLongPress } : {})}
+      style={({ pressed }) => [s.card, { flexDirection: "column", alignItems: "stretch", gap: 0, padding: 12 }, pressed && { backgroundColor: theme.surface2 }]}
+      accessibilityRole="button"
+      accessibilityLabel={`Continue ${puzzle.meta.title ?? "puzzle"}, ${done} of ${fill}`}
+    >
+      <View style={{ alignItems: "center" }}>
+        <BoardThumb ref={spot.ref} onLayout={spot.onLayout} hidden={spot.hidden} puzzle={puzzle} events={saved?.events ?? []} theme={theme} size={size} selection={saved?.lastSelection ?? []} />
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
+        <Text style={[s.rowTitle, { fontSize: 17, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}</Text>
+        {saved?.invite && <Together theme={theme} />}
+      </View>
+      {puzzle.meta.author && <Text style={[s.rowSub, { marginTop: 2 }]}>{puzzle.meta.author}</Text>}
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, marginTop: 8, marginBottom: 4 }}>
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(100 * done) / Math.max(1, fill)}%` }} />
+      </View>
+      <Text style={s.rowSub}>{sub}</Text>
+    </Pressable>
+  )
+}
+
+function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from?: BoardRect) => void; onLongPress: () => void; onStory?: () => void }) {
+  const { saved, theme, onPress, onLongPress, onStory } = props
+  const s = styles(theme)
+  const spot = useThumbSpot(saved.id, props)
   const { meta } = saved.puzzle
   const together = saved.partnerNames ? Object.values(saved.partnerNames)[0] : undefined
   const sub = saved.solved
     ? [meta.author, `solved in ${formatClock(saved.elapsedMs ?? 0)}`, together ? `with ${together}` : undefined]
     : [meta.author, `${placed(saved)}/${toFill(saved)}`, saved.elapsedMs ? formatClock(saved.elapsedMs) : undefined]
   return (
-    <Pressable style={({ pressed }) => [s.row, pressed && { backgroundColor: theme.surface2 }]} onPress={onPress} onLongPress={onLongPress} accessibilityRole="button">
-      <Thumb puzzle={saved.puzzle} theme={theme} size={44} />
+    <Pressable style={({ pressed }) => [s.row, pressed && { backgroundColor: theme.surface2 }]} onPress={() => spot.measure(onPress)} onLongPress={onLongPress} accessibilityRole="button">
+      <BoardThumb ref={spot.ref} onLayout={spot.onLayout} hidden={spot.hidden} puzzle={saved.puzzle} events={saved.events} theme={theme} size={44} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={s.rowTitle} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
         <Text style={s.rowSub} numberOfLines={1}>{sub.filter(Boolean).join(" · ")}</Text>
       </View>
-      {saved.invite && !saved.solved && <Text style={s.badgeTogether}>together</Text>}
+      {saved.invite && !saved.solved && <Together theme={theme} />}
       {onStory && (
         <Pressable onPress={onStory} hitSlop={10} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button" accessibilityLabel={`Story of ${meta.title ?? "this solve"}`}>
           <Text style={{ fontSize: 13, fontWeight: "600", color: theme.me }}>Story</Text>
@@ -311,33 +357,18 @@ function Row({ saved, theme, onPress, onLongPress, onStory }: { saved: SavedPuzz
   )
 }
 
-/** A real mini board: the puzzle's clues and givens (no solver marks). */
-function Thumb({ puzzle, theme, size }: { puzzle: Puzzle; theme: Theme; size: number }) {
-  const cell = (size - 4) / puzzle.cols
-  const fonts = useBoardFonts(cell)
-  const view = useMemo<Array<CellView>>(() => {
-    const given = new Map(puzzle.givens.map((g) => [g.cell, g.digit]))
-    return Array.from({ length: puzzle.rows * puzzle.cols }, (_, i) => ({ value: given.get(i) ?? null, given: given.has(i), corner: [], centre: [], colours: [] }))
-  }, [puzzle])
-  return (
-    <View style={{ width: size, height: size, borderRadius: 6, overflow: "hidden", backgroundColor: theme.surface }}>
-      <Canvas style={{ width: size, height: size }}>
-        <BoardLayers puzzle={puzzle} view={view} theme={theme} size={size} cell={cell} fonts={fonts} />
-      </Canvas>
-    </View>
-  )
-}
-
 const styles = (t: Theme) =>
   StyleSheet.create({
     h1: { fontSize: 24, fontWeight: "700", color: t.ink },
     iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     inputWrap: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
     input: { flex: 1, fontSize: 15, color: t.ink, height: 46 },
-    hint: { fontSize: 12, color: t.ink3, marginTop: 6, marginHorizontal: 2 },
+    hint: { fontSize: 12, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
     card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line },
     rowTitle: { fontSize: 15, fontWeight: "700", color: t.ink },
     rowSub: { fontSize: 12, color: t.ink2 },
-    badgeTogether: { fontSize: 11, fontWeight: "600", color: t.partner, backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+    // ink2 text (5.9:1 on surface2) with a partner-coloured dot: partner text on surface2 is only 3.7:1 in light.
+    badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+    badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: t.partner },
   })

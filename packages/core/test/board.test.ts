@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { Puzzle, SolveEvent } from "../src"
-import { defaultRegions, makeClock, SolveState } from "../src"
+import { boardAfter, defaultRegions, makeClock, SolveState } from "../src"
 
 const puzzle: Puzzle = {
   rows: 9,
@@ -105,5 +105,28 @@ describe("pen strokes", () => {
       const s = build(order)
       assert.deepStrictEqual(s.penStrokes().map((p) => p.id), ["s2"])
     }
+  })
+})
+
+describe("boardAfter", () => {
+  it("shows the digits, marks and colours written, over the givens", () => {
+    const clock = makeClock("a")
+    const events: Array<SolveEvent> = [
+      { stamp: clock.next(), op: { _tag: "SetValue", cells: [1, 0], digit: "3" } },
+      { stamp: clock.next(), op: { _tag: "SetMark", cells: [2], mode: "corner", digit: "7", on: true } },
+      { stamp: clock.next(), op: { _tag: "SetColour", cells: [3], colour: 4, on: true } },
+    ]
+    const view = boardAfter(puzzle, shuffle(events, 7))
+    assert.strictEqual(view[0]!.value, "5")
+    assert.isTrue(view[0]!.given)
+    assert.strictEqual(view[1]!.value, "3")
+    assert.deepStrictEqual(view[2]!.corner, ["7"])
+    assert.deepStrictEqual(view[3]!.colours, [4])
+    assert.strictEqual(view[4]!.value, null)
+  })
+
+  it("is the starting grid when nothing was written", () => {
+    const view = boardAfter(puzzle, [])
+    assert.strictEqual(view.filter((c) => c.value !== null).length, 1)
   })
 })

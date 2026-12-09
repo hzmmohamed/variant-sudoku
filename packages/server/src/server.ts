@@ -1,5 +1,6 @@
 /**
- * The room server: HTTP for invite links and health, WebSocket (`/ws`) for
+ * The room server: HTTP for invite links, health, feedback, ICE servers and
+ * SudokuPad puzzles (`puzzleProxy.ts`), WebSocket (`/ws`) for
  * rooms. Small enough to run anywhere Node runs (a VPS, a home box behind
  * Tailscale Funnel); stores rooms as JSON files when given a data dir.
  */
@@ -7,16 +8,20 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { WebSocketServer } from "ws"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { feedbackKey, joinPage, parseFeedback, STUN_ONLY } from "@variant-sudoku/core"
+import { type FetchPuzzle, feedbackKey, HEARTBEAT, HEARTBEAT_MS, HEARTBEAT_REPLY, joinPage, parseFeedback, SILENT_MS, STUN_ONLY } from "@variant-sudoku/core"
+import { puzzleProxy } from "./puzzleProxy"
 import { Rooms, type RoomsOptions } from "./rooms"
 
 export interface ServerOptions extends RoomsOptions {
   readonly port: number
   readonly host?: string
+  /** How `/puzzle/:id` reaches SudokuPad (tests pass a fake). */
+  readonly fetchPuzzle?: FetchPuzzle
 }
 
 export const startServer = (options: ServerOptions): Promise<{ server: Server; rooms: Rooms; port: number; close: () => Promise<void> }> => {
   const rooms = new Rooms(options)
+  const puzzle = puzzleProxy(options.fetchPuzzle)
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://localhost")
     if (url.pathname === "/turn") {
@@ -24,6 +29,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
       res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" }).end(process.env.ICE_SERVERS ?? JSON.stringify(STUN_ONLY))
       return
     }
+    if (url.pathname.startsWith("/puzzle/")) return puzzle(req, res, url.pathname.slice("/puzzle/".length))
     if (url.pathname === "/feedback") {
       const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
       if (req.method === "OPTIONS") return void res.writeHead(204, cors).end()
@@ -70,15 +76,30 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
   const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2 * 1024 * 1024 })
   wss.on("connection", (socket) => {
     const member = { send: (text: string) => socket.readyState === socket.OPEN && socket.send(text) }
-    // Keepalive: phones on mobile networks drop idle sockets.
+    // Liveness, so a vanished client (crash, kill, lost network: no close
+    // frame, a half-open TCP connection) leaves instead of lingering:
+    // - WebSocket pings: a missed pong ends the socket within 2 intervals.
+    // - The app's own heartbeat (core/presence.ts): its OS may still answer
+    //   pings for a frozen app, so once a client has sent one, SILENT_MS
+    //   without hearing from it ends the socket too.
     let alive = true
+    let heard: number | undefined
     socket.on("pong", () => (alive = true))
     const ping = setInterval(() => {
-      if (!alive) return socket.terminate()
+      if (!alive || (heard !== undefined && Date.now() - heard > SILENT_MS)) return socket.terminate()
       alive = false
       socket.ping()
-    }, 25_000)
-    socket.on("message", (data) => rooms.receive(member, data.toString()))
+    }, HEARTBEAT_MS)
+    socket.on("message", (data) => {
+      alive = true
+      const text = data.toString()
+      if (text === HEARTBEAT) {
+        heard = Date.now()
+        return void (socket.readyState === socket.OPEN && socket.send(HEARTBEAT_REPLY))
+      }
+      if (heard !== undefined) heard = Date.now()
+      rooms.receive(member, text)
+    })
     socket.on("close", () => {
       clearInterval(ping)
       rooms.leave(member)
@@ -86,6 +107,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
   })
 
   const saver = setInterval(() => rooms.flush(), 10_000)
+  const sweeper = setInterval(() => rooms.sweep(), 1000)
   return new Promise((resolve) => {
     server.listen(options.port, options.host ?? "0.0.0.0", () => {
       const address = server.address()
@@ -97,6 +119,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
         close: () =>
           new Promise<void>((done) => {
             clearInterval(saver)
+            clearInterval(sweeper)
             rooms.flush()
             for (const client of wss.clients) client.terminate()
             wss.close()
