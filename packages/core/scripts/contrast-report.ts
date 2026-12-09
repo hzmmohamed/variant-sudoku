@@ -12,7 +12,7 @@ import { boxColours, closestFills, contrastMatrix, failures, FIXED_RENDER, sette
 // The board before design/board-contrast (theme.ts at main@c33e802), kept so the
 // report keeps showing what failed. The app's current theme is checked by the test.
 const before = {
-  light: { ...lightNow, gridThin: "#BDB6A8", pencil: "#2E5C8A", selectEdge: "#F3CF55", colours: ["", "#D3CEC5", "#F0AE98", "#F5CF7F", "#BFDD98", "#9FCBE3", "#C3B0E6", "#F0ABCB", "#A9DCCB", "#E3D3A6"] },
+  light: { ...lightNow, partner: "#C4572F", gridThin: "#BDB6A8", pencil: "#2E5C8A", selectEdge: "#F3CF55", colours: ["", "#D3CEC5", "#F0AE98", "#F5CF7F", "#BFDD98", "#9FCBE3", "#C3B0E6", "#F0ABCB", "#A9DCCB", "#E3D3A6"] },
   dark: { ...darkNow, gridThin: "#4A463F", pencil: "#8DB7E2", selectEdge: "#8A7420", colours: ["", "#4A4640", "#7A4A3B", "#7A6430", "#4E6A33", "#345F78", "#56467A", "#7A4460", "#2F6A58", "#6B5F3A"] },
 }
 const light = before.light
