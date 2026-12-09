@@ -9,10 +9,11 @@
  *   finger passes through, so diagonal drags don't catch corner cells.
  * - Holding still on a cell for 450 ms pings it ("look here").
  * - Colour mode with Alternate on: a tap paints instead of selecting.
- * - Pen mode: dragging draws a stroke snapped to cell centres and corners;
+ * - Pen mode: dragging draws a stroke from cell centre to cell centre;
  *   tapping a stroke erases it.
  */
-import type { BoxShape, CellIndex, CellView, InputMode, LineShape, PenStroke, Point, Puzzle } from "@variant-sudoku/core"
+import type { BoxShape, CellIndex, CellView, InputMode, LineShape, PenPoint, PenStroke, Point, Puzzle } from "@variant-sudoku/core"
+import { extendPenStroke } from "@variant-sudoku/core"
 import {
   Canvas,
   Circle,
@@ -58,7 +59,7 @@ export interface BoardProps {
   readonly onSelect?: (cells: Array<CellIndex>) => void
   readonly onPaint?: (cell: CellIndex) => void
   readonly onPing?: (cell: CellIndex) => void
-  readonly onPen?: (points: Array<readonly [number, number]>) => void
+  readonly onPen?: (points: ReadonlyArray<PenPoint>) => void
   readonly onErasePen?: (id: string) => void
   /** Solved: entered digits set into the paper (drawn in ink). */
   readonly settled?: boolean
@@ -80,8 +81,8 @@ export function Board(props: BoardProps) {
   // Gesture -------------------------------------------------------------
   const dragging = useRef<Array<CellIndex>>([])
   const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const [stroke, setStroke] = useState<Array<readonly [number, number]>>([])
-  const strokeRef = useRef<Array<readonly [number, number]>>([])
+  const [stroke, setStroke] = useState<ReadonlyArray<PenPoint>>([])
+  const strokeRef = useRef<ReadonlyArray<PenPoint>>([])
 
   const hit = (x: number, y: number, strict: boolean): CellIndex | undefined => {
     const fx = (x - PAD) / cell
@@ -96,15 +97,9 @@ export function Board(props: BoardProps) {
     }
     return r * puzzle.cols + c
   }
-  /** Nearest cell centre or corner, in [row, col] cell units. */
-  const snap = (x: number, y: number): readonly [number, number] => {
-    const fx = Math.min(Math.max((x - PAD) / cell, 0), puzzle.cols)
-    const fy = Math.min(Math.max((y - PAD) / cell, 0), puzzle.rows)
-    const centre: readonly [number, number] = [Math.floor(fy) + 0.5, Math.floor(fx) + 0.5]
-    const corner: readonly [number, number] = [Math.round(fy), Math.round(fx)]
-    const d = (p: readonly [number, number]) => (p[0] - fy) ** 2 + (p[1] - fx) ** 2
-    return d(corner) < d(centre) * 0.6 ? corner : centre
-  }
+  /** The stroke after the finger moves to (x, y): cell centres only (core `extendPenStroke`). */
+  const extend = (stroke: ReadonlyArray<PenPoint>, x: number, y: number) =>
+    extendPenStroke(stroke, (y - PAD) / cell, (x - PAD) / cell, puzzle.rows, puzzle.cols)
   const strokeAt = (x: number, y: number): string | undefined => {
     const fx = (x - PAD) / cell
     const fy = (y - PAD) / cell
@@ -128,7 +123,7 @@ export function Board(props: BoardProps) {
     onBegin: (e) => {
       if (readOnly) return
       if (mode === "pen") {
-        strokeRef.current = [snap(e.x, e.y)]
+        strokeRef.current = extend([], e.x, e.y)
         setStroke(strokeRef.current)
         return
       }
@@ -152,11 +147,10 @@ export function Board(props: BoardProps) {
     onUpdate: (e) => {
       if (mode === "pen") {
         if (strokeRef.current.length === 0) return
-        const p = snap(e.x, e.y)
-        const last = strokeRef.current[strokeRef.current.length - 1]!
-        if (p[0] !== last[0] || p[1] !== last[1]) {
-          strokeRef.current = [...strokeRef.current, p]
-          setStroke(strokeRef.current)
+        const next = extend(strokeRef.current, e.x, e.y)
+        if (next !== strokeRef.current) {
+          strokeRef.current = next
+          setStroke(next)
         }
         return
       }

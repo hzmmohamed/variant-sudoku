@@ -89,7 +89,7 @@ export const SolveOp = Schema.Union([
   Schema.TaggedStruct("ClearColours", { cells: Cells }),
   /**
    * Pen: draw (points) or erase (null) the stroke with this id. Points are
-   * [row, col] in cell units, snapped to cell centres and corners by the app.
+   * [row, col] in cell units, cell centres (see `extendPenStroke`).
    * `cells` is unused (empty) for pen ops.
    */
   Schema.TaggedStruct("SetPen", {

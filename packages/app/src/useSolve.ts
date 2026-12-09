@@ -204,7 +204,7 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
   const setChainNext = useCallback((next: "a" | "b") => setChain((c) => ({ ...c, next })), [])
 
   const drawPen = useCallback(
-    (points: Array<readonly [number, number]>) => commit([{ _tag: "SetPen", cells: [], id: randomId(10), points }]),
+    (points: ReadonlyArray<readonly [number, number]>) => commit([{ _tag: "SetPen", cells: [], id: randomId(10), points }]),
     [commit],
   )
   const erasePen = useCallback((id: string) => commit([{ _tag: "SetPen", cells: [], id, points: null }]), [commit])
