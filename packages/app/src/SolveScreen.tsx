@@ -746,7 +746,7 @@ export function SolveScreen(props: Props) {
         board={() => ({ view: solve.view.map((c) => ({ v: c.value, g: c.given, k: c.corner, m: c.centre })) })}
         queue={queueFeedback}
       />
-      <ShareSheet open={sheet === "share"} onClose={() => setSheet(undefined)} theme={theme} data={sheet === "share" ? shareData() : undefined} />
+      <ShareSheet open={sheet === "share"} onClose={() => setSheet(undefined)} theme={theme} server={settings.server} data={sheet === "share" ? shareData() : undefined} />
     </View>
   )
 }

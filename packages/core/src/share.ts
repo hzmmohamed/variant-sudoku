@@ -21,7 +21,7 @@
  */
 import { Effect, Schema } from "effect"
 import LZString from "lz-string"
-import type { Clock, SolveEvent, SolveOp, SolveState } from "./board"
+import type { CellView, Clock, PenStroke, SolveEvent, SolveOp, SolveState } from "./board"
 import { ImportError } from "./import/errors"
 import { loadPuzzle } from "./import/link"
 import type { Puzzle } from "./puzzle"
@@ -158,16 +158,30 @@ export const SHORT_ID = /^[a-z0-9]{6,32}$/
 // Building a share
 
 /** The board as it stands, without givens: what "with my progress" sends. */
-export const snapshotProgress = (state: SolveState, elapsedMs?: number): Progress => {
+export const snapshotProgress = (state: SolveState, elapsedMs?: number): Progress =>
+  progressFromView(state.view(), state.penStrokes(), elapsedMs)
+
+/** {@link snapshotProgress} from a board view and its pen strokes (what the app already holds). */
+export const progressFromView = (
+  view: ReadonlyArray<CellView>,
+  pen: ReadonlyArray<PenStroke>,
+  elapsedMs?: number,
+): Progress => {
   const cells: Array<typeof CellEntry.Type> = []
-  state.view().forEach((c, i) => {
+  view.forEach((c, i) => {
     const value = c.given ? null : c.value
     if (value === null && c.corner.length === 0 && c.centre.length === 0 && c.colours.length === 0) return
     cells.push([i, value, c.corner, c.centre, c.colours])
   })
-  const pen = state.penStrokes().map((s) => s.points.flatMap(([r, c]) => [r, c]))
-  return { cells, pen, ...(elapsedMs !== undefined && { elapsedMs: Math.round(elapsedMs) }) }
+  return {
+    cells,
+    pen: pen.map((s) => s.points.flatMap(([r, c]) => [r, c])),
+    ...(elapsedMs !== undefined && { elapsedMs: Math.round(elapsedMs) }),
+  }
 }
+
+/** Has the board anything on it? (An empty one needs no "replace?" question.) */
+export const hasProgress = (p: Progress): boolean => p.cells.length > 0 || p.pen.length > 0
 
 /**
  * A share of `puzzle`. Links carry the source when there is one (short, and
