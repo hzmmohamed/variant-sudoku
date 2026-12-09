@@ -149,6 +149,10 @@ const MAX_COLOUR = 63
 
 /** Links longer than this get the short-link fallback: some chat apps cut long links. */
 export const LONG_LINK_CHARS = 2000
+/** The most a room server stores behind one short link. */
+export const MAX_SHORT_PAYLOAD_CHARS = 64 * 1024
+/** Short-link ids, as the room server makes them (randomId(10)). */
+export const SHORT_ID = /^[a-z0-9]{6,32}$/
 
 // ---------------------------------------------------------------------------
 // Building a share
@@ -191,6 +195,8 @@ export const shareUrl = (server: string, payload: string): string => `${server.r
 export const shareAppUrl = (payload: string): string => `cellmates://open?d=${payload}`
 /** A short link the room server resolves to a payload (POST /s returns the id). */
 export const shortShareUrl = (server: string, id: string): string => `${server.replace(/\/+$/, "")}/s/${id}`
+/** Where the app reads the payload behind a short link (plain text). */
+export const shortShareRawUrl = (server: string, id: string): string => `${shortShareUrl(server, id)}?raw=1`
 
 /** File contents for "Save as file": pretty JSON with the puzzle embedded. */
 export const encodeShareFile = (shared: Shared): string =>
@@ -227,6 +233,11 @@ export const parseShareLink = (
   if (url.protocol !== "https:" && url.protocol !== "http:") return undefined
   if (/\/s$/.test(url.pathname) && url.hash.length > 1) return { _tag: "Payload", payload: url.hash.slice(1) }
   const short = /^(.*)\/s\/([a-z0-9]{6,32})$/.exec(url.origin + url.pathname)
+  if (url.searchParams.has("share")) {
+    // The web app: `/?share=<link>`.
+    const inner = url.searchParams.get("share") ?? ""
+    return inner.startsWith("http") || inner.startsWith("cellmates:") ? parseShareLink(inner) : undefined
+  }
   return short ? { _tag: "Short", server: short[1]!, id: short[2]! } : undefined
 }
 
@@ -371,3 +382,13 @@ export const progressEvents = (progress: Progress, clock: Clock): Array<SolveEve
   }
   return events
 }
+
+// ---------------------------------------------------------------------------
+// Short links (room server side)
+
+/**
+ * What a room server accepts behind a short link: a payload that decodes
+ * to a valid share and is not too big. Returns the share, for the page title.
+ */
+export const acceptShortPayload = (payload: string): Effect.Effect<Shared, ImportError> =>
+  payload.length > MAX_SHORT_PAYLOAD_CHARS ? Effect.fail(fail("too large")) : decodeSharePayload(payload.trim())

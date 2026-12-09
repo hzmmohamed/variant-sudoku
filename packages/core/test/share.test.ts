@@ -16,6 +16,7 @@ import {
   type SolveEvent,
   SolveState,
   shareAppUrl,
+  sharePage,
   shareUrl,
   shortShareUrl,
   snapshotProgress,
@@ -134,6 +135,11 @@ describe("share: links", () => {
     assert.isUndefined(parseShareLink("https://sudokupad.app/abc123"))
     assert.isUndefined(parseShareLink("https://r.example.org/s"))
     assert.isUndefined(parseShareLink("not a link"))
+    // the web app's ?share=<link>
+    assert.deepStrictEqual(parseShareLink(`https://r.example.org/?share=${encodeURIComponent("https://r.example.org/s#1abc")}`), {
+      _tag: "Payload",
+      payload: "1abc",
+    })
     // some apps turn '+' into ' ' in query strings
     assert.deepStrictEqual(parseShareLink("cellmates://open?d=1a b"), { _tag: "Payload", payload: "1a+b" })
   })
@@ -189,5 +195,18 @@ describe("share: untrusted input", () => {
     assert.isTrue(Exit.isFailure(open({ cells: [], pen: [[0, 0, 1]] })))
     assert.isTrue(Exit.isFailure(open({ cells: [], pen: [], elapsedMs: -1 })))
     assert.isTrue(Exit.isFailure(open({ cells: "x", pen: [] })))
+  })
+})
+
+describe("share: page", () => {
+  it("builds the app link from the fragment, escapes the title, and auto-opens only without a web app", () => {
+    const bare = sharePage({ web: false })
+    assert.include(bare, "location.hash")
+    assert.include(bare, "setTimeout")
+    const short = sharePage({ payload: "1abc", title: "<b>T</b>", author: "A & B", web: true })
+    assert.include(short, '"1abc"')
+    assert.include(short, "&#60;b&#62;T&#60;/b&#62;")
+    assert.include(short, "A &#38; B")
+    assert.notInclude(short, "setTimeout")
   })
 })

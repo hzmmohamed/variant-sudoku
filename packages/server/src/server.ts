@@ -1,14 +1,30 @@
 /**
- * The room server: HTTP for invite links, health, feedback, ICE servers and
+ * The room server: HTTP for invite and share links, health, feedback, ICE servers and
  * SudokuPad puzzles (`puzzleProxy.ts`), WebSocket (`/ws`) for
  * rooms. Small enough to run anywhere Node runs (a VPS, a home box behind
  * Tailscale Funnel); stores rooms as JSON files when given a data dir.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import { WebSocketServer } from "ws"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { type FetchPuzzle, feedbackKey, HEARTBEAT, HEARTBEAT_MS, HEARTBEAT_REPLY, joinPage, parseFeedback, SILENT_MS, STUN_ONLY } from "@variant-sudoku/core"
+import { Effect } from "effect"
+import {
+  acceptShortPayload,
+  type FetchPuzzle,
+  feedbackKey,
+  HEARTBEAT,
+  HEARTBEAT_MS,
+  HEARTBEAT_REPLY,
+  joinPage,
+  MAX_SHORT_PAYLOAD_CHARS,
+  parseFeedback,
+  randomId,
+  sharePage,
+  SHORT_ID,
+  SILENT_MS,
+  STUN_ONLY,
+} from "@variant-sudoku/core"
 import { puzzleProxy } from "./puzzleProxy"
 import { Rooms, type RoomsOptions } from "./rooms"
 
@@ -22,8 +38,56 @@ export interface ServerOptions extends RoomsOptions {
 export const startServer = (options: ServerOptions): Promise<{ server: Server; rooms: Rooms; port: number; close: () => Promise<void> }> => {
   const rooms = new Rooms(options)
   const puzzle = puzzleProxy(options.fetchPuzzle)
+  // Short share links: files under <dataDir>/shares, or memory without one.
+  const shares = new Map<string, string>()
+  const shareFile = (id: string) => (options.dataDir ? join(options.dataDir, "shares", `${id}.txt`) : undefined)
+  const putShare = (id: string, payload: string) => {
+    const file = shareFile(id)
+    if (!file) return void shares.set(id, payload)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, payload)
+  }
+  const getShare = (id: string): string | undefined => {
+    const file = shareFile(id)
+    return file ? (existsSync(file) ? readFileSync(file, "utf8") : undefined) : shares.get(id)
+  }
+  const html = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://localhost")
+    if (url.pathname === "/s") {
+      const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
+      if (req.method === "OPTIONS") return void res.writeHead(204, cors).end()
+      if (req.method === "GET") return void res.writeHead(200, html).end(sharePage({ web: false }))
+      if (req.method !== "POST") return void res.writeHead(405, cors).end("GET or POST\n")
+      let body = ""
+      req.on("data", (c) => {
+        body += c
+        if (body.length > MAX_SHORT_PAYLOAD_CHARS + 16) req.destroy()
+      })
+      req.on("end", () => {
+        void Effect.runPromise(Effect.result(acceptShortPayload(body))).then((r) => {
+          if (r._tag === "Failure") return void res.writeHead(400, cors).end(`bad share: ${r.failure.reason}\n`)
+          const id = randomId(10)
+          putShare(id, body.trim())
+          res.writeHead(200, { ...cors, "content-type": "application/json" }).end(JSON.stringify({ id }))
+        })
+      })
+      return
+    }
+    const short = /^\/s\/([a-z0-9]{6,32})$/.exec(url.pathname)
+    if (short && SHORT_ID.test(short[1]!)) {
+      const payload = getShare(short[1]!)
+      if (payload === undefined) return void res.writeHead(404, { "content-type": "text/plain" }).end("no such link\n")
+      if (url.searchParams.has("raw")) {
+        return void res.writeHead(200, { "content-type": "text/plain", "access-control-allow-origin": "*" }).end(payload)
+      }
+      void Effect.runPromise(Effect.result(acceptShortPayload(payload))).then((r) => {
+        const s = r._tag === "Success" ? r.success : undefined
+        res.writeHead(200, html).end(sharePage({ payload, web: false, ...(s?.title && { title: s.title }), ...(s?.author && { author: s.author }) }))
+      })
+      return
+    }
     if (url.pathname === "/turn") {
       // No TURN here: public STUN only (ICE_SERVERS env may override with JSON).
       res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" }).end(process.env.ICE_SERVERS ?? JSON.stringify(STUN_ONLY))
