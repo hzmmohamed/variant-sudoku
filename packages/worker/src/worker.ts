@@ -10,11 +10,11 @@
  *   /fdroid/…       our F-Droid repo and its landing page, from R2
  *   anything else   the web app (static assets, served before the Worker)
  */
-import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent, type TimerEvent } from "@variant-sudoku/core"
+import { type Departures, feedbackKey, HEARTBEAT, HEARTBEAT_REPLY, joinPage, parseFeedback, STUN_ONLY, type SolveEvent, type TimerEvent } from "@variant-sudoku/core"
 import { DurableObject } from "cloudflare:workers"
 import { serveFdroid } from "./fdroid"
 import { servePuzzle } from "./puzzle"
-import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
+import { type Conn, handleAlarm, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
 
 export interface Env {
   readonly ROOMS: DurableObjectNamespace<Room>
@@ -93,12 +93,15 @@ const turn = async (env: Env): Promise<Response> => {
 /**
  * One Durable Object per room. Sockets hibernate between messages; each
  * socket's member info is its attachment, the puzzle and log are in SQLite.
+ * Heartbeats are answered by the runtime without waking the object; the
+ * alarm reads their timestamps to drop silent sockets (see roomLogic).
  */
 export class Room extends DurableObject<Env> {
   private readonly store: RoomStore
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT, HEARTBEAT_REPLY))
     const sql = ctx.storage.sql
     sql.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     sql.exec("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT UNIQUE NOT NULL, json TEXT NOT NULL)")
@@ -126,6 +129,13 @@ export class Room extends DurableObject<Env> {
       },
       timer: () => sql.exec<{ json: string }>("SELECT json FROM timer ORDER BY seq").toArray().map((r) => JSON.parse(r.json) as TimerEvent),
       appendTimer: (e) => void sql.exec("INSERT OR IGNORE INTO timer (id, json) VALUES (?, ?)", e.id, JSON.stringify(e)),
+      departures: () => {
+        const row = sql.exec<{ value: string }>("SELECT value FROM meta WHERE key = 'departures'").toArray()[0]
+        return row ? (JSON.parse(row.value) as Departures) : []
+      },
+      setDepartures: (departures) => {
+        sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES ('departures', ?)", JSON.stringify(departures))
+      },
     }
   }
 
@@ -142,12 +152,23 @@ export class Room extends DurableObject<Env> {
       },
       close: (code, reason) => ws.close(code, reason),
       member: () => attachment().member,
-      setMember: (member) => ws.serializeAttachment({ ...attachment(), member }),
+      setMember: (member) => {
+        const { id } = attachment()
+        ws.serializeAttachment(member ? { id, member } : { id })
+      },
+      lastHeard: () => this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? null,
     }
   }
 
   private deps(room: string): RoomDeps {
-    return { room, store: this.store, conns: () => this.ctx.getWebSockets().map((ws) => this.conn(ws)), hash: sha256 }
+    return {
+      room,
+      store: this.store,
+      conns: () => this.ctx.getWebSockets().map((ws) => this.conn(ws)),
+      hash: sha256,
+      now: Date.now,
+      setAlarm: (at) => void (at === undefined ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(at)),
+    }
   }
 
   /** The room id is the object's name (the Worker addresses it with getByName). */
@@ -179,5 +200,9 @@ export class Room extends DurableObject<Env> {
 
   override async webSocketError(ws: WebSocket): Promise<void> {
     handleClose(this.deps(this.roomId()), this.conn(ws))
+  }
+
+  override async alarm(): Promise<void> {
+    handleAlarm(this.deps(this.roomId()))
   }
 }

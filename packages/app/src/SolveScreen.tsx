@@ -192,6 +192,7 @@ export function SolveScreen(props: Props) {
   }, [])
 
   const callSignal = useRef<(from: string, data: unknown) => void>(() => undefined)
+  const callLive = useRef(false)
   const room = useRoom({
     invite,
     actor: settings.actor,
@@ -211,6 +212,8 @@ export function SolveScreen(props: Props) {
       if (ping !== null) showPing(ping)
     },
     onSignal: (from, data) => callSignal.current(from, data),
+    // Backgrounding mid-call keeps the room (the call needs its signalling).
+    stayInBackground: () => callLive.current,
   })
   roomRef.current = room
   const peer = room.peers[0]
@@ -232,18 +235,32 @@ export function SolveScreen(props: Props) {
         ? `${nameOf(pausedBy.actor)} paused.`
         : undefined
 
-  // Partner joined / left.
-  const prevPeers = useRef<ReadonlyArray<string>>([])
+  // Partner joined / stepped away / came back / left. (A brief "reconnecting" only dims their avatar.)
+  const prevPeers = useRef<ReadonlyMap<string, string>>(new Map())
   useEffect(() => {
-    const now = room.peers.map((p) => p.actor)
-    for (const p of room.peers) if (!prevPeers.current.includes(p.actor)) snack.show({ text: `${p.name || "Your partner"} joined.` })
-    for (const a of prevPeers.current) if (!now.includes(a)) snack.show({ text: `${savedRef.current.partnerNames?.[a] ?? "Your partner"} left.` })
+    const now = new Map(room.peers.map((p) => [p.actor, p.status]))
+    for (const p of room.peers) {
+      const was = prevPeers.current.get(p.actor)
+      const who = p.name || "Your partner"
+      if (was === undefined) snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : `${who} joined.` })
+      else if (p.status === "away" && was !== "away") snack.show({ text: `${who} stepped away.` })
+      else if (p.status === "here" && was === "away") snack.show({ text: `${who} is back.` })
+    }
+    // Leaving ourselves empties the list too; leaveRoom says so instead.
+    if (invite)
+      for (const a of prevPeers.current.keys())
+        if (!now.has(a)) {
+          const who = savedRef.current.partnerNames?.[a] ?? "Your partner"
+          snack.show({ text: room.peers.length === 0 ? `${who} left — you're solving on your own now.` : `${who} left.` })
+        }
     prevPeers.current = now
     if (room.peers.length > 0) {
       const names = { ...(savedRef.current.partnerNames ?? {}) }
       for (const p of room.peers) names[p.actor] = p.name || "your partner"
       persist({ partnerNames: names })
-    } else setPartnerSelection([])
+    }
+    // Someone who isn't here isn't pointing at anything.
+    if (!room.peers.some((p) => p.status === "here")) setPartnerSelection([])
     // snack/persist are stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.peers])
@@ -278,6 +295,7 @@ export function SolveScreen(props: Props) {
     ...(invite ? { server: invite.server } : {}),
   })
   callSignal.current = (from, data) => void call.handleSignal(from, data)
+  callLive.current = inCall && call.status === "connected"
   // The partner started the call: offer it once, never join for you.
   const partnerWasInCall = useRef(false)
   useEffect(() => {
@@ -426,12 +444,15 @@ export function SolveScreen(props: Props) {
     }
     setSheet("invite")
   }
+  /** Anyone can leave, the same for both: the board and everything on it stay here; the others carry on. */
   const leaveRoom = () => {
     setInCall(false)
+    const others = room.peers.map((p) => p.name || "your partner")
     setInvite(undefined)
     timer.leaveRoom()
     persist({ invite: undefined })
     setSheet(undefined)
+    snack.show({ text: `You left the room. Your progress stays on this board${others.length === 1 ? `, and ${others[0]} can keep solving` : ""}.` })
   }
   const startOver = () => {
     const ops: Array<SolveOp> = []
@@ -571,6 +592,7 @@ export function SolveScreen(props: Props) {
         ]
       : [{ label: "Share where you are", onPress: () => setSheet("share"), disabled: paused }]),
     { label: "Open the original puzzle ↗", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
+    { label: "Leave the room", confirm: "Tap again to leave", onPress: leaveRoom, hidden: !invite },
     { label: "Start over…", confirm: "Tap again to clear your work", onPress: startOver },
     { label: "Send feedback", onPress: () => setSheet("feedback") },
     { label: "Settings", onPress: onOpenSettings },

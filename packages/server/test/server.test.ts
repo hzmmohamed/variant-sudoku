@@ -4,6 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { type ClientMessage, foldTimer, parseServerMessage, type ServerMessage, type SolveEvent, timerElapsed } from "@variant-sudoku/core"
 import WebSocket from "ws"
+import { Rooms } from "../src/rooms"
 import { startServer } from "../src/server"
 
 type Running = Awaited<ReturnType<typeof startServer>>
@@ -18,8 +19,11 @@ const client = async (port: number) => {
   const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`)
   const inbox: Array<ServerMessage> = []
   const waiters: Array<() => void> = []
+  const raw: Array<string> = []
   ws.on("message", (d) => {
-    inbox.push(parseServerMessage(d.toString()))
+    const text = d.toString()
+    if (text.startsWith("{")) inbox.push(parseServerMessage(text))
+    else raw.push(text)
     waiters.splice(0).forEach((w) => w())
   })
   await new Promise<void>((r) => ws.on("open", () => r()))
@@ -30,7 +34,16 @@ const client = async (port: number) => {
       await new Promise<void>((r) => waiters.push(r))
     }
   }
-  return { send: (m: ClientMessage) => ws.send(JSON.stringify(m)), next, inbox, close: () => ws.close() }
+  return {
+    send: (m: ClientMessage) => ws.send(JSON.stringify(m)),
+    sendText: (t: string) => ws.send(t),
+    next,
+    inbox,
+    raw,
+    close: () => ws.close(),
+    /** Vanish without a close frame, like a killed app. */
+    kill: () => ws.terminate(),
+  }
 }
 
 const ev = (t: number, actor: string, cell: number, digit: string): SolveEvent => ({
@@ -66,6 +79,7 @@ describe("room server", () => {
     a.send({ _tag: "Signal", to: "bob", data: { type: "offer", sdp: "x" } })
     assert.deepStrictEqual(await b.next("Signal"), { _tag: "Signal", from: "alice", data: { type: "offer", sdp: "x" } })
 
+    b.send({ _tag: "Bye", away: false })
     b.close()
     assert.deepStrictEqual(await a.next("PeerLeft"), { _tag: "PeerLeft", actor: "bob" })
 
@@ -110,6 +124,26 @@ describe("room server", () => {
     // seed, bob's pause, alice's resume, the room's pause when the last one left, and its resume as carol joined
     assert.deepStrictEqual(reasons, ["Set", "user", "Run", "left", "Run"])
     c.close()
+  })
+
+  it("answers heartbeats, and shows a vanished member as reconnecting", async () => {
+    running = await startServer({ port: 0, host: "127.0.0.1" })
+    const a = await client(running.port)
+    a.send({ _tag: "Hello", room: "room00006", secret: "secret0006", actor: "alice", name: "Alice", puzzle })
+    await a.next("Welcome")
+    a.sendText("ping")
+    const b = await client(running.port)
+    b.send({ _tag: "Hello", room: "room00006", secret: "secret0006", actor: "bob", name: "Bob" })
+    await b.next("Welcome")
+    await a.next("PeerJoined")
+    assert.deepStrictEqual(a.raw, ["pong"])
+    b.kill()
+    assert.deepStrictEqual(await a.next("PeerAway"), { _tag: "PeerAway", actor: "bob", status: "reconnecting" })
+    const b2 = await client(running.port)
+    b2.send({ _tag: "Hello", room: "room00006", secret: "secret0006", actor: "bob", name: "Bob" })
+    await b2.next("Welcome")
+    assert.deepStrictEqual(await a.next("PeerJoined"), { _tag: "PeerJoined", actor: "bob", name: "Bob" })
+    a.close(); b2.close()
   })
 
   it("lets a peek see the room without joining it", async () => {
@@ -227,5 +261,79 @@ describe("GET /puzzle/:id", () => {
     const base = `http://127.0.0.1:${running.port}/puzzle/`
     assert.strictEqual((await fetch(`${base}huge1234`)).status, 502)
     assert.strictEqual((await fetch(`${base}down1234`)).status, 502)
+  })
+})
+
+describe("room presence", () => {
+  const setup = () => {
+    let now = 0
+    const rooms = new Rooms({ now: () => now })
+    const member = () => {
+      const inbox: Array<ServerMessage> = []
+      const m = { send: (t: string) => void inbox.push(parseServerMessage(t)), inbox }
+      return m
+    }
+    const hello = (m: ReturnType<typeof member>, actor: string) =>
+      rooms.receive(m, JSON.stringify({ _tag: "Hello", room: "room00007", secret: "secret0007", actor, name: actor, puzzle } satisfies ClientMessage))
+    return { rooms, member, hello, tick: (ms: number) => void ((now += ms), rooms.sweep()) }
+  }
+  const tags = (inbox: ReadonlyArray<ServerMessage>) => inbox.map((m) => m._tag)
+
+  it("lets a dropped member go after the grace period, not before", () => {
+    const { rooms, member, hello, tick } = setup()
+    const a = member()
+    const b = member()
+    hello(a, "alice")
+    hello(b, "bob")
+    rooms.leave(b)
+    tick(15_000) // the client's longest backoff
+    assert.deepStrictEqual(tags(a.inbox), ["Welcome", "PeerJoined", "PeerAway"])
+    tick(5_000)
+    assert.deepStrictEqual(a.inbox.at(-1), { _tag: "PeerLeft", actor: "bob" })
+  })
+
+  it("doesn't flicker when a member reconnects within the grace period", () => {
+    const { rooms, member, hello, tick } = setup()
+    const a = member()
+    hello(a, "alice")
+    const b = member()
+    hello(b, "bob")
+    rooms.leave(b)
+    tick(10_000)
+    const b2 = member()
+    hello(b2, "bob")
+    tick(60_000)
+    assert.deepStrictEqual(tags(a.inbox), ["Welcome", "PeerJoined", "PeerAway", "PeerJoined"])
+    assert.deepStrictEqual((b2.inbox[0] as Extract<ServerMessage, { _tag: "Welcome" }>).peers, [{ actor: "alice", name: "alice" }])
+  })
+
+  it("shows a backgrounded member as away, to newcomers too, then as left", () => {
+    const { rooms, member, hello, tick } = setup()
+    const a = member()
+    hello(a, "alice")
+    const b = member()
+    hello(b, "bob")
+    rooms.receive(b, JSON.stringify({ _tag: "Bye", away: true }))
+    rooms.leave(b) // the socket closing after the Bye changes nothing
+    assert.deepStrictEqual(a.inbox.at(-1), { _tag: "PeerAway", actor: "bob", status: "away" })
+    const c = member()
+    hello(c, "carol")
+    assert.deepStrictEqual((c.inbox[0] as Extract<ServerMessage, { _tag: "Welcome" }>).peers, [
+      { actor: "alice", name: "alice" },
+      { actor: "bob", name: "bob", status: "away" },
+    ])
+    tick(2 * 60_000)
+    assert.deepStrictEqual(a.inbox.at(-1), { _tag: "PeerLeft", actor: "bob" })
+    assert.deepStrictEqual(c.inbox.at(-1), { _tag: "PeerLeft", actor: "bob" })
+  })
+
+  it("keeps a room while someone is only away, and forgets it after", () => {
+    const { rooms, member, hello, tick } = setup()
+    const a = member()
+    hello(a, "alice")
+    rooms.receive(a, JSON.stringify({ _tag: "Bye", away: true }))
+    assert.strictEqual(rooms.roomCount(), 1)
+    tick(2 * 60_000)
+    assert.strictEqual(rooms.roomCount(), 0)
   })
 })
