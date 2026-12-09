@@ -58,7 +58,7 @@ export function Tips({ theme, tips, onDone }: { theme: Theme; tips: ReadonlyArra
       <Pressable style={{ position: "absolute", left: 0, top: r.y, width: Math.max(0, r.x), height: r.h, backgroundColor: scrim }} accessible={false} />
       <Pressable style={{ position: "absolute", left: r.x + r.w, top: r.y, right: 0, height: r.h, backgroundColor: scrim }} accessible={false} />
       {/* the hole: a ring, and a cover so the control can't be used mid-tip */}
-      <Pressable style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, borderRadius: tip.radius ?? 12, borderWidth: 2, borderColor: theme.select }} accessible={false} />
+      <Pressable style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, borderRadius: tip.radius ?? 12, borderWidth: 2, borderColor: theme.selectEdge }} accessible={false} />
       <Animated.View
         key={i}
         entering={FadeIn.duration(180)}

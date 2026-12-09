@@ -40,7 +40,7 @@ export const light: Theme = {
   line: "#DAD5CB",
   ink: "#1C1A17",
   ink2: "#5D5850",
-  ink3: "#8D877C",
+  ink3: "#6F6A62",
   gridThin: "#9A9489",
   gridThick: "#1C1A17",
   given: "#1C1A17",
@@ -51,7 +51,7 @@ export const light: Theme = {
   conflict: "#B3261E",
   sameDigit: "#A9C8E8",
   me: "#2E5C8A",
-  partner: "#C4572F",
+  partner: "#AF4D2A",
   colours: ["", "#E8E8E8", "#C59080", "#F0CD6F", "#B9FAAE", "#6CD5FF", "#A598B1", "#EB9ED1", "#B7D6CD", "#C9B78F"],
 }
 
@@ -62,7 +62,7 @@ export const dark: Theme = {
   line: "#3A3732",
   ink: "#ECE8E0",
   ink2: "#B3ADA2",
-  ink3: "#847E74",
+  ink3: "#948F86",
   gridThin: "#6C6963",
   gridThick: "#ECE8E0",
   given: "#ECE8E0",

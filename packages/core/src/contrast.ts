@@ -338,6 +338,66 @@ export const contrastMatrix = (p: BoardPalette, r: BoardRender): ReadonlyArray<P
 
 export const failures = (pairs: ReadonlyArray<Pair>) => pairs.filter((x) => !x.pass)
 
+// --- the rest of the UI ------------------------------------------------------
+
+/** The app's UI colours beyond the board. The app's `Theme` satisfies this. */
+export interface UiPalette extends BoardPalette {
+  readonly bg: string
+  readonly surface2: string
+  readonly line: string
+  readonly ink3: string
+}
+
+/** Tokens used as text on the app's surfaces (labels, hints, links, badges). */
+export const UI_TEXT = ["ink", "ink2", "ink3", "me", "partner", "entered", "conflict"] as const
+/** The surfaces text sits on: page, cards and sheets, keys and chips. */
+export const UI_SURFACES = ["bg", "surface", "surface2"] as const
+
+/**
+ * Every UI colour pair: each text token on each surface (4.5:1, so it holds
+ * for small text), inverted text (buttons, toasts, avatars, the snackbar),
+ * and graphics that identify a control or state (3:1).
+ */
+export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
+  const pairs: Array<Pair> = []
+  const add = (fg: string, fgHex: string, bg: string, bgHex: string, need: Need) => {
+    const ratio = contrast(fgHex, bgHex)
+    pairs.push({ fg, bg, fgHex, bgHex, need, ratio, pass: ratio >= MIN[need] - 1e-9 })
+  }
+  for (const fg of UI_TEXT) for (const bg of UI_SURFACES) add(fg, p[fg]!, bg, p[bg], "text")
+  // Inverted: primary buttons, chips that are on, toasts and the snackbar (bg on ink),
+  // avatars (surface on a player colour).
+  add("bg", p.bg, "ink", p.ink, "text")
+  add("surface", p.surface, "ink", p.ink, "text")
+  add("surface", p.surface, "me", p.me, "text")
+  add("surface", p.surface, "partner", p.partner, "text")
+  // Graphics: focus and tip rings, player dots and progress on their track.
+  for (const bg of UI_SURFACES) {
+    add("selectEdge", p.selectEdge, bg, p[bg], "graphic")
+    add("me", p.me, bg, p[bg], "graphic")
+    add("partner", p.partner, bg, p[bg], "graphic")
+  }
+  add("me", p.me, "line", p.line, "graphic")
+  return pairs
+}
+
+/**
+ * Tokens that never carry information alone, so no contrast minimum applies
+ * (WCAG 1.4.11 exempts decoration). Every other token must appear in the
+ * board or UI matrix; contrast.test.ts fails on a token in neither.
+ */
+export const DECORATIVE_TOKENS: Readonly<Record<string, string>> = {
+  line: "dividers and the outlines of controls already identified by their label or fill",
+  surface2: "a surface; checked as a ground under every text token",
+  bg: "a surface; checked as a ground under every text token",
+}
+
+/** Tokens the board and UI matrices measure. */
+export const CHECKED_TOKENS: ReadonlyArray<string> = [
+  ...UI_TEXT, ...UI_SURFACES, "surface", "line", "ink", "ink2", "gridThin", "gridThick", "given", "entered", "pencil",
+  "select", "selectEdge", "me", "partner", "conflict", "sameDigit", "colours",
+]
+
 // --- colour-blind distinguishability of the solver colours ------------------
 
 /** Machado et al. (2009) severity-1.0 simulation matrices, linear RGB. */

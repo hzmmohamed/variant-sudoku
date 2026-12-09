@@ -7,12 +7,15 @@ import {
   contrast,
   contrastMatrix,
   failures,
+  CHECKED_TOKENS,
+  DECORATIVE_TOKENS,
   FIXED_RENDER,
   legibleOn,
   over,
   setterInk,
   toHex,
   type Pair,
+  uiContrastMatrix,
 } from "../src"
 
 const themes = { light, dark } as const
@@ -34,6 +37,16 @@ describe("contrast", () => {
       assert.isAbove(m.length, 500)
       const f = failures(m)
       assert.strictEqual(f.length, 0, `${f.length} failing pairs:\n${show(f)}`)
+    })
+
+    it(`every UI text and control colour on the ${name} theme passes WCAG AA`, () => {
+      const f = failures(uiContrastMatrix(theme))
+      assert.strictEqual(f.length, 0, `${f.length} failing pairs:\n${show(f)}`)
+    })
+
+    it(`every ${name} theme token is checked or declared decorative`, () => {
+      const unchecked = Object.keys(theme).filter((k) => !CHECKED_TOKENS.includes(k) && !(k in DECORATIVE_TOKENS))
+      assert.deepStrictEqual(unchecked, [], "add these tokens to a contrast matrix in core/src/contrast.ts, or to DECORATIVE_TOKENS with a reason")
     })
 
     it(`the ${name} solver colours stay apart for colour-blind eyes`, () => {
