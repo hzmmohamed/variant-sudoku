@@ -14,22 +14,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { BoardLayers, useBoardFonts } from "./Board"
+import { fetchPuzzleText } from "./puzzleFetch"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { formatClock } from "./solve/PauseCover"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
 import type { Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Button, SectionLabel } from "./ui/kit"
-
-const fetchText = (url: string) =>
-  Effect.tryPromise({
-    try: async () => {
-      const res = await fetch(url)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return res.text()
-    },
-    catch: () => new Error(`Couldn't reach ${new URL(url).host}. Check your connection and try again.`),
-  })
 
 interface Props {
   readonly theme: Theme
@@ -100,7 +91,7 @@ export function LibraryScreen(props: Props) {
         return
       }
       setPreview({ _tag: "Loading" })
-      void Effect.runPromise(Effect.result(loadPuzzle(text, fetchText))).then((r) => {
+      void Effect.runPromise(Effect.result(loadPuzzle(text, fetchPuzzleText))).then((r) => {
         if (r._tag === "Success") {
           const existing = puzzles.find((p) => p.id === puzzleId(r.success))
           setPreview({ _tag: "Ready", puzzle: r.success, ...(existing ? { existing } : {}) })

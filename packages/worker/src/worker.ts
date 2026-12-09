@@ -5,6 +5,7 @@
  *   /j/<id>?k=…     invite page (open in the app, or join in this browser)
  *   /turn           short-lived Cloudflare TURN credentials for calls
  *   /feedback       POST: app feedback, stored as JSON in R2
+ *   /puzzle/<id>    SudokuPad short ids for the web app (CORS keeps browsers out)
  *   /health         liveness
  *   /fdroid/…       our F-Droid repo and its landing page, from R2
  *   anything else   the web app (static assets, served before the Worker)
@@ -12,6 +13,7 @@
 import { feedbackKey, joinPage, parseFeedback, STUN_ONLY, type SolveEvent, type TimerEvent } from "@variant-sudoku/core"
 import { DurableObject } from "cloudflare:workers"
 import { serveFdroid } from "./fdroid"
+import { servePuzzle } from "./puzzle"
 import { type Conn, handleClose, handleMessage, type Member, type RoomDeps, type RoomStore, sha256 } from "./roomLogic"
 
 export interface Env {
@@ -25,7 +27,7 @@ export interface Env {
 const ROOM_ID = /^[a-z0-9]{6,32}$/
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === "/ws") {
       const room = url.searchParams.get("room") ?? ""
@@ -43,6 +45,13 @@ export default {
     }
     if (url.pathname === "/turn") return turn(env)
     if (url.pathname === "/feedback") return feedback(request, env)
+    if (url.pathname.startsWith("/puzzle/")) {
+      return servePuzzle(request, url.pathname.slice("/puzzle/".length), {
+        fetchPuzzle: (u, init) => fetch(u, init),
+        cache: caches.default,
+        waitUntil: (p) => ctx.waitUntil(p),
+      })
+    }
     if (url.pathname === "/health") return new Response("ok\n")
     if (url.pathname === "/fdroid" || url.pathname.startsWith("/fdroid/")) return serveFdroid(request, url, env.FDROID)
     return new Response("not found\n", { status: 404 })

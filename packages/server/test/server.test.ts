@@ -180,3 +180,52 @@ describe("room server", () => {
     assert.strictEqual((await fetch(`http://127.0.0.1:${running.port}/j/room00004`)).status, 404)
   })
 })
+
+describe("GET /puzzle/:id", () => {
+  // A fake SudokuPad: synthetic bodies only, and a count of upstream calls.
+  const upstream = (bodies: Record<string, string>) => {
+    const calls: Array<string> = []
+    const fetchPuzzle = async (url: string) => {
+      calls.push(url)
+      const id = url.slice(url.lastIndexOf("/") + 1)
+      const body = bodies[id]
+      return body === undefined ? new Response("nope", { status: 404 }) : new Response(body, { status: 200 })
+    }
+    return { calls, fetchPuzzle }
+  }
+
+  it("forwards to SudokuPad's API with CORS open, and caches the answer", async () => {
+    const up = upstream({ abc123xyz: "sclFAKEPAYLOAD" })
+    running = await startServer({ port: 0, host: "127.0.0.1", fetchPuzzle: up.fetchPuzzle })
+    const base = `http://127.0.0.1:${running.port}/puzzle/abc123xyz`
+    const res = await fetch(base, { headers: { origin: "https://cellmates.example" } })
+    assert.strictEqual(res.status, 200)
+    assert.strictEqual(res.headers.get("access-control-allow-origin"), "*")
+    assert.strictEqual(await res.text(), "sclFAKEPAYLOAD")
+    assert.strictEqual(await (await fetch(base)).text(), "sclFAKEPAYLOAD")
+    assert.deepStrictEqual(up.calls, ["https://sudokupad.app/api/puzzle/abc123xyz"])
+  })
+
+  it("passes a 404 through and rejects ids that aren't SudokuPad ids", async () => {
+    const up = upstream({})
+    running = await startServer({ port: 0, host: "127.0.0.1", fetchPuzzle: up.fetchPuzzle })
+    const base = `http://127.0.0.1:${running.port}/puzzle/`
+    const missing = await fetch(`${base}missing1`)
+    assert.strictEqual(missing.status, 404)
+    assert.strictEqual(missing.headers.get("access-control-allow-origin"), "*")
+    assert.strictEqual((await fetch(`${base}..%2Fadmin`)).status, 400)
+    assert.strictEqual((await fetch(`${base}abc`)).status, 400)
+    assert.deepStrictEqual(up.calls, ["https://sudokupad.app/api/puzzle/missing1"])
+  })
+
+  it("refuses oversized answers and reports upstream failures as 502", async () => {
+    const fetchPuzzle = async (url: string) => {
+      if (url.endsWith("down1234")) throw new Error("ECONNREFUSED")
+      return new Response("x".repeat(600_000), { status: 200 })
+    }
+    running = await startServer({ port: 0, host: "127.0.0.1", fetchPuzzle })
+    const base = `http://127.0.0.1:${running.port}/puzzle/`
+    assert.strictEqual((await fetch(`${base}huge1234`)).status, 502)
+    assert.strictEqual((await fetch(`${base}down1234`)).status, 502)
+  })
+})
