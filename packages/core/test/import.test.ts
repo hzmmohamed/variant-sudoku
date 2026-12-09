@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Effect, Exit } from "effect"
 import LZString from "lz-string"
-import { loadPuzzle, parsePuzzleRef, SUDOKUPAD_API } from "../src"
+import { isSudokuPadId, loadPuzzle, parsePuzzleRef, SUDOKUPAD_API, sudokuPadFetchUrl } from "../src"
 
 // Fixtures are synthetic: real puzzles belong to their setters.
 const noFetch = (url: string) => Effect.die(`unexpected fetch ${url}`)
@@ -126,4 +126,19 @@ describe("SudokuPad import", () => {
       assert.isTrue(Exit.isFailure(bad))
     }),
   )
+})
+
+describe("SudokuPad proxy", () => {
+  it("routes SudokuPad API fetches through the room server's /puzzle/:id", () => {
+    assert.strictEqual(sudokuPadFetchUrl(`${SUDOKUPAD_API}abc123xyz`, "https://rooms.example/"), "https://rooms.example/puzzle/abc123xyz")
+  })
+  it("leaves the URL alone without a proxy, or for other URLs", () => {
+    assert.strictEqual(sudokuPadFetchUrl(`${SUDOKUPAD_API}abc123xyz`, ""), `${SUDOKUPAD_API}abc123xyz`)
+    assert.strictEqual(sudokuPadFetchUrl("https://example.com/x", "https://rooms.example"), "https://example.com/x")
+  })
+  it("knows a SudokuPad id when it sees one", () => {
+    assert.isTrue(isSudokuPadId("abc123xyz"))
+    assert.isFalse(isSudokuPadId("../etc/passwd"))
+    assert.isFalse(isSudokuPadId("a".repeat(65)))
+  })
 })
