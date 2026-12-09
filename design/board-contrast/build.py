@@ -264,7 +264,7 @@ FILTERS = """<svg width="0" height="0" style="position:absolute"><defs>
 </defs></svg>"""
 
 
-def frame(pal, dark=False, key=False, patterns=False, cvd=None, toggle=False):
+def frame(pal, dark=False, key=False, patterns=False, cvd=None, toggle=False, crop="8,8,140,140"):
     cls = f"app pal-{pal}" + (" dk" if dark else "")
     flt = f";filter:url(#cvd-{cvd})" if cvd else ""
     h = 410 + (52 if toggle else 0)
@@ -272,19 +272,19 @@ def frame(pal, dark=False, key=False, patterns=False, cvd=None, toggle=False):
     if toggle:
         top = ('<div style="display:flex;align-items:center;gap:8px;padding:10px 8px 6px">'
                '<span class="chip on">▦ Patterns</span><span class="hint">Settings → Board → Colour patterns</span></div>')
-    attrs = (' data-key data-crop="8,8,200,200"' if key else "")
+    attrs = (f' data-key data-crop="{crop}"' if key else "")
     return (f'<div class="rv-frame" data-w="390" data-h="{h}"{attrs}><div class="{cls}" style="background:var(--surface)">'
             f'{top}<div style="padding:8px{flt}">{board(patterns)}</div></div></div>')
 
 
-def states(pal, states_, patterns=False, toggle=False):
+def states(pal, states_, patterns=False, toggle=False, crop="8,8,140,140"):
     names = {"light": "Light", "dark": "Dark", "deutan": "Deuteranopia", "protan": "Protanopia", "tritan": "Tritanopia"}
     btns = "".join(f'<button data-state="{s}">{names[s]}</button>' for s in states_)
     body = ""
     for i, s in enumerate(states_):
         dark = s == "dark"
         cvd = s if s in ("deutan", "protan", "tritan") else None
-        body += f'<div class="rv-state" data-state="{s}">{frame(pal, dark, key=i == 0, patterns=patterns, cvd=cvd, toggle=toggle)}</div>'
+        body += f'<div class="rv-state" data-state="{s}">{frame(pal, dark, key=i == 0, patterns=patterns, cvd=cvd, toggle=toggle, crop=crop)}</div>'
     return f'<div class="rv-states">{btns}</div>{body}'
 
 
@@ -436,20 +436,20 @@ PAGE = f"""
 </section>
 <section class="rv-view" id="2A" data-decision="2">
   <p class="rv-lede"><b>2A Cased lines</b> · setter lines keep their colour with a thin paper edge · ½ day</p>
-  {states("1a", ["light", "dark"])}
+  {states("1a", ["light", "dark"], crop="8,110,130,140")}
   <p class="rv-notes">Drawn with 1A's colours.</p>
 </section>
 <section class="rv-view" id="2B" data-decision="2">
   <p class="rv-lede"><b>2B Darker lines</b> · no edge; setter lines darken until they pass on every colour · ¼ day</p>
-  {states("2b", ["light", "dark"])}
+  {states("2b", ["light", "dark"], crop="8,110,130,140")}
 </section>
 <section class="rv-view" id="3A" data-decision="3">
   <p class="rv-lede"><b>3A Colour only</b> · no pattern; colour and lightness carry it · none</p>
-  {states("1a", ["light"])}
+  {states("1a", ["light"], crop="8,8,140,140")}
 </section>
 <section class="rv-view" id="3B" data-decision="3">
   <p class="rv-lede"><b>3B Patterns setting</b> · a faint pattern per colour, off until switched on · 1 day</p>
-  {states("1a", ["light", "dark"], patterns=True, toggle=True)}
+  {states("1a", ["light", "dark"], patterns=True, toggle=True, crop="8,60,140,140")}
   <details><summary>Notes (2)</summary><ul class="rv-notes"><li>Colour 1 stays plain; 2–9 get diagonal, dots, rows, other diagonal, cross, columns, ring, plus.</li><li>The pattern is ink at a third opacity: digits keep their halo, so contrast is unchanged.</li></ul></details>
 </section>
 <section class="rv-view" id="3C" data-decision="3">
