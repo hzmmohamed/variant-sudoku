@@ -9,7 +9,12 @@
 import { Schema } from "effect"
 import { SolveEvent } from "./board"
 
-const Peer = Schema.Struct({ actor: Schema.String, name: Schema.String })
+/** How a member who is not connected right now shows to the others (see presence.ts). */
+export const PeerAbsence = Schema.Literals(["away", "reconnecting"])
+export type PeerAbsence = typeof PeerAbsence.Type
+
+/** A member as the server lists them. `status` is absent while they are connected. */
+const Peer = Schema.Struct({ actor: Schema.String, name: Schema.String, status: Schema.optional(PeerAbsence) })
 export type Peer = typeof Peer.Type
 
 export const ClientMessage = Schema.Union([
@@ -29,6 +34,12 @@ export const ClientMessage = Schema.Union([
   Schema.TaggedStruct("Presence", { selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   /** WebRTC signalling for the call, relayed as-is to one member. */
   Schema.TaggedStruct("Signal", { to: Schema.String, data: Schema.Unknown }),
+  /**
+   * Leaving on purpose, sent just before closing the socket. `away`: the app
+   * went to the background and will be back; otherwise the member left.
+   * A socket that closes without one counts as a dropped connection.
+   */
+  Schema.TaggedStruct("Bye", { away: Schema.Boolean }),
 ])
 export type ClientMessage = typeof ClientMessage.Type
 
@@ -41,6 +52,8 @@ export const ServerMessage = Schema.Union([
   Schema.TaggedStruct("Events", { events: Schema.Array(SolveEvent) }),
   Schema.TaggedStruct("PeerJoined", { actor: Schema.String, name: Schema.String }),
   Schema.TaggedStruct("PeerLeft", { actor: Schema.String }),
+  /** A member is gone for now but not left: away (backgrounded) or reconnecting. PeerJoined ends it. */
+  Schema.TaggedStruct("PeerAway", { actor: Schema.String, status: PeerAbsence }),
   Schema.TaggedStruct("Presence", { actor: Schema.String, selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   Schema.TaggedStruct("Signal", { from: Schema.String, data: Schema.Unknown }),
   Schema.TaggedStruct("Error", { reason: Schema.String }),
