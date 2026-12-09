@@ -135,3 +135,26 @@
 .app .fab { width: 56px; height: 56px; border-radius: 16px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 28px; }
 .app .qr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .app .qr i { display: block; background: var(--ink); }
+
+/* Hints (design/hints, round 1). --hint is NEW: the pairs-and-triples
+   highlight and the hint ladder's outlines. Always drawn cased (a surface
+   ring on both sides), so it only has to reach 3:1 against the surface:
+   9.1:1 light, 9.4:1 dark. Its shape (capsule, ring, outline) carries the
+   meaning; the hue only groups it. */
+.app { --hint: #5B2C9E; }
+@media (prefers-color-scheme: dark) { .app { --hint: #D2B8FF; } }
+.app .sv-hint-case { fill: none; stroke: var(--surface); stroke-linejoin: round; }
+.app .sv-hint-cap { fill: var(--surface); stroke: var(--hint); stroke-width: 1.6; }
+.app .sv-hint-cap.triple { stroke-dasharray: 3.5 2; }
+.app .sv-hint-ring { fill: none; stroke: var(--hint); stroke-width: 2.5; }
+.app .sv-hint-tether { stroke: var(--hint); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+.app .sv-hint-unit { fill: none; stroke: var(--hint); stroke-width: 3.5; stroke-linejoin: round; }
+.app .sv-dim { fill: color-mix(in srgb, var(--bg) 72%, transparent); }
+.app .sv-strike { text-decoration: line-through; text-decoration-thickness: 1.5px; fill: var(--ink-3); }
+.app .hint-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 0 0 1.5px var(--hint); }
+.app .hint-card b { color: var(--ink); }
+.app .hint-card p { margin: 0 0 10px; font-size: 14px; color: var(--ink); }
+.app .hint-card .steps { display: flex; gap: 4px; margin-bottom: 8px; }
+.app .hint-card .steps i { flex: 1; height: 4px; border-radius: 99px; background: var(--surface-2); }
+.app .hint-card .steps i.on { background: var(--hint); }
+.app .lens.on { background: var(--ink); color: var(--bg); }
