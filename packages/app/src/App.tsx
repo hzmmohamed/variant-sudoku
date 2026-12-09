@@ -4,14 +4,30 @@
  *
  * Links: invite links (`<server>/j/<room>?k=…` or `cellmates://join?…`)
  * open the join screen; SudokuPad and f-puzzles links open the puzzle, from
- * a tap (Android offers the app for those links) or the share sheet. On
- * web, `?invite=<link>` and `?puzzle=<link>` do the same, for testing.
+ * a tap (Android offers the app for those links) or the share sheet. Share
+ * links (`<server>/s#…`, `/s/<id>`, `cellmates://open?d=…`) and share files
+ * open the puzzle, with the sender's board as your own copy (design/share).
+ * On web, `?invite=<link>`, `?puzzle=<link>` and `?share=<link>` do the same.
  *
  * design/progress-trust: leaving a puzzle flies its board into its library
  * card and opening a card flies it back out (2A); the app reopens on the
  * puzzle that was open when it closed (4).
  */
-import { type Invite, loadPuzzle, parseInvite, type Puzzle, type SolveEvent } from "@variant-sudoku/core"
+import {
+  hasProgress,
+  type Invite,
+  loadPuzzle,
+  makeClock,
+  type Opened,
+  parseInvite,
+  type Progress,
+  progressEvents,
+  progressFromView,
+  type Puzzle,
+  randomId,
+  type SolveEvent,
+  SolveState,
+} from "@variant-sudoku/core"
 import { Effect } from "effect"
 import * as Linking from "expo-linking"
 import * as SplashScreen from "expo-splash-screen"
@@ -31,7 +47,9 @@ import { thermalDrift } from "./puzzles/thermalDrift"
 import { useSettings } from "./settings"
 import { FeedbackSheet } from "./sheets/FeedbackSheet"
 import { FindPuzzlesSheet } from "./sheets/FindPuzzlesSheet"
+import { type Incoming, ReceiveSheet } from "./sheets/ReceiveSheet"
 import { SettingsSheet } from "./sheets/SettingsSheet"
+import { isShareLink, openShareFile, openShareLink } from "./share/links"
 import { SolveScreen } from "./SolveScreen"
 import { store } from "./storage/store"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
@@ -64,6 +82,24 @@ const fresh = (puzzle: Puzzle): SavedPuzzle => {
   return { id: puzzleId(puzzle), puzzle, events: [], createdAt: now, updatedAt: now, filled: puzzle.givens.length, solved: false }
 }
 
+/** `base` with a shared board on it instead of its own, stamped by this device's clock. */
+const withProgress = (base: SavedPuzzle, progress: Progress, actor: string): SavedPuzzle => {
+  const events = progressEvents(progress, makeClock(actor))
+  const state = new SolveState(base.puzzle)
+  for (const e of events) state.apply(e)
+  const { invite: _invite, ...rest } = base
+  return {
+    ...rest,
+    events,
+    filled: state.view().filter((c) => c.value !== null).length,
+    solved: false,
+    elapsedMs: progress.elapsedMs ?? 0,
+    updatedAt: Date.now(),
+  }
+}
+
+const reason = (e: unknown) => (e !== null && typeof e === "object" && "reason" in e && typeof e.reason === "string" ? e.reason : undefined)
+
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -92,6 +128,7 @@ function Shell() {
   const solveStyle = useAnimatedStyle(() => ({ opacity: solveShown.value }))
   // The latest save of the open puzzle (its events are what the flying board shows).
   const latest = useRef<SavedPuzzle | undefined>(undefined)
+  const [incoming, setIncoming] = useState<Incoming | undefined>()
 
   const refresh = useCallback(() => {
     void store.list().then(setPuzzles)
@@ -143,17 +180,78 @@ function Shell() {
     setRoute({ _tag: "Solve", saved })
   }, [update])
 
+  // A share opened from a link or file (design/share, decision 2A).
+  const receive = useCallback(
+    async (opened: Opened) => {
+      const { puzzle, progress } = opened
+      if (progress === undefined) return openPuzzle(puzzle)
+      const actor = settingsRef.current?.actor ?? "me"
+      const existing = await store.get(puzzleId(puzzle))
+      const asNew = async (base: SavedPuzzle) => {
+        const saved = withProgress({ ...base, id: `${base.id}-${randomId(4)}`, label: "from a link", createdAt: Date.now() }, progress, actor)
+        await store.put(saved)
+        setRoute({ _tag: "Solve", saved })
+      }
+      if (!existing) {
+        const saved = withProgress(fresh(puzzle), progress, actor)
+        await store.put(saved)
+        return setRoute({ _tag: "Solve", saved })
+      }
+      // A board in a live room is never replaced.
+      if (existing.invite) {
+        snack.show({ text: "Opened as a new copy: yours is in a live room." })
+        return asNew(existing)
+      }
+      const mine = new SolveState(existing.puzzle)
+      for (const e of existing.events) mine.apply(e)
+      // Nothing on your board yet: nothing to lose, so no question.
+      if (!hasProgress(progressFromView(mine.view(), mine.penStrokes()))) {
+        const saved = withProgress(existing, progress, actor)
+        await store.put(saved)
+        return setRoute({ _tag: "Solve", saved })
+      }
+      setIncoming({ mine: existing, progress })
+    },
+    [openPuzzle, snack],
+  )
+  const receiveNewCopy = useCallback(async () => {
+    if (!incoming) return
+    setIncoming(undefined)
+    const saved = withProgress(
+      { ...incoming.mine, id: `${incoming.mine.id}-${randomId(4)}`, label: "from a link", createdAt: Date.now() },
+      incoming.progress,
+      settingsRef.current?.actor ?? "me",
+    )
+    await store.put(saved)
+    setRoute({ _tag: "Solve", saved })
+  }, [incoming])
+  const receiveReplace = useCallback(async () => {
+    if (!incoming) return
+    setIncoming(undefined)
+    const saved = withProgress(incoming.mine, incoming.progress, settingsRef.current?.actor ?? "me")
+    await store.put(saved)
+    setRoute({ _tag: "Solve", saved })
+  }, [incoming])
+  const failedShare = useCallback(
+    (e: unknown) => snack.show({ text: reason(e) ?? "That share couldn't be opened. Check your connection and try again." }),
+    [snack],
+  )
+
   const handleLink = useCallback(
     (url: string | null) => {
       if (!url) return
       let target = url
       if (Platform.OS === "web") {
         const params = new URL(url).searchParams
-        target = params.get("invite") ?? params.get("puzzle") ?? ""
+        target = params.get("invite") ?? params.get("puzzle") ?? params.get("share") ?? ""
         if (!target) return
       }
       const invite = parseInvite(target)
       if (invite) return setRoute({ _tag: "Join", invite })
+      if (isShareLink(target)) {
+        void openShareLink(target).then(receive, failedShare)
+        return
+      }
       if (/sudokupad\.app|f-puzzles\.com|svencodes\.com|crackingthecryptic\.com/.test(target)) {
         void Effect.runPromise(Effect.result(loadPuzzle(target, fetchPuzzleText))).then((r) => {
           if (r._tag === "Success") void openPuzzle(r.success)
@@ -164,8 +262,9 @@ function Shell() {
         })
       }
     },
-    [openPuzzle, snack],
+    [openPuzzle, snack, receive, failedShare],
   )
+  const handleFile = useCallback((text: string) => void openShareFile(text).then(receive, failedShare), [receive, failedShare])
   // The launch link is handled once; later links arrive as "url" events.
   const handleLinkRef = useRef(handleLink)
   handleLinkRef.current = handleLink
@@ -174,7 +273,7 @@ function Shell() {
     const sub = Linking.addEventListener("url", ({ url }) => handleLinkRef.current(url))
     return () => sub.remove()
   }, [])
-  useIncomingLinks(handleLink)
+  useIncomingLinks(handleLink, handleFile)
 
   const save = useCallback((saved: SavedPuzzle) => {
     latest.current = saved
@@ -260,7 +359,7 @@ function Shell() {
         </Animated.View>
         </View>
       ) : route._tag === "Story" ? (
-        <StoryScreen saved={route.saved} theme={theme} me={settings.actor} onBack={() => setRoute(route.back)} />
+        <StoryScreen saved={route.saved} theme={theme} me={settings.actor} server={settings.server} onBack={() => setRoute(route.back)} />
       ) : route._tag === "Join" ? (
         <JoinScreen
           theme={theme}
@@ -320,6 +419,13 @@ function Shell() {
         queue={queueFeedback}
       />
       <FindPuzzlesSheet open={findOpen} onClose={() => setFindOpen(false)} theme={theme} />
+      <ReceiveSheet
+        incoming={incoming}
+        theme={theme}
+        onNewCopy={() => void receiveNewCopy()}
+        onReplace={() => void receiveReplace()}
+        onClose={() => setIncoming(undefined)}
+      />
     </>
   )
 }

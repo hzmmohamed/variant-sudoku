@@ -1,2 +1,2 @@
-// Browsers have no share target here; links arrive as ?puzzle= / ?invite=.
-export const useIncomingLinks = (_onLink: (url: string) => void) => undefined
+// Browsers have no share target here; links arrive as ?puzzle= / ?invite= / ?share=.
+export const useIncomingLinks = (_onLink: (url: string) => void, _onFile?: (text: string) => void) => undefined

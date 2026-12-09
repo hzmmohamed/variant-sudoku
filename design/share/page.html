@@ -1,0 +1,189 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Share sheet</h1><span>Round 1 · decided: 1C 2A 3:yes 4:yes · design system: design/_kit/kit.css (mirrors packages/app/src/theme.ts)</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a>
+    <a href="#Now">Now</a><a href="#1A">1A Tabs</a><a href="#1B">1B One list</a><a href="#1C" class="rec">1C What, then how</a>
+    <a href="#2A" class="rec">2A Side by side</a><a href="#2B">2B Plain question</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">Share today makes a picture. This round adds links that open the puzzle fresh or with your board, a file to move your board between devices, and a QR code, all in one sheet.</p>
+
+  <article class="rv-q" data-q="1" data-status="decided">
+    <h3><b>1</b>How is the Share sheet organised?</h3>
+    <div class="rv-opts">
+      <label><input type="radio" name="q1" value="A"><span><b>1A</b> Tabs: Image / Link / File <small>· 3 days</small></span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> One list of actions <small>· 2 days</small></span></label>
+      <label class="rec"><input type="radio" name="q1" value="C"><span><b>1C</b> What they get, then how <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1C:</b> you think “fresh or my board?” first; one switch then drives the preview, link, picture, file and QR alike.
+      <span class="rv-principle">Match the user’s mental model</span><span class="rv-principle">Visibility of system status</span></p>
+    <details><summary>What 1C gives up, and why not 1A or 1B</summary>
+      <ul class="rv-notes">
+        <li><b>1C gives up:</b> the picture’s finer options move one tap away, behind “Picture options”.</li>
+        <li><b>Not 1A:</b> you must know the format before the content; “fresh or progress” hides inside the Link tab only.</li>
+        <li><b>Not 1B:</b> six rows to scan, and “puzzle” vs “with progress” are separate rows that look alike (Hick’s law).</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="decided">
+    <h3><b>2</b>Opening a board for a puzzle you already have: how do we ask?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Both boards side by side <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> A plain question <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> you see which board is further along before choosing; replacing takes a second tap, so yours isn’t lost by accident.
+      <span class="rv-principle">Recognition over recall</span><span class="rv-principle">Error prevention</span></p>
+    <details><summary>What 2A gives up, and why not 2B</summary>
+      <ul class="rv-notes">
+        <li><b>2A gives up:</b> a taller sheet; two small boards to draw.</li>
+        <li><b>Not 2B:</b> “38 of 81” vs “52 of 81” says how full, not whose marks you’d lose.</li>
+        <li>Both: “Open as a new copy” is the default and never loses anything. “Replace mine” uses the app’s usual tap-again pattern, not a dialog.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="decided">
+    <h3><b>3</b>Shorten long links through your room server automatically?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="yes"><span>Yes, when a link is long</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="no"><span>No, always send the full link</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why yes:</b> busy boards from f-puzzles links can pass 2,000 characters, which some chat apps cut and break.
+      <span class="rv-principle">Error prevention</span></p>
+    <details><summary>What it gives up</summary>
+      <ul class="rv-notes">
+        <li>The room server then stores that puzzle and board (not who sent it) so the short link works; the full link keeps everything in the link itself, and the server never sees it.</li>
+        <li>Only when a room server is set; without one we send the full link. A typical 9×9 board with a SudokuPad link is about 1,100 characters, so most links stay full.</li>
+        <li>See it: <a href="#1C/long">1C, long link</a>.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="4" data-status="decided">
+    <h3><b>4</b>“Just the puzzle”: send the setter’s original link rather than a Cellmates link?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q4" value="yes"><span>Yes, the setter’s link</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q4" value="no"><span>No, a Cellmates link</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why yes:</b> it opens for anyone (SudokuPad, f-puzzles, or Cellmates), and credits the setter’s own page.
+      <span class="rv-principle">Consistency with the ecosystem</span></p>
+    <details><summary>What it gives up</summary>
+      <ul class="rv-notes">
+        <li>Puzzles without a web link (pasted payloads, the demo) still get a Cellmates link.</li>
+        <li>SudokuPad links can’t carry a board (checked against SudokuPad’s code; details in the Appendix), so “With my progress” is always a Cellmates link.</li>
+        <li>See it: <a href="#1C/fresh">1C, just the puzzle</a>.</li>
+      </ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · How the sheet is organised</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th>Now</th><th>1A Tabs</th><th>1B One list</th><th class="rec">1C What, then how ★</th></tr></thead>
+    <tbody>
+      <tr><th>Fresh or with my board</th><td class="worst">Not possible</td><td>Inside the Link tab</td><td>Two look-alike rows</td><td class="best">First choice, drives everything</td></tr>
+      <tr><th>Taps to send a progress link</th><td class="worst">—</td><td>2</td><td class="best">1</td><td class="best">1 (it’s the default)</td></tr>
+      <tr><th>Picture options</th><td class="best">On screen</td><td class="best">On screen (Image tab)</td><td class="worst">Behind a row</td><td>Behind a row</td></tr>
+      <tr><th>Preview matches what’s sent</th><td>Picture only</td><td>Picture tab only</td><td class="worst">Picture only</td><td class="best">Always</td></tr>
+      <tr><th>Cost</th><td>—</td><td>3 days</td><td class="best">2 days</td><td>3 days</td></tr>
+    </tbody>
+  </table></div>
+  <h2>2 · Opening a board for a puzzle you have</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">2A Side by side ★</th><th>2B Plain question</th></tr></thead>
+    <tbody>
+      <tr><th>See whose board is further</th><td class="best">Both boards drawn</td><td class="worst">Counts only</td></tr>
+      <tr><th>Protects your board</th><td class="best">Tap again to replace</td><td class="best">Tap again to replace</td></tr>
+      <tr><th>Cost</th><td>1 day</td><td class="best">½ day</td></tr>
+    </tbody>
+  </table></div>
+  <h2>3 · Short links</h2>
+  <p class="rv-notes">Yes: see <a href="#1C/long">1C, long link</a>. No: the full link is sent, nothing is drawn.</p>
+  <h2>4 · The puzzle-only link</h2>
+  <p class="rv-notes">Yes: see <a href="#1C/fresh">1C, just the puzzle</a>. No: same frame, with a Cellmates link.</p>
+</section>
+
+<section class="rv-view" id="Now" data-decision="1">
+  <p class="rv-lede">Now · a picture of the board with three switches, and “Copy puzzle link” for the setter’s link.</p>
+  <div class="rv-state on" data-state="now">{{now:key}}</div>
+</section>
+
+<section class="rv-view" id="1A" data-decision="1">
+  <p class="rv-lede"><b>1A Tabs</b> · pick the format first: Image, Link or File, each with its own options · 3 days</p>
+  <div class="rv-states"><button data-state="link">Link</button><button data-state="image">Image</button><button data-state="file">File</button></div>
+  <div class="rv-state" data-state="link">{{v1a_link:key}}</div>
+  <div class="rv-state" data-state="image">{{v1a_image}}</div>
+  <div class="rv-state" data-state="file">{{v1a_file}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>Opens on the tab used last time.</li>
+    <li>The QR code would be a fourth tab, or a button on Link.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1B" data-decision="1">
+  <p class="rv-lede"><b>1B One list</b> · a small preview, then one row per thing you can send · 2 days</p>
+  <div class="rv-state on" data-state="list">{{v1b:key}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>“Share a picture” opens today’s sheet as a second step.</li>
+    <li>“Show a QR code” shows the progress link; the puzzle-only link would need a second QR row.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1C" data-decision="1">
+  <p class="rv-lede"><b>1C What they get, then how</b> · choose fresh or with your board; then send it as a link, picture, file or QR · 3 days</p>
+  <div class="rv-states"><button data-state="progress">With my progress</button><button data-state="fresh">Just the puzzle</button><button data-state="long">Long link</button></div>
+  <div class="rv-state" data-state="progress">{{v1c_progress:key}}</div>
+  <div class="rv-state" data-state="fresh">{{v1c_fresh}}</div>
+  <div class="rv-state" data-state="long">{{v1c_long}}</div>
+  <details><summary>Notes (5)</summary><ul class="rv-notes">
+    <li>Opens on “With my progress” while solving and on “Just the puzzle” once solved (so the answer isn’t given away), matching today’s “Show the solution: off”.</li>
+    <li>The picture follows the choice: “Just the puzzle” draws givens only. “Picture options” keeps today’s three switches (marks, colours and pen, time).</li>
+    <li>“Send link” opens the phone’s share sheet with the link and today’s message (“Thermal Drift” by Ines Moreau: 38 of 81 in 23:10). Long-press copies it.</li>
+    <li>File: “Save to Files” or send; it always holds the whole puzzle, so it opens offline.</li>
+    <li>QR: full screen, at full brightness; for a long board it shows the short link (decision 3).</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2A" data-decision="2">
+  <p class="rv-lede"><b>2A Side by side</b> · both boards drawn small, then “new copy” or “replace” · 1 day</p>
+  <div class="rv-states"><button data-state="ask">Asking</button><button data-state="arm">Replace, first tap</button></div>
+  <div class="rv-state" data-state="ask">{{v2a:key}}</div>
+  <div class="rv-state" data-state="arm">{{v2a_arm}}</div>
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>A new copy appears in the library as “Thermal Drift · from Sara’s link”, next to yours.</li>
+    <li>No prompt when you don’t have the puzzle yet, or for a “just the puzzle” link: it opens straight away.</li>
+    <li>Your board in a live room is never replaced; the link always opens as a new copy there.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2B" data-decision="2">
+  <p class="rv-lede"><b>2B Plain question</b> · one sentence with both counts, two buttons · ½ day</p>
+  <div class="rv-state on" data-state="ask">{{v2b:key}}</div>
+  <p class="rv-notes">Replace, first tap: same as 2A.</p>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, in step with packages/app/src/theme.ts. This round adds classes mirroring packages/app/src/ui/kit.tsx (Button 52 px, ToggleRow/Row 52 px, the switch) and the sheet title bar; no new colour tokens. Contrast: all text here uses ink or ink-2 on surface/bg (AA in both themes). Found: the kit’s ink-3 on surface is under 4.5:1 in both themes (about 3.6:1 light, 4.0:1 dark), so it is not used for text on this page; the app’s section labels use it and should move to ink-2.</p></details>
+  <details><summary>What SudokuPad links can carry</summary><p class="rv-notes">Checked against SudokuPad 0.616 and its open-source sudokutools: a SudokuPad link carries only the puzzle (<code>/&lt;id&gt;</code>, <code>?puzzleid=</code>, or an scl/fpuz payload), plus <code>setting-*</code> switches. No link parameter holds a board. Progress lives in the browser’s storage and in a <code>.replay</code> file (Settings → Replay Save/Load), an undocumented action log that has changed format before. An f-puzzles payload can hold pencil marks, but SudokuPad loads them as part of the puzzle (fixed marks), drops non-given digits, and turns colours into fixed background. So: no SudokuPad-compatible progress link. A later option is exporting a SudokuPad <code>.replay</code> file, best effort.</p></details>
+  <details><summary>For engineering</summary><ul class="rv-notes">
+    <li>Format: packages/core/src/share.ts (done, tested). A link holds <code>1</code> + lz-string of <code>{v, source, title, author, progress}</code>; the board is the folded state (digits, centre and corner marks, colours, pen), not the event log. Files embed the whole puzzle.</li>
+    <li>Links: <code>&lt;server&gt;/s#&lt;payload&gt;</code> (the payload stays in the fragment, so the server never sees it), <code>cellmates://open?d=&lt;payload&gt;</code>, short link <code>&lt;server&gt;/s/&lt;id&gt;</code>. The server’s <code>/s</code> page hands off to the app like the invite page does, or opens the web app.</li>
+    <li>The receiver’s clock stamps the progress, so the copy is independent; a new copy gets a new library id.</li>
+    <li>Untrusted input: size caps before and after decompression, schema decode, progress checked against the grid.</li>
+  </ul></details>
+</section>
+
+</main>

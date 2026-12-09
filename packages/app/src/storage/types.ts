@@ -23,6 +23,8 @@ export interface SavedPuzzle {
   readonly rulesSeen?: boolean
   /** Cells selected when you last left the board (the library lights them). */
   readonly lastSelection?: ReadonlyArray<CellIndex>
+  /** Shown after the title in the library, e.g. "from a link" for a copy opened from a share. */
+  readonly label?: string
   /** Partner names seen in the room, for the solved panel and story. */
   readonly partnerNames?: Readonly<Record<string, string>>
 }

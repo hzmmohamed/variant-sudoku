@@ -319,7 +319,7 @@ function ContinueCard(
         <BoardThumb ref={spot.ref} onLayout={spot.onLayout} hidden={spot.hidden} puzzle={puzzle} events={saved?.events ?? []} theme={theme} size={size} selection={saved?.lastSelection ?? []} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
-        <Text style={[s.rowTitle, { fontSize: 17, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}</Text>
+        <Text style={[s.rowTitle, { fontSize: 17, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}{saved?.label ? ` · ${saved.label}` : ""}</Text>
         {saved?.invite && <Together theme={theme} />}
       </View>
       {puzzle.meta.author && <Text style={[s.rowSub, { marginTop: 2 }]}>{puzzle.meta.author}</Text>}
@@ -344,7 +344,7 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
     <Pressable style={({ pressed }) => [s.row, pressed && { backgroundColor: theme.surface2 }]} onPress={() => spot.measure(onPress)} onLongPress={onLongPress} accessibilityRole="button">
       <BoardThumb ref={spot.ref} onLayout={spot.onLayout} hidden={spot.hidden} puzzle={saved.puzzle} events={saved.events} theme={theme} size={44} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={s.rowTitle} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
+        <Text style={s.rowTitle} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}{saved.label ? ` · ${saved.label}` : ""}</Text>
         <Text style={s.rowSub} numberOfLines={1}>{sub.filter(Boolean).join(" · ")}</Text>
       </View>
       {saved.invite && !saved.solved && <Together theme={theme} />}

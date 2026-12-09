@@ -105,6 +105,47 @@ export function ToggleRow({ theme, label, value, onChange }: { theme: Theme; lab
   )
 }
 
+/**
+ * A segmented control (the mode bar's look, design/share 1C): one choice of a
+ * few, announced as radio buttons.
+ */
+export function Segmented<T extends string>({
+  theme,
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  theme: Theme
+  options: ReadonlyArray<readonly [T, string]>
+  value: T
+  onChange: (v: T) => void
+  label: string
+}) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: 12, backgroundColor: theme.surface2 }}>
+      {options.map(([key, text]) => {
+        const on = key === value
+        return (
+          <Pressable
+            key={key}
+            onPress={() => onChange(key)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={text}
+            style={[
+              { flex: 1, minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+              on && { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.line },
+            ]}
+          >
+            <Text style={{ fontSize: 14, fontWeight: "600", color: on ? theme.ink : theme.ink2 }}>{text}</Text>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
 export function SectionLabel({ theme, children }: { theme: Theme; children: string }) {
   return <Text style={{ fontSize: 12, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: 20, marginBottom: 4, textTransform: "uppercase" }}>{children}</Text>
 }

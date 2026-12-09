@@ -16,7 +16,7 @@ import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
 import type { Theme } from "./theme"
 
-export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; theme: Theme; me: string; onBack: () => void }) {
+export function StoryScreen({ saved, theme, me, server, onBack }: { saved: SavedPuzzle; theme: Theme; me: string; server?: string; onBack: () => void }) {
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const s = styles(theme)
@@ -189,6 +189,7 @@ export function StoryScreen({ saved, theme, me, onBack }: { saved: SavedPuzzle; 
         </Text>
       </ScrollView>
       <ShareSheet
+        server={server ?? ""}
         open={sharing}
         onClose={() => setSharing(false)}
         theme={theme}

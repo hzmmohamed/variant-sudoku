@@ -337,3 +337,23 @@ describe("room presence", () => {
     assert.strictEqual(rooms.roomCount(), 0)
   })
 })
+
+describe("share links", () => {
+  it("stores a short link, serves its page and raw payload, and refuses junk", async () => {
+    const { encodeSharePayload, makeShared } = await import("@variant-sudoku/core")
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir: mkdtempSync(join(tmpdir(), "share-")) })
+    const base = `http://127.0.0.1:${running.port}`
+    const payload = encodeSharePayload(makeShared({ ...puzzle, meta: { source: "f-puzzles", title: "Share test", author: "Tests" }, regions: Array(81).fill(0) } as never))
+    const posted = await fetch(`${base}/s`, { method: "POST", body: payload })
+    assert.strictEqual(posted.status, 200)
+    const { id } = (await posted.json()) as { id: string }
+    assert.match(id, /^[a-z0-9]{10}$/)
+    assert.strictEqual(await (await fetch(`${base}/s/${id}?raw=1`)).text(), payload)
+    const page = await (await fetch(`${base}/s/${id}`)).text()
+    assert.include(page, "“Share test” by Tests")
+    assert.include(page, JSON.stringify(payload))
+    assert.include(await (await fetch(`${base}/s`)).text(), "location.hash")
+    assert.strictEqual((await fetch(`${base}/s`, { method: "POST", body: "1junk" })).status, 400)
+    assert.strictEqual((await fetch(`${base}/s/zzzzzzzzzz`)).status, 404)
+  })
+})

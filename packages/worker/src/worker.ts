@@ -3,6 +3,8 @@
  *
  *   /ws?room=<id>   WebSocket → that room's Durable Object (hibernating sockets)
  *   /j/<id>?k=…     invite page (open in the app, or join in this browser)
+ *   /s#<payload>    share page (open a shared puzzle in the app or the browser)
+ *   /s              POST: store a long share payload in R2; /s/<id> serves it
  *   /turn           short-lived Cloudflare TURN credentials for calls
  *   /feedback       POST: app feedback, stored as JSON in R2
  *   /puzzle/<id>    SudokuPad short ids for the web app (CORS keeps browsers out)
@@ -10,7 +12,23 @@
  *   /fdroid/…       our F-Droid repo and its landing page, from R2
  *   anything else   the web app (static assets, served before the Worker)
  */
-import { type Departures, feedbackKey, HEARTBEAT, HEARTBEAT_REPLY, joinPage, parseFeedback, STUN_ONLY, type SolveEvent, type TimerEvent } from "@variant-sudoku/core"
+import {
+  acceptShortPayload,
+  type Departures,
+  feedbackKey,
+  HEARTBEAT,
+  HEARTBEAT_REPLY,
+  joinPage,
+  MAX_SHORT_PAYLOAD_CHARS,
+  parseFeedback,
+  randomId,
+  sharePage,
+  SHORT_ID,
+  STUN_ONLY,
+  type SolveEvent,
+  type TimerEvent,
+} from "@variant-sudoku/core"
+import { Effect } from "effect"
 import { DurableObject } from "cloudflare:workers"
 import { serveFdroid } from "./fdroid"
 import { servePuzzle } from "./puzzle"
@@ -22,6 +40,7 @@ export interface Env {
   readonly TURN_KEY?: string
   readonly FEEDBACK?: R2Bucket
   readonly FDROID?: R2Bucket
+  readonly SHARES?: R2Bucket
 }
 
 const ROOM_ID = /^[a-z0-9]{6,32}$/
@@ -43,6 +62,9 @@ export default {
       const webUrl = `${url.origin}/?invite=${encodeURIComponent(invite)}`
       return new Response(joinPage(appUrl, webUrl), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
     }
+    if (url.pathname === "/s") return shareRoot(request, env)
+    const short = /^\/s\/([a-z0-9]{6,32})$/.exec(url.pathname)
+    if (short && SHORT_ID.test(short[1]!)) return shortLink(short[1]!, url, env)
     if (url.pathname === "/turn") return turn(env)
     if (url.pathname === "/feedback") return feedback(request, env)
     if (url.pathname.startsWith("/puzzle/")) {
@@ -59,6 +81,34 @@ export default {
 } satisfies ExportedHandler<Env>
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
+
+const HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+
+/** GET: the share page (payload in the fragment). POST: store a long payload behind a short link. */
+const shareRoot = async (request: Request, env: Env): Promise<Response> => {
+  if (request.method === "GET") return new Response(sharePage({ web: true }), { headers: HTML })
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS })
+  if (request.method !== "POST") return new Response("GET or POST\n", { status: 405, headers: CORS })
+  if (!env.SHARES) return new Response("short links are not configured\n", { status: 503, headers: CORS })
+  const body = await request.text()
+  if (body.length > MAX_SHORT_PAYLOAD_CHARS + 16) return new Response("too large\n", { status: 413, headers: CORS })
+  const r = await Effect.runPromise(Effect.result(acceptShortPayload(body)))
+  if (r._tag === "Failure") return new Response(`bad share: ${r.failure.reason}\n`, { status: 400, headers: CORS })
+  const id = randomId(10)
+  await env.SHARES.put(`s/${id}`, body.trim(), { httpMetadata: { contentType: "text/plain" } })
+  return Response.json({ id }, { headers: CORS })
+}
+
+/** A short link: its page, or (?raw) the payload for the app. */
+const shortLink = async (id: string, url: URL, env: Env): Promise<Response> => {
+  const obj = await env.SHARES?.get(`s/${id}`)
+  if (!obj) return new Response("no such link\n", { status: 404 })
+  const payload = await obj.text()
+  if (url.searchParams.has("raw")) return new Response(payload, { headers: { "content-type": "text/plain", "access-control-allow-origin": "*" } })
+  const r = await Effect.runPromise(Effect.result(acceptShortPayload(payload)))
+  const s = r._tag === "Success" ? r.success : undefined
+  return new Response(sharePage({ payload, web: true, ...(s?.title && { title: s.title }), ...(s?.author && { author: s.author }) }), { headers: HTML })
+}
 
 /** Store one feedback entry in R2 under feedback/<date>/<id>.json (same id = update). */
 const feedback = async (request: Request, env: Env): Promise<Response> => {
