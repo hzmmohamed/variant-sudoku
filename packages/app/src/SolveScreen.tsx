@@ -1,10 +1,16 @@
 /**
  * The solving screen (design/ux-audit items 2–5, 7–9).
  *
- * Layout: top bar (‹ · title · Invite | call pill · timer chip · ⋯), the
- * board, then the tools bottom-anchored in the thumb zone: snackbar slot,
- * mode bar + fixed-height pad (or Resume, or the Solved panel), and the rules
- * peek bar. Nothing ever moves or resizes the board; only pause replaces it.
+ * Layout (design/solve-layout): top bar (‹ · title · Invite | call pill ·
+ * timer chip · ⋯), the board, then the tools bottom-anchored in the thumb
+ * zone: mode bar + fixed-height pad (or Resume, or the Solved panel), with
+ * the snackbar floating just above them. The board is sized first, from the
+ * smallest tools; the keys grow into what's left. Nothing ever moves or
+ * resizes the board; only pause replaces it.
+ *
+ * - Rules (1A): on a phone the title block is the button ("Rules › · by
+ *   setter"); they open in a sheet over the tools, never the board. On wide
+ *   screens they stay beside the board (4: yes).
  *
  * - Timer chip = pause. Paused, the board is replaced by a blank cover.
  *   Auto-pause when the app leaves the foreground (resumes by itself if back
@@ -69,7 +75,7 @@ interface Props {
 const PING_MS = 2000
 const IDLE_MS = 5 * 60_000
 const TOP_BAR = 48
-const PEEK = 40
+const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
 
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | undefined
 
@@ -289,7 +295,6 @@ export function SolveScreen(props: Props) {
   // --- rules ---------------------------------------------------------------------
   const firstOpen = !initial.rulesSeen && initial.events.length === 0
   const [rulesOpen, setRulesOpen] = useState(false)
-  const [rulesSnap, setRulesSnap] = useState(0)
   const [rulesFirst, setRulesFirst] = useState(firstOpen || (!initial.rulesSeen && !!initial.invite))
   useEffect(() => {
     if (!rulesFirst || tablet) return
@@ -309,15 +314,16 @@ export function SolveScreen(props: Props) {
   const boardRef = useRef<HostInstance>(null)
   const toolsRef = useRef<HostInstance>(null)
   const inviteRef = useRef<HostInstance>(null)
-  const [tipRects, setTipRects] = useState<{ tools?: Rect; board?: Rect; invite?: Rect } | undefined>()
+  const titleRef = useRef<HostInstance>(null)
+  const [tipRects, setTipRects] = useState<{ tools?: Rect; board?: Rect; invite?: Rect; title?: Rect } | undefined>()
   const tipsWanted = !settings.tipsSeen && (!rulesFirst || tablet) && !rulesOpen && !paused && !solved && sheet === undefined
   useEffect(() => {
     if (!tipsWanted || tipRects) return
     const measure = (ref: RefObject<HostInstance | null>) =>
       new Promise<Rect | undefined>((res) => (ref.current ? ref.current.measureInWindow((x, y, w, h) => res(w > 0 ? { x, y, w, h } : undefined)) : res(undefined)))
     const t = setTimeout(() => {
-      void Promise.all([measure(toolsRef), measure(boardRef), measure(inviteRef)]).then(([tools, board, invite]) =>
-        setTipRects({ ...(tools ? { tools } : {}), ...(board ? { board } : {}), ...(invite ? { invite } : {}) }),
+      void Promise.all([measure(toolsRef), measure(boardRef), measure(inviteRef), measure(titleRef)]).then(([tools, board, invite, title]) =>
+        setTipRects({ ...(tools ? { tools } : {}), ...(board ? { board } : {}), ...(invite ? { invite } : {}), ...(title ? { title } : {}) }),
       )
     }, 500)
     return () => clearTimeout(t)
@@ -420,13 +426,16 @@ export function SolveScreen(props: Props) {
   const openStory = () => onStory({ ...savedRef.current, events: solve.history() })
 
   // --- layout ------------------------------------------------------------------------------
-  const avail = height - insets.top - insets.bottom - TOP_BAR - PEEK - 24
-  const keyH = tablet ? 60 : Math.max(48, Math.min(64, Math.floor((avail - (width - 16) - 44 - 10 - 12 - 16) / 3)))
-  const toolsH = 44 + 10 + padHeight(keyH)
-  const boardSize = Math.floor(tablet ? Math.min(height - insets.top - insets.bottom - TOP_BAR - 24, width * 0.58) : Math.min(width - 16, avail - toolsH - 16, 560))
+  // Board first (3A): size the board against the smallest tools (48 px keys),
+  // then let the keys grow, up to 64 px, into whatever height is left.
+  const avail = height - insets.top - insets.bottom - TOP_BAR - 16
+  const boardSize = Math.floor(
+    tablet ? Math.min(height - insets.top - insets.bottom - TOP_BAR - 24, width * 0.58) : Math.min(Math.min(width, 600) - 16, avail - MODE_BAR - padHeight(48), 560),
+  )
+  const keyH = tablet ? 60 : Math.max(48, Math.min(64, Math.floor((avail - boardSize - MODE_BAR - 12) / 3)))
+  const toolsH = MODE_BAR + padHeight(keyH)
   const { meta } = initial.puzzle
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
-  const firstRule = rulesText.split(/\n+/)[0] ?? ""
   const rulesBody = (
     <View style={{ gap: 8 }}>
       {meta.author && <Text style={{ fontSize: 13, color: theme.ink2 }}>by {meta.author}</Text>}
@@ -522,10 +531,27 @@ export function SolveScreen(props: Props) {
           <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back to puzzles">
             <Text style={{ fontSize: 24, color: theme.ink }}>‹</Text>
           </Pressable>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
-            {meta.author && <Text style={s.sub} numberOfLines={1}>{meta.author}</Text>}
-          </View>
+          {tablet ? (
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
+              {meta.author && <Text style={s.sub} numberOfLines={1}>{meta.author}</Text>}
+            </View>
+          ) : (
+            <Pressable
+              ref={titleRef}
+              onPress={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
+              style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" }}
+              accessibilityRole="button"
+              accessibilityLabel={`${meta.title ?? "Untitled puzzle"}. Rules`}
+              accessibilityState={{ expanded: rulesOpen }}
+            >
+              <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
+              <Text style={s.sub} numberOfLines={1}>
+                <Text style={{ color: theme.me, fontWeight: "600" }}>Rules ›</Text>
+                {meta.author ? ` · by ${meta.author}` : ""}
+              </Text>
+            </Pressable>
+          )}
           <View ref={inviteRef} collapsable={false}>
           {invite ? (
             <CallPill theme={theme} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
@@ -551,17 +577,20 @@ export function SolveScreen(props: Props) {
 
         <View style={{ flexDirection: tablet ? "row" : "column", gap: 16, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
           <View ref={boardRef} collapsable={false}>{board}</View>
-          <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : PEEK + insets.bottom + 8 }}>
+          <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : insets.bottom + 8 }}>
             {tablet && (
               <ScrollView style={{ maxHeight: 260, marginBottom: 12 }} contentContainerStyle={{ paddingBottom: 8 }}>
                 <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink, marginBottom: 6 }}>Rules</Text>
                 {rulesBody}
               </ScrollView>
             )}
-            <View style={{ marginBottom: 8, minHeight: 48 }}>
-              <SnackbarSlot theme={theme} />
+            <View>
+              {/* floats just above the tools; keeps no empty strip of its own */}
+              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: 8 }} pointerEvents="box-none">
+                <SnackbarSlot theme={theme} />
+              </View>
+              <View ref={toolsRef} collapsable={false}>{tools}</View>
             </View>
-            <View ref={toolsRef} collapsable={false}>{tools}</View>
           </View>
         </View>
       </View>
@@ -573,18 +602,7 @@ export function SolveScreen(props: Props) {
           theme={theme}
           title="Rules"
           modal={false}
-          peek={PEEK + insets.bottom}
-          peekContent={
-            <Pressable onPress={() => (setRulesSnap(0), setRulesOpen(true))} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: 40 }} accessibilityRole="button" accessibilityLabel="Show the rules">
-              <Text style={{ fontSize: 15, fontWeight: "700", color: theme.ink }}>Rules</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: theme.ink3 }} numberOfLines={1}>
-                {firstRule}
-              </Text>
-            </Pressable>
-          }
-          snapPoints={[toolsH + PEEK + 56, 0.88]}
-          initialSnap={rulesSnap}
-          onSnap={(i) => (setRulesSnap(i), setRulesOpen(true))}
+          snapPoints={[toolsH + insets.bottom + 20, 0.88]}
         >
           {rulesFirst && <Button theme={theme} label="Start solving" onPress={closeRules} style={{ marginBottom: 12 }} />}
           {rulesBody}
@@ -598,7 +616,7 @@ export function SolveScreen(props: Props) {
           tips={[
             { title: "What a tap writes", body: "Pick a mode: digit, corner or centre marks, colour, or pen. It stays until you change it. Undo and redo sit by the digits.", target: tipRects.tools },
             { title: "Drag to select", body: "Drag across cells to select several, then tap a digit. Hold a digit key to select every cell with that digit. Hold a cell to point it out to your partner.", target: tipRects.board, radius: 4 },
-            ...(tablet ? [] : [{ title: "The rules live here", body: "Pull this up for the setter's rules at any time. It never covers the board unless you ask.", target: { x: 8, y: height - PEEK - insets.bottom - 4, w: width - 16, h: PEEK + 4 } }]),
+            ...(tablet || !tipRects.title ? [] : [{ title: "The rules live here", body: "Tap the title for the setter's rules at any time. They open over the tools, never the board.", target: tipRects.title, radius: 8 }]),
             { title: "Solve together", body: invite ? "Your call and your partner live here: mute, video, and who's on the board." : "Invite sends a link. Your friend joins this board and a voice call.", target: tipRects.invite, radius: 16 },
           ]}
         />
