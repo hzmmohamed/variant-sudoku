@@ -178,6 +178,7 @@ function Shell() {
           onName={(name) => update({ name })}
           queueFeedback={queueFeedback}
           onTipsSeen={() => update({ tipsSeen: true })}
+          onPairs={(pairs) => update({ pairs })}
         />
       ) : route._tag === "Story" ? (
         <StoryScreen saved={route.saved} theme={theme} me={settings.actor} onBack={() => setRoute(route.back)} />

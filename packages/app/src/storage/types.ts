@@ -38,6 +38,8 @@ export interface Settings {
   /** Offer a share card after a screenshot. */
   readonly screenshotNudge: boolean
   readonly haptics: boolean
+  /** Highlight pairs and triples in centre marks (design/hints, 2A lens key). */
+  readonly pairs?: boolean
   /** The first-launch cards were shown (design/onboarding). */
   readonly introSeen?: boolean
   /** The first-puzzle tips were shown. */

@@ -17,6 +17,8 @@ export interface Theme {
   readonly select: string
   readonly me: string
   readonly partner: string
+  /** Pairs-and-triples highlight and hint outlines (design/hints): always drawn cased by the surface. */
+  readonly hint: string
   /** Solver colour palette, index 1–9 (index 0 unused). */
   readonly colours: ReadonlyArray<string>
 }
@@ -36,6 +38,7 @@ export const light: Theme = {
   select: "#F3CF55",
   me: "#2E5C8A",
   partner: "#C4572F",
+  hint: "#5B2C9E",
   colours: ["", "#D3CEC5", "#F0AE98", "#F5CF7F", "#BFDD98", "#9FCBE3", "#C3B0E6", "#F0ABCB", "#A9DCCB", "#E3D3A6"],
 }
 
@@ -54,5 +57,6 @@ export const dark: Theme = {
   select: "#8A7420",
   me: "#8DB7E2",
   partner: "#E38B67",
+  hint: "#D2B8FF",
   colours: ["", "#4A4640", "#7A4A3B", "#7A6430", "#4E6A33", "#345F78", "#56467A", "#7A4460", "#2F6A58", "#6B5F3A"],
 }
