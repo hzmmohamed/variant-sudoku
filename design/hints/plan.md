@@ -1,7 +1,8 @@
 # Hints that teach: plan (2026-12-09)
 
-Status: draft for the owner. Step 1 (the pairs and triples tool) is drawn in
-`hints.html`; step 2 is sketched there. No UI code until `decision.md` exists.
+Status: step 1 decided (`decision.md`: 1A capsules, 2A lens key, step 2 as
+a ladder) and built in this branch. Phase 1b (tidy marks) added from the
+owner's notes, not built yet.
 
 ## Why
 
@@ -35,6 +36,7 @@ box 5", not like a solver taking over.
 | Phase | What | Spoils? | Needs |
 |---|---|---|---|
 | **1. Tools** | Toggle that highlights every pair and triple in the player's own centre marks | No: it only restates what the player wrote | Core: units + subset finder. App: toggle and overlay |
+| **1b. Tidy marks** | One tap removes the marks the rules rule out, and lists what it removed (one undo) | Mildly: it does the bookkeeping, not the insight. Two levels (below) | Core: computed candidates + propagators |
 | **2. Nudges** | "Stuck?" opens a hint ladder: *where* (a unit), *what* (the technique's name), *show* (the deduction). One rung per tap | Only as far as the player climbs | A technique engine on the current board (below) |
 | **3. Coach** | Each technique gets a short, playable explainer (a 4×4 or 9×9 mini-board, using the existing `MiniBoard`), a "techniques you've found" log, and gentle "you used an X-wing!" moments when the player makes a deduction that matches one | No | Phase 2's engine, run *after* a move to recognise it |
 | **4. Pre-analysis (maybe)** | A human-style step solver that runs the whole puzzle ahead of time: difficulty grade, "techniques this puzzle needs", and better-ranked hints | Grade only, shown on request | The same engine, run to completion; variant propagation |
@@ -160,10 +162,44 @@ constraint, or rules text only), computed candidates may be wrong. Then the
 ladder runs on the player's marks only, says "this puzzle has rules I can't
 check", and offers only marks-based steps. It never invents a deduction.
 
+## Tidy marks (phase 1b)
+
+From the owner: often a deduction somewhere (a green renban line can only
+hold consecutive digits, a placed digit in the row) rules out marks you
+already wrote, and cleaning them up is chores, not insight. A tool can do
+the chores:
+
+- **Tidy** (one tap, opt in, undoable as one step) removes from the
+  player's centre and corner marks every digit the rules forbid. It never
+  adds a mark and never places a digit. A short list says what it removed
+  and why ("3 marks: 5 is already in row 2", "renban line can't hold 9").
+- **Two levels**, a setting: *Seen digits* (a placed digit removes itself
+  from every unit it's in; safe, pure bookkeeping) and *Rules too* (also
+  the propagators below, so thermos, whispers, renbans, cages). The second
+  can do a step the player wanted to find, so it's off by default.
+- In a room, tidying is an edit like any other: it goes into the shared
+  log, your partner sees the marks change, and undo works for both.
+
+**What we can know about a puzzle's rules.** There is no "set of
+equations" behind a puzzle link, and nothing checks that the rules text
+matches the drawing. Two formats, two situations:
+
+- **f-puzzles links** carry typed constraints (a "renban" entry *is* a
+  renban), so the importer knows the rules for the types it reads.
+- **SudokuPad links** are mostly a drawing: lines, circles and colours, plus
+  the rules text. A green line is just a green line; only the text says
+  it's a whisper. We recognise killer cages there, little else.
+
+So tidy (and phase 2) uses only constraints the importer recognised, and
+says so when a puzzle has rules it can't check. Reading SudokuPad lines
+needs either matching the rules text to drawn styles (fragile) or asking
+the player once ("the green lines are…?", a one-tap rule picker); that's a
+later decision.
+
 ## Opt in, spoiler-safe, playful
 
-- **Nothing appears unasked.** The pairs toggle is off by default and stays
-  per puzzle. Hints live behind one button and never pop up on their own.
+- **Nothing appears unasked.** The pairs toggle is off by default and is
+  remembered on the device. Hints live behind one button and never pop up on their own.
 - **Offered, not pushed.** When `solveArc` says the player has been stuck
   (no digit for well over their usual gap), the hint button may glow once,
   quietly. No toast, no sound. A setting turns even that off.
@@ -231,8 +267,9 @@ Feasibility:
     (the pair already says it). Filled cells and cells without centre marks
     never count.
   - Tests in `packages/core/test/hints.test.ts` on synthetic boards.
-- **App:** the toggle and the overlay, as the owner picks on `hints.html`.
-  The toggle is a local view setting (not synced).
+- **App:** capsules on the board (`Board.tsx`), the lens key after the
+  mode tabs (`Tools.tsx`), the count line above the tools. The switch is a
+  local setting (remembered on the device, not synced).
 
 ## Left to the builder
 
