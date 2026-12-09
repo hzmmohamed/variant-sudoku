@@ -3,6 +3,11 @@
  * what the mode writes: a big digit, corner digits, centre digits, a
  * two-colour cell, a pen line. 20 px, drawn in `color` so they follow the
  * tab's ink. No icon font: Views and Text, plus a Skia path for the pen.
+ *
+ * Contrast (WCAG 1.4.11): every shape is drawn in `color` (ink / ink2, ≥ 5.9:1
+ * on the tab in both themes); the colour icon's fills are decoration, so its
+ * split is also drawn as a line in `color`. Tabs carry the mode's name as
+ * their accessibility label.
  */
 import { Canvas, Path } from "@shopify/react-native-skia"
 import { Text, View } from "react-native"
@@ -33,6 +38,8 @@ export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; th
             <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: theme.colours[5] }} />
             {/* a square turned 45° about the top-left corner fills the upper-left half */}
             <View style={{ position: "absolute", left: -DIAG / 2, top: -DIAG / 2, width: DIAG, height: DIAG, backgroundColor: theme.colours[3], transform: [{ rotate: "45deg" }] }} />
+            {/* the split drawn in the icon's ink: the shape reads without the fills (palette fills can sit under 3:1) */}
+            <View style={{ position: "absolute", left: (INNER - DIAG) / 2, top: INNER / 2 - 0.75, width: DIAG, height: 1.5, backgroundColor: color, transform: [{ rotate: "-45deg" }] }} />
           </>
         )}
       </View>

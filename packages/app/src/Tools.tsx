@@ -258,7 +258,8 @@ function ColourPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: n
 const styles = (t: Theme) =>
   StyleSheet.create({
     modebar: { flexDirection: "row", padding: 4, height: 44, backgroundColor: t.surface2, borderRadius: 12 },
-    modeOn: { position: "absolute", left: 4, top: 4, bottom: 4, backgroundColor: t.surface, borderRadius: 8, borderWidth: 1, borderColor: t.line },
+    // ink2 outline: the active segment must stand out at ≥ 3:1 (WCAG 1.4.11); line on surface2 is ~1.2:1
+    modeOn: { position: "absolute", left: 4, top: 4, bottom: 4, backgroundColor: t.surface, borderRadius: 8, borderWidth: 1, borderColor: t.ink2 },
     mode: { flex: 1, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center", overflow: "hidden" },
     modeText: { fontSize: 12.5, fontWeight: "600", color: t.ink2 },
     key: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 12 },

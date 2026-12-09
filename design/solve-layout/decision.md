@@ -14,6 +14,26 @@ The owner picked all four recommendations: `1A 2A 3A 4:yes`.
 - Messages (snackbar) float just above the tools instead of reserving an empty strip.
 - Undo, redo and delete keep their keys and glyphs.
 
+**Accessibility (project rule, WCAG 2.x AA in both themes):** every pair this
+change draws, checked against `theme.ts` light and dark:
+
+| Pair | Light | Dark | Need |
+|---|---|---|---|
+| Active tab label and icon: ink on surface | 17.4 | 13.5 | 4.5 |
+| Idle tab icons: ink2 on surface2 | 5.9 | 6.5 | 3 |
+| Active tab outline: ink2 on surface2 (was line, 1.2) | 5.9 | 6.5 | 3 |
+| “Rules ›”: me on bg | 6.3 | 8.6 | 4.5 |
+| Subtitle “by setter”: ink2 on bg | 6.4 | 8.1 | 4.5 |
+| Rules text / link on surface: ink, me | 17.4 / 7.0 | 13.5 / 7.8 | 4.5 |
+
+- The colour icon's two fills are decoration (ink2 against the dark c3 fill
+  is 2.7:1), so the split is also drawn as a line in the icon's ink. The shape
+  reads without the fills.
+- Icon-only tabs carry the mode's name as their accessibility label, plus
+  `role=tab` and selected state. The title button is labelled
+  “<puzzle title>. Rules” and has expanded state.
+- Colours come only from `theme.ts` tokens.
+
 **Result:** at 390×700 (a phone in a browser) the board goes from 315 px to 369 px
 (full width); tall phones were already full width and now get the larger keys.
 

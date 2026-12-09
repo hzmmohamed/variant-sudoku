@@ -49,7 +49,8 @@ ICONS = {
                   f'<text x="6.4" y="13.8" font-size="5.5" font-weight="700" {TXT}>7</text>'),
     "Centre": svg(CELL + f'<text x="10" y="10.4" font-size="6" font-weight="700" {TXT}>127</text>'),
     "Colour": svg('<path d="M2.5 15V5a2.5 2.5 0 0 1 2.5-2.5h10z" fill="var(--c3)" stroke="none"/>'
-                  '<path d="M17.5 5v10a2.5 2.5 0 0 1-2.5 2.5H5z" fill="var(--c5)" stroke="none"/>' + CELL),
+                  '<path d="M17.5 5v10a2.5 2.5 0 0 1-2.5 2.5H5z" fill="var(--c5)" stroke="none"/>'
+                  '<path d="M3 17L17 3"/>' + CELL),
     "Pen": svg('<path d="M3 16.5c2.5-4 4.5-1 6.5-4.5s2-6 6.5-8" stroke-linecap="round"/>'
                '<circle cx="16" cy="4" r="1.4" fill="currentColor" stroke="none"/>'),
     "Rules": svg('<path d="M4 3.5h8.5L16 7v9.5H4z" stroke-linejoin="round"/><path d="M7 9h6M7 12h6M7 6h3" stroke-linecap="round"/>'),
@@ -65,6 +66,8 @@ def modebar(on="Digit", style="text", extra=(), diff=False):
     for name in items:
         cls = "on" if name == on else ""
         sep = "margin-left:6px;" if name == "Rules" else ""
+        if name == on and style != "text":  # Now keeps the kit's --line outline (~1.2:1)
+            sep += "box-shadow:0 0 0 1px var(--ink-2);"
         if style == "text":
             seg.append(f'<span class="{cls}" style="{sep}">{name}</span>')
         elif style == "stacked":
@@ -237,6 +240,24 @@ def tabs_crop(h=700, pad="3x3"):
     return f"0,{y - 10},{W},{MODEBAR + 20 + 70}"
 
 
+A11Y = {
+    "Now": "Contrast: the active tab's outline (line on surface-2) is about 1.2:1, under the 3:1 non-text minimum.",
+    "1A": "WCAG AA, both themes: “Rules ›” (me on bg) 6.3:1 light, 8.6:1 dark; the subtitle (ink-2) 6.4 / 8.1. Label: “&lt;puzzle title&gt;. Rules”, with expanded state.",
+    "1B": "WCAG AA, both themes: same tab inks as 2A; the Rules tab is icon-only, labelled “Rules”.",
+    "1C": "WCAG AA, both themes: menu rows are ink on surface (17 / 13:1).",
+    "2A": "WCAG AA, both themes: active label and icon ink on surface 17 / 13:1; idle icons ink-2 on surface-2 5.9 / 6.5:1; active outline ink-2 (not line). Every tab has its mode's name as its label.",
+    "2B": "WCAG AA, both themes: as 2A; the 10.5 px labels are ink-2 on surface-2 (5.9 / 6.5:1).",
+    "2C": "WCAG AA, both themes: as 2A; with no visible names, the labels (screen reader, long press) carry the mode.",
+    "3A": "WCAG AA, both themes: keys unchanged (ink on surface 17 / 13:1; ink-2 glyphs on surface-2 5.9 / 6.5:1).",
+    "3B": "WCAG AA, both themes: as 3A; undo and redo keep their labels.",
+    "4": "WCAG AA, both themes: rules text ink on bg (15.8 / 14.8:1).",
+}
+
+
+def a11y(vid):
+    return f'<p class="rv-notes hint" style="margin:-6px 0 12px">{A11Y[vid]}</p>'
+
+
 # ---- views -------------------------------------------------------------------------------
 def states(view_id, pairs):
     btns = "".join(f'<button data-state="{k}">{label}</button>' for k, label, _ in pairs)
@@ -251,6 +272,7 @@ def grid(*frames):
 def view_now():
     return f'''<section class="rv-view" id="Now" data-decision="1">
   <p class="rv-lede"><b>Now</b> · the rules sit in a bar at the bottom all the time; text tabs; the space for messages is kept empty above the pad.</p>
+  {a11y('Now')}
   {states("Now", [
       ("short", "Phone in a browser (700 tall)", screen(700, now=True, key=True)),
       ("tall", "Tall phone (844)", screen(844, now=True)),
@@ -262,6 +284,7 @@ def view_now():
 def view_1a():
     return f'''<section class="rv-view" id="1A" data-decision="1">
   <p class="rv-lede"><b>1A Title opens the rules</b> · no bar at the bottom; “Rules ›” starts the line under the title; first visit opens them · ½ day</p>
+  {a11y('1A')}
   {states("1A", [
       ("solving", "Solving", screen(700, rules="1A", key=True, diffs=("title", "board"))),
       ("rules", "Rules open", screen(700, rules="1A", state="rules")),
@@ -280,6 +303,7 @@ def view_1a():
 def view_1b():
     return f'''<section class="rv-view" id="1B" data-decision="1">
   <p class="rv-lede"><b>1B Rules tab</b> · a sixth tab beside the modes swaps the pad for the rules · 1 day</p>
+  {a11y('1B')}
   {states("1B", [
       ("solving", "Solving", screen(700, rules="1B", key=True, diffs=("tabs", "board"))),
       ("rules", "Rules tab", screen(700, rules="1B", state="rules")),
@@ -296,6 +320,7 @@ def view_1b():
 def view_1c():
     return f'''<section class="rv-view" id="1C" data-decision="1">
   <p class="rv-lede"><b>1C Menu only</b> · rules on a card at the start, then only in the ⋯ menu · ¼ day</p>
+  {a11y('1C')}
   {states("1C", [
       ("solving", "Solving", screen(700, rules="1C", key=True, diffs=("board",))),
       ("first", "First visit", screen(700, rules="1C", state="first")),
@@ -317,6 +342,7 @@ def view_2(vid, style, name, idea, cost, notes):
         frames.append(screen(700, tabs=style, mode="Centre"))
     return f'''<section class="rv-view" id="{vid}" data-decision="2">
   <p class="rv-lede"><b>{vid} {name}</b> · {idea} · {cost}</p>
+  {a11y(vid)}
   {states(vid, [("digit", "Digit", frames[0]), ("other", "Another mode", frames[1])])}
   <details><summary>Notes</summary><ul class="rv-notes">{"".join(f"<li>{n}</li>" for n in notes)}</ul></details>
 </section>'''
@@ -325,6 +351,7 @@ def view_2(vid, style, name, idea, cost, notes):
 def view_3(vid, pad, name, idea, cost):
     return f'''<section class="rv-view" id="{vid}" data-decision="3">
   <p class="rv-lede"><b>{vid} {name}</b> · {idea} · {cost}</p>
+  {a11y(vid)}
   {states(vid, [
       ("short", "Short screen (640)", screen(640, pad=pad, key=True, diffs=("pad", "board"))),
       ("browser", "Phone in a browser (700)", screen(700, pad=pad)),
@@ -338,6 +365,7 @@ def view_4(vid, beside):
             if beside else "<b>4 · No</b> · wide screens work like the phone: a Rules row you open when you want it")
     return f'''<section class="rv-view" id="{vid}" data-decision="4">
   <p class="rv-lede">{lede}</p>
+  {a11y("4")}
   {desktop(beside).replace('data-h="800"', 'data-h="800" data-key', 1)}
 </section>'''
 
