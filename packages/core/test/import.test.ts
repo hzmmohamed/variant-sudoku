@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Effect, Exit } from "effect"
 import LZString from "lz-string"
-import { isSudokuPadId, loadPuzzle, parsePuzzleRef, SUDOKUPAD_API, sudokuPadFetchUrl } from "../src"
+import { fetchSudokuPad, isSudokuPadId, loadPuzzle, parsePuzzleRef, SUDOKUPAD_API, sudokuPadFetchUrl } from "../src"
 
 // Fixtures are synthetic: real puzzles belong to their setters.
 const noFetch = (url: string) => Effect.die(`unexpected fetch ${url}`)
@@ -140,5 +140,28 @@ describe("SudokuPad proxy", () => {
     assert.isTrue(isSudokuPadId("abc123xyz"))
     assert.isFalse(isSudokuPadId("../etc/passwd"))
     assert.isFalse(isSudokuPadId("a".repeat(65)))
+  })
+})
+
+describe("fetchSudokuPad", () => {
+  const answering = (res: () => Response) => {
+    const calls: Array<string> = []
+    return { calls, fetch: async (url: string) => (calls.push(url), res()) }
+  }
+  it("asks SudokuPad's API and returns the text", async () => {
+    const up = answering(() => new Response("sclFAKEPAYLOAD"))
+    assert.deepStrictEqual(await fetchSudokuPad("abc123xyz", up.fetch), { status: 200, body: "sclFAKEPAYLOAD" })
+    assert.deepStrictEqual(up.calls, [`${SUDOKUPAD_API}abc123xyz`])
+  })
+  it("reports a missing puzzle as 404", async () => {
+    assert.strictEqual((await fetchSudokuPad("missing1", answering(() => new Response("", { status: 404 })).fetch)).status, 404)
+  })
+  it("rejects oversized answers (streamed or declared) and upstream errors", async () => {
+    const big = "x".repeat(300_000)
+    const streamed = () => new Response(new Blob([big]).stream())
+    for (const res of [streamed, () => new Response(big), () => new Response("", { status: 500 })]) {
+      const failed = await fetchSudokuPad("abc123xyz", answering(res).fetch).then(() => false, () => true)
+      assert.isTrue(failed)
+    }
   })
 })

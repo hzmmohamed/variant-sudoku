@@ -8,8 +8,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { WebSocketServer } from "ws"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { feedbackKey, joinPage, parseFeedback, STUN_ONLY } from "@variant-sudoku/core"
-import { type FetchPuzzle, puzzleProxy } from "./puzzleProxy"
+import { type FetchPuzzle, feedbackKey, joinPage, parseFeedback, STUN_ONLY } from "@variant-sudoku/core"
+import { puzzleProxy } from "./puzzleProxy"
 import { Rooms, type RoomsOptions } from "./rooms"
 
 export interface ServerOptions extends RoomsOptions {
