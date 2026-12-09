@@ -13,7 +13,8 @@ The owner picked all four recommendations.
 **Interaction details carried over from the notes:**
 - Drag across cells to select them.
 - Long-press a digit key to select every cell holding that digit.
-- Two-finger tap on a cell pings it.
+- Two-finger tap on a cell pings it, only while a partner is in the room.
+- Long-press a cell to smart-select cells like it (see `design/long-press/decision.md`).
 - Both players can edit at any time; there is no turn-taking.
 
 **Tablet:** the board on the left, the mode bar and pad in a column on the
