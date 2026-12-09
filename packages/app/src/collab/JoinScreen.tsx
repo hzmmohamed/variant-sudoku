@@ -99,7 +99,7 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
           <Pressable style={s.btnPrimary} onPress={join}>
             <Text style={s.btnPrimaryText}>Join</Text>
           </Pressable>
-          <Text style={[s.sub, { fontSize: 12, color: theme.ink3 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
+          <Text style={[s.sub, { fontSize: 12, color: theme.ink2 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
           <Pressable onPress={onCancel} style={{ minHeight: 44, justifyContent: "center" }}>
             <Text style={[s.sub, { fontSize: 14 }]}>Not now</Text>
           </Pressable>

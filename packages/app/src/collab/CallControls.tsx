@@ -39,7 +39,7 @@ export function CallPill({ theme, peers, call, status, inCall, onPress, onToggle
       accessibilityHint="Opens call controls. Hold to mute."
     >
       <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3 }]}>
-        <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 12 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
+        <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 19 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
       </View>
       {peer && inCall && <Text style={{ fontSize: 14, color: call.muted ? theme.partner : theme.ink, textDecorationLine: call.muted ? "line-through" : "none" }}>🎙</Text>}
       {peer && !inCall && call.peerInCall && <Text style={{ fontSize: 13, color: theme.ink2 }}>📞</Text>}
@@ -86,9 +86,13 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
     const next = call.routes.find((r) => r.id !== current?.id)
     if (next) call.chooseRoute(next.id)
   }
-  const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false) => (
-    <Pressable onPress={onPress} style={{ alignItems: "center", gap: 6, flex: 1 }} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label}>
-      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.line, backgroundColor: theme.surface }]}>
+  const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false, a11y?: string) => (
+    <Pressable
+      onPress={onPress}
+      style={{ alignItems: "center", gap: 6, flex: 1 }}
+      {...(a11y ? { accessibilityRole: "button" as const, accessibilityLabel: a11y } : { accessibilityRole: "switch" as const, accessibilityState: { checked: on }, accessibilityLabel: label })}
+    >
+      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.ink3, backgroundColor: theme.surface }]}>
         <Text style={{ fontSize: 22, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
       </View>
       <Text style={{ fontSize: 12, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
@@ -100,7 +104,7 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
       {inCall ? (
         <View style={{ flexDirection: "row", marginBottom: 12 }}>
           {toggle(call.muted ? "Muted" : "Mic on", "🎙", !call.muted, call.toggleMute, call.muted)}
-          {current && toggle(current.label, ROUTE_GLYPH[current.kind], call.routes.length > 1, pressRoute)}
+          {current && toggle(current.label, ROUTE_GLYPH[current.kind], call.routes.length > 1, pressRoute, false, `Sound through ${current.label}. ${call.routes.length > 1 ? "Change output" : "No other output"}`)}
           {toggle(call.videoOn ? "Camera on" : "Camera off", "📷", call.videoOn, () => void call.toggleVideo())}
         </View>
       ) : (
@@ -123,7 +127,7 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
       <Row theme={theme} label="Invite link" onPress={onInvite} right={<Text style={{ color: theme.ink3 }}>›</Text>} />
       <View style={{ marginTop: 16 }}>
         <Row theme={theme} label="Leave the room" danger confirm="Tap again to leave" onPress={onLeave} />
-        <Text style={{ fontSize: 12, color: theme.ink3, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
+        <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
       </View>
     </Sheet>
   )
