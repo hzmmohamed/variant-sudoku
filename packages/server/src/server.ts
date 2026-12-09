@@ -1,5 +1,6 @@
 /**
- * The room server: HTTP for invite links and health, WebSocket (`/ws`) for
+ * The room server: HTTP for invite links, health, feedback, ICE servers and
+ * SudokuPad puzzles (`puzzleProxy.ts`), WebSocket (`/ws`) for
  * rooms. Small enough to run anywhere Node runs (a VPS, a home box behind
  * Tailscale Funnel); stores rooms as JSON files when given a data dir.
  */
@@ -8,15 +9,19 @@ import { WebSocketServer } from "ws"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { feedbackKey, joinPage, parseFeedback, STUN_ONLY } from "@variant-sudoku/core"
+import { type FetchPuzzle, puzzleProxy } from "./puzzleProxy"
 import { Rooms, type RoomsOptions } from "./rooms"
 
 export interface ServerOptions extends RoomsOptions {
   readonly port: number
   readonly host?: string
+  /** How `/puzzle/:id` reaches SudokuPad (tests pass a fake). */
+  readonly fetchPuzzle?: FetchPuzzle
 }
 
 export const startServer = (options: ServerOptions): Promise<{ server: Server; rooms: Rooms; port: number; close: () => Promise<void> }> => {
   const rooms = new Rooms(options)
+  const puzzle = puzzleProxy(options.fetchPuzzle)
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://localhost")
     if (url.pathname === "/turn") {
@@ -24,6 +29,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
       res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" }).end(process.env.ICE_SERVERS ?? JSON.stringify(STUN_ONLY))
       return
     }
+    if (url.pathname.startsWith("/puzzle/")) return puzzle(req, res, url.pathname.slice("/puzzle/".length))
     if (url.pathname === "/feedback") {
       const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
       if (req.method === "OPTIONS") return void res.writeHead(204, cors).end()
