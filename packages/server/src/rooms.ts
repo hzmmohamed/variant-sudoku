@@ -7,11 +7,26 @@
  * The log is append-only and deduplicated by stamp. Ordering doesn't matter:
  * clients fold events with last-writer-wins (packages/core/board.ts), so the
  * server never resolves conflicts. It only stores and relays.
+ *
+ * Presence follows packages/core/src/presence.ts: a member whose last socket
+ * closes without a Bye shows as reconnecting for a grace period; `sweep`
+ * (called every second by the server) turns expired departures into leaves.
  */
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { type ClientMessage, parseClientMessage, type ServerMessage, type SolveEvent } from "@variant-sudoku/core"
+import {
+  arrive,
+  type ClientMessage,
+  depart,
+  type Departures,
+  expire,
+  type Goodbye,
+  listPeers,
+  parseClientMessage,
+  type ServerMessage,
+  type SolveEvent,
+} from "@variant-sudoku/core"
 
 export interface Member {
   readonly send: (text: string) => void
@@ -24,6 +39,8 @@ interface RoomState {
   readonly events: Array<SolveEvent>
   readonly seen: Set<string>
   readonly members: Map<Member, { actor: string; name: string }>
+  /** Members gone for now (away or reconnecting), not yet announced as left. */
+  departures: Departures
   lastActive: number
   dirty: boolean
 }
@@ -76,6 +93,9 @@ export class Rooms {
       case "Presence":
         this.broadcast(room, member, { _tag: "Presence", actor: me.actor, selection: msg.selection, ping: msg.ping })
         break
+      case "Bye":
+        this.leave(member, msg.away ? "away" : "left")
+        break
       case "Signal":
         for (const [other, info] of room.members) {
           if (info.actor === msg.to) this.send(other, { _tag: "Signal", from: me.actor, data: msg.data })
@@ -84,22 +104,40 @@ export class Rooms {
     }
   }
 
-  leave(member: Member): void {
+  /** A member's socket is done: after a Bye ("left" / "away"), or it closed or died ("lost"). */
+  leave(member: Member, how: Goodbye = "lost"): void {
     const room = this.memberRoom.get(member)
     if (!room) return
     const me = room.members.get(member)
     room.members.delete(member)
     this.memberRoom.delete(member)
     if (me && ![...room.members.values()].some((m) => m.actor === me.actor)) {
-      this.broadcast(room, member, { _tag: "PeerLeft", actor: me.actor })
+      const { departures, announce } = depart(room.departures, me, how, this.now())
+      room.departures = departures
+      this.broadcast(room, member, announce)
     }
     this.save(room)
-    if (room.members.size === 0) this.rooms.delete(room.id)
+    this.forgetIfEmpty(room)
+  }
+
+  /** Announce departures whose grace period has run out. */
+  sweep(): void {
+    for (const room of [...this.rooms.values()]) {
+      if (room.departures.length === 0) continue
+      const { departures, left } = expire(room.departures, this.now())
+      room.departures = departures
+      for (const actor of left) this.broadcast(room, undefined, { _tag: "PeerLeft", actor })
+      this.forgetIfEmpty(room)
+    }
   }
 
   /** Write every changed room to disk (also called on leave). */
   flush(): void {
     for (const room of this.rooms.values()) this.save(room)
+  }
+
+  private forgetIfEmpty(room: RoomState): void {
+    if (room.members.size === 0 && room.departures.length === 0) this.rooms.delete(room.id)
   }
 
   roomCount(): number {
@@ -119,6 +157,7 @@ export class Rooms {
         events: [],
         seen: new Set(),
         members: new Map(),
+        departures: [],
         lastActive: this.now(),
         dirty: true,
       }
@@ -126,20 +165,23 @@ export class Rooms {
       return this.send(member, { _tag: "Error", reason: "Wrong invite secret" })
     }
     if (msg.peek) {
-      const peers = [...new Map([...room.members.values()].map((m) => [m.actor, m])).values()]
+      const peers = listPeers([...room.members.values()], room.departures)
       return this.send(member, { _tag: "Welcome", puzzle: room.puzzle, events: room.events, peers })
     }
     if (room.members.size >= this.maxMembers) return this.send(member, { _tag: "Error", reason: "Room is full" })
     this.rooms.set(room.id, room)
     // Edits the member made before joining (offline, or as the creator) join the log.
     const fresh = this.append(room, msg.events ?? [])
-    const peers = [...new Map([...room.members.values()].map((m) => [m.actor, m])).values()]
+    const connected = [...room.members.values()]
+    room.departures = arrive(room.departures, msg.actor)
+    const peers = listPeers(connected, room.departures)
     room.members.set(member, { actor: msg.actor, name: msg.name.slice(0, 40) })
     this.memberRoom.set(member, room)
     room.lastActive = this.now()
     this.send(member, { _tag: "Welcome", puzzle: room.puzzle, events: room.events, peers })
     if (fresh.length > 0) this.broadcast(room, member, { _tag: "Events", events: fresh })
-    if (!peers.some((p) => p.actor === msg.actor)) this.broadcast(room, member, { _tag: "PeerJoined", actor: msg.actor, name: msg.name.slice(0, 40) })
+    // Coming back from away or reconnecting counts as joining again (it ends their PeerAway).
+    if (!connected.some((p) => p.actor === msg.actor)) this.broadcast(room, member, { _tag: "PeerJoined", actor: msg.actor, name: msg.name.slice(0, 40) })
   }
 
   private append(room: RoomState, events: ReadonlyArray<SolveEvent>): Array<SolveEvent> {
@@ -156,7 +198,7 @@ export class Rooms {
     return fresh
   }
 
-  private broadcast(room: RoomState, from: Member, msg: ServerMessage): void {
+  private broadcast(room: RoomState, from: Member | undefined, msg: ServerMessage): void {
     const text = JSON.stringify(msg)
     for (const other of room.members.keys()) if (other !== from) other.send(text)
   }
@@ -188,6 +230,7 @@ export class Rooms {
         events: raw.events,
         seen: new Set(raw.events.map(key)),
         members: new Map(),
+        departures: [],
         lastActive: this.now(),
         dirty: false,
       }

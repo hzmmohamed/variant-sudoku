@@ -7,7 +7,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { WebSocketServer } from "ws"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { feedbackKey, joinPage, parseFeedback, STUN_ONLY } from "@variant-sudoku/core"
+import { feedbackKey, HEARTBEAT, HEARTBEAT_MS, HEARTBEAT_REPLY, joinPage, parseFeedback, SILENT_MS, STUN_ONLY } from "@variant-sudoku/core"
 import { Rooms, type RoomsOptions } from "./rooms"
 
 export interface ServerOptions extends RoomsOptions {
@@ -70,15 +70,30 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
   const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2 * 1024 * 1024 })
   wss.on("connection", (socket) => {
     const member = { send: (text: string) => socket.readyState === socket.OPEN && socket.send(text) }
-    // Keepalive: phones on mobile networks drop idle sockets.
+    // Liveness, so a vanished client (crash, kill, lost network: no close
+    // frame, a half-open TCP connection) leaves instead of lingering:
+    // - WebSocket pings: a missed pong ends the socket within 2 intervals.
+    // - The app's own heartbeat (core/presence.ts): its OS may still answer
+    //   pings for a frozen app, so once a client has sent one, SILENT_MS
+    //   without hearing from it ends the socket too.
     let alive = true
+    let heard: number | undefined
     socket.on("pong", () => (alive = true))
     const ping = setInterval(() => {
-      if (!alive) return socket.terminate()
+      if (!alive || (heard !== undefined && Date.now() - heard > SILENT_MS)) return socket.terminate()
       alive = false
       socket.ping()
-    }, 25_000)
-    socket.on("message", (data) => rooms.receive(member, data.toString()))
+    }, HEARTBEAT_MS)
+    socket.on("message", (data) => {
+      alive = true
+      const text = data.toString()
+      if (text === HEARTBEAT) {
+        heard = Date.now()
+        return void (socket.readyState === socket.OPEN && socket.send(HEARTBEAT_REPLY))
+      }
+      if (heard !== undefined) heard = Date.now()
+      rooms.receive(member, text)
+    })
     socket.on("close", () => {
       clearInterval(ping)
       rooms.leave(member)
@@ -86,6 +101,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
   })
 
   const saver = setInterval(() => rooms.flush(), 10_000)
+  const sweeper = setInterval(() => rooms.sweep(), 1000)
   return new Promise((resolve) => {
     server.listen(options.port, options.host ?? "0.0.0.0", () => {
       const address = server.address()
@@ -97,6 +113,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
         close: () =>
           new Promise<void>((done) => {
             clearInterval(saver)
+            clearInterval(sweeper)
             rooms.flush()
             for (const client of wss.clients) client.terminate()
             wss.close()
