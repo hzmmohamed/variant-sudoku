@@ -27,3 +27,23 @@ three lines of grey text.
 
 - Partner digits in thumbnails use the same ink colour as yours (CellView
   doesn't carry who wrote a digit).
+
+## Contrast and motion (project rule, 2026-12-09)
+
+WCAG 2.x AA in both themes, colours from `theme.ts` tokens only. The table is
+in the page's Appendix ("Contrast").
+
+- Fixed here: section labels, the link hint and the placeholder move from
+  `ink3` (3.2:1 on bg in light) to `ink2` (6.4 light, 8.1 dark). `SectionLabel`
+  is only used by the library and the Find puzzles sheet. The "together" badge
+  is now `ink2` text (5.9:1) with a `partner` dot (3.7:1 as non-text). Before,
+  it was `partner` text on `surface2` at 3.7:1 in light.
+- Depends on board-contrast: the lit "where you were" cell is drawn by
+  `BoardLayers`. With that branch's `selectEdge` outline it's 3.85:1 on
+  surface; on today's `main` the outline is `select`, 1.5:1 in light.
+- Exempt: the progress track (1.5:1) repeats what the "38 of 73" text says.
+  Card and thumbnail edges aren't needed to find the card: the board's ink
+  frame and the title identify it.
+- Motion: the flight and the library fade run only when reduce-motion is off.
+  Checked in Chromium with reduce-motion on (no flight, no fade) and off
+  (flight plays).

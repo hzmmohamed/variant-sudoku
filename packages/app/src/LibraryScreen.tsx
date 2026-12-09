@@ -157,14 +157,14 @@ export function LibraryScreen(props: Props) {
         </View>
 
         <View style={s.inputWrap}>
-          <Text style={{ color: theme.ink3, fontSize: 16 }}>⌁</Text>
+          <Text style={{ color: theme.ink2, fontSize: 16 }}>⌁</Text>
           <TextInput
             style={s.input}
             value={link}
             onChangeText={onChange}
             onSubmitEditing={() => submit(link)}
             placeholder="Paste a puzzle or invite link"
-            placeholderTextColor={theme.ink3}
+            placeholderTextColor={theme.ink2}
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
@@ -232,7 +232,7 @@ export function LibraryScreen(props: Props) {
             <Text style={s.rowTitle}>Find puzzles</Text>
             <Text style={s.rowSub}>Where to look, and how to bring one back</Text>
           </View>
-          <Text style={{ color: theme.ink3, fontSize: 18 }}>›</Text>
+          <Text style={{ color: theme.ink2, fontSize: 18 }}>›</Text>
         </Pressable>
       </ScrollView>
 
@@ -268,6 +268,16 @@ export function LibraryScreen(props: Props) {
           { label: "Remove from library…", confirm: "Tap again to remove", onPress: () => rowActions && onRemove(rowActions) },
         ]}
       />
+    </View>
+  )
+}
+
+function Together({ theme }: { theme: Theme }) {
+  const s = styles(theme)
+  return (
+    <View style={[s.badgeTogether, { flexDirection: "row", alignItems: "center", gap: 4 }]}>
+      <View style={s.badgeDot} />
+      <Text style={{ fontSize: 11, fontWeight: "600", color: theme.ink2 }}>together</Text>
     </View>
   )
 }
@@ -319,7 +329,7 @@ function ContinueCard(
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
         <Text style={[s.rowTitle, { fontSize: 17, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}</Text>
-        {saved?.invite && <Text style={s.badgeTogether}>together</Text>}
+        {saved?.invite && <Together theme={theme} />}
       </View>
       {puzzle.meta.author && <Text style={[s.rowSub, { marginTop: 2 }]}>{puzzle.meta.author}</Text>}
       <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, marginTop: 8, marginBottom: 4 }}>
@@ -346,7 +356,7 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
         <Text style={s.rowTitle} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
         <Text style={s.rowSub} numberOfLines={1}>{sub.filter(Boolean).join(" · ")}</Text>
       </View>
-      {saved.invite && !saved.solved && <Text style={s.badgeTogether}>together</Text>}
+      {saved.invite && !saved.solved && <Together theme={theme} />}
       {onStory && (
         <Pressable onPress={onStory} hitSlop={10} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button" accessibilityLabel={`Story of ${meta.title ?? "this solve"}`}>
           <Text style={{ fontSize: 13, fontWeight: "600", color: theme.me }}>Story</Text>
@@ -362,10 +372,12 @@ const styles = (t: Theme) =>
     iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     inputWrap: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
     input: { flex: 1, fontSize: 15, color: t.ink, height: 46 },
-    hint: { fontSize: 12, color: t.ink3, marginTop: 6, marginHorizontal: 2 },
+    hint: { fontSize: 12, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
     card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line },
     rowTitle: { fontSize: 15, fontWeight: "700", color: t.ink },
     rowSub: { fontSize: 12, color: t.ink2 },
-    badgeTogether: { fontSize: 11, fontWeight: "600", color: t.partner, backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+    // ink2 text (5.9:1 on surface2) with a partner-coloured dot: partner text on surface2 is only 3.7:1 in light.
+    badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+    badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: t.partner },
   })
