@@ -206,7 +206,8 @@ export const cellFills = (p: BoardPalette, r: BoardRender): ReadonlyArray<{ read
  * meets: the surface when it has a casing, every cell fill when it doesn't.
  */
 export const setterInk = (hex: string, p: BoardPalette, r: BoardRender, min = 3): string => {
-  const c = tryHex(hex) ?? p.ink
+  const c = tryHex(hex)
+  if (c === undefined) return p.ink
   if (!r.adaptSetter) return c
   const dark = isDark(p.surface)
   const base = dark ? mirror(c, p.surface) : c

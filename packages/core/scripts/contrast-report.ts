@@ -6,9 +6,17 @@
  *     node packages/core/scripts/contrast-report.ts
  */
 import { writeFileSync } from "node:fs"
-import { light, dark } from "../../app/src/theme.ts"
+import { light as lightNow, dark as darkNow } from "../../app/src/theme.ts"
 import { boxColours, closestFills, contrastMatrix, failures, FIXED_RENDER, setterInk, type BoardPalette, type BoardRender, SETTER_DEFAULTS as S } from "../src/contrast.ts"
 
+// The board before design/board-contrast (theme.ts at main@c33e802), kept so the
+// report keeps showing what failed. The app's current theme is checked by the test.
+const before = {
+  light: { ...lightNow, gridThin: "#BDB6A8", pencil: "#2E5C8A", selectEdge: "#F3CF55", colours: ["", "#D3CEC5", "#F0AE98", "#F5CF7F", "#BFDD98", "#9FCBE3", "#C3B0E6", "#F0ABCB", "#A9DCCB", "#E3D3A6"] },
+  dark: { ...darkNow, gridThin: "#4A463F", pencil: "#8DB7E2", selectEdge: "#8A7420", colours: ["", "#4A4640", "#7A4A3B", "#7A6430", "#4E6A33", "#345F78", "#56467A", "#7A4460", "#2F6A58", "#6B5F3A"] },
+}
+const light = before.light
+const dark = before.dark
 const NOW: BoardRender = { selectAlpha: 0.45, sameDigitAlpha: 0.45, penAlpha: 0.85, halo: false, casing: false, setterCasing: false, adaptSetter: false }
 const FILLS = {
   now: { light: light.colours, dark: dark.colours },
@@ -21,9 +29,10 @@ const fixedTokens = {
 }
 type Scheme = "light" | "dark"
 const theme = { light, dark }
-const palette = (s: Scheme, fills: keyof typeof FILLS, fixed: boolean): BoardPalette => ({
-  ...theme[s], pencil: theme[s].entered, selectEdge: theme[s].select, ...(fixed ? fixedTokens[s] : {}), colours: FILLS[fills][s],
-})
+const palette = (s: Scheme, fills: keyof typeof FILLS, fixed: boolean): BoardPalette => {
+  const { conflict: _c, sameDigit: _s, ...base } = theme[s]
+  return { ...base, pencil: theme[s].entered, selectEdge: theme[s].select, ...(fixed ? fixedTokens[s] : {}), colours: FILLS[fills][s] }
+}
 const setter = (p: BoardPalette, r: BoardRender) => {
   const box = (fill: string | undefined, stroke: string | undefined, w: number) => boxColours({ _tag: "Box", center: [0, 0], width: w, height: w, rounded: true, ...(fill && { fill }), ...(stroke && { stroke }), layer: "over" }, p, r)
   const clue = boxColours({ _tag: "Box", center: [0, 0], width: 0.3, height: 0.3, rounded: false, text: "X", textColor: "#000000", layer: "over" }, p, r)

@@ -15,7 +15,9 @@
      "gridThick": "#1C1A17",
      "given": "#1C1A17",
      "entered": "#2E5C8A",
+     "pencil": "#2E5C8A",
      "select": "#F3CF55",
+     "selectEdge": "#F3CF55",
      "me": "#2E5C8A",
      "partner": "#C4572F",
      "colours": [
@@ -29,9 +31,7 @@
       "#F0ABCB",
       "#A9DCCB",
       "#E3D3A6"
-     ],
-     "pencil": "#2E5C8A",
-     "selectEdge": "#F3CF55"
+     ]
     },
     "setter": {
      "thermo": "#CFCFCF",
@@ -2852,7 +2852,9 @@
      "gridThick": "#ECE8E0",
      "given": "#ECE8E0",
      "entered": "#8DB7E2",
+     "pencil": "#8DB7E2",
      "select": "#8A7420",
+     "selectEdge": "#8A7420",
      "me": "#8DB7E2",
      "partner": "#E38B67",
      "colours": [
@@ -2866,9 +2868,7 @@
       "#7A4460",
       "#2F6A58",
       "#6B5F3A"
-     ],
-     "pencil": "#8DB7E2",
-     "selectEdge": "#8A7420"
+     ]
     },
     "setter": {
      "thermo": "#CFCFCF",
@@ -5646,7 +5646,9 @@
      "gridThick": "#1C1A17",
      "given": "#1C1A17",
      "entered": "#2E5C8A",
+     "pencil": "#2E5C8A",
      "select": "#F3CF55",
+     "selectEdge": "#A87A00",
      "me": "#2E5C8A",
      "partner": "#C4572F",
      "colours": [
@@ -5661,8 +5663,6 @@
       "#B7D6CD",
       "#C9B78F"
      ],
-     "pencil": "#2E5C8A",
-     "selectEdge": "#A87A00",
      "conflict": "#B3261E",
      "sameDigit": "#A9C8E8"
     },
@@ -5955,7 +5955,9 @@
      "gridThick": "#ECE8E0",
      "given": "#ECE8E0",
      "entered": "#8DB7E2",
+     "pencil": "#8DB7E2",
      "select": "#8A7420",
+     "selectEdge": "#C9A93A",
      "me": "#8DB7E2",
      "partner": "#E38B67",
      "colours": [
@@ -5970,8 +5972,6 @@
       "#366049",
       "#9B7C1E"
      ],
-     "pencil": "#8DB7E2",
-     "selectEdge": "#C9A93A",
      "conflict": "#F08A7E",
      "sameDigit": "#3A5F86"
     },
@@ -6266,7 +6266,9 @@
      "gridThick": "#1C1A17",
      "given": "#1C1A17",
      "entered": "#2E5C8A",
+     "pencil": "#2E5C8A",
      "select": "#F3CF55",
+     "selectEdge": "#A87A00",
      "me": "#2E5C8A",
      "partner": "#C4572F",
      "colours": [
@@ -6281,8 +6283,6 @@
       "#CCE7E1",
       "#E6D7BC"
      ],
-     "pencil": "#2E5C8A",
-     "selectEdge": "#A87A00",
      "conflict": "#B3261E",
      "sameDigit": "#A9C8E8"
     },
@@ -6575,7 +6575,9 @@
      "gridThick": "#ECE8E0",
      "given": "#ECE8E0",
      "entered": "#8DB7E2",
+     "pencil": "#8DB7E2",
      "select": "#8A7420",
+     "selectEdge": "#C9A93A",
      "me": "#8DB7E2",
      "partner": "#E38B67",
      "colours": [
@@ -6590,8 +6592,6 @@
       "#2D433A",
       "#4D3B1B"
      ],
-     "pencil": "#8DB7E2",
-     "selectEdge": "#C9A93A",
      "conflict": "#F08A7E",
      "sameDigit": "#3A5F86"
     },
@@ -6886,7 +6886,9 @@
      "gridThick": "#1C1A17",
      "given": "#1C1A17",
      "entered": "#2E5C8A",
+     "pencil": "#2E5C8A",
      "select": "#F3CF55",
+     "selectEdge": "#A87A00",
      "me": "#2E5C8A",
      "partner": "#C4572F",
      "colours": [
@@ -6901,8 +6903,6 @@
       "#A9DCCB",
       "#E3D3A6"
      ],
-     "pencil": "#2E5C8A",
-     "selectEdge": "#A87A00",
      "conflict": "#B3261E",
      "sameDigit": "#A9C8E8"
     },
@@ -7195,7 +7195,9 @@
      "gridThick": "#ECE8E0",
      "given": "#ECE8E0",
      "entered": "#8DB7E2",
+     "pencil": "#8DB7E2",
      "select": "#8A7420",
+     "selectEdge": "#C9A93A",
      "me": "#8DB7E2",
      "partner": "#E38B67",
      "colours": [
@@ -7210,8 +7212,6 @@
       "#2F6A58",
       "#6B5F3A"
      ],
-     "pencil": "#8DB7E2",
-     "selectEdge": "#C9A93A",
      "conflict": "#F08A7E",
      "sameDigit": "#3A5F86"
     },
@@ -7506,7 +7506,9 @@
      "gridThick": "#1C1A17",
      "given": "#1C1A17",
      "entered": "#2E5C8A",
+     "pencil": "#2E5C8A",
      "select": "#F3CF55",
+     "selectEdge": "#A87A00",
      "me": "#2E5C8A",
      "partner": "#C4572F",
      "colours": [
@@ -7521,8 +7523,6 @@
       "#B7D6CD",
       "#C9B78F"
      ],
-     "pencil": "#2E5C8A",
-     "selectEdge": "#A87A00",
      "conflict": "#B3261E",
      "sameDigit": "#A9C8E8"
     },
@@ -7815,7 +7815,9 @@
      "gridThick": "#ECE8E0",
      "given": "#ECE8E0",
      "entered": "#8DB7E2",
+     "pencil": "#8DB7E2",
      "select": "#8A7420",
+     "selectEdge": "#C9A93A",
      "me": "#8DB7E2",
      "partner": "#E38B67",
      "colours": [
@@ -7830,8 +7832,6 @@
       "#366049",
       "#9B7C1E"
      ],
-     "pencil": "#8DB7E2",
-     "selectEdge": "#C9A93A",
      "conflict": "#F08A7E",
      "sameDigit": "#3A5F86"
     },
@@ -8126,7 +8126,9 @@
      "gridThick": "#1C1A17",
      "given": "#1C1A17",
      "entered": "#2E5C8A",
+     "pencil": "#2E5C8A",
      "select": "#F3CF55",
+     "selectEdge": "#A87A00",
      "me": "#2E5C8A",
      "partner": "#C4572F",
      "colours": [
@@ -8141,8 +8143,6 @@
       "#B7D6CD",
       "#C9B78F"
      ],
-     "pencil": "#2E5C8A",
-     "selectEdge": "#A87A00",
      "conflict": "#B3261E",
      "sameDigit": "#A9C8E8"
     },
@@ -8435,7 +8435,9 @@
      "gridThick": "#ECE8E0",
      "given": "#ECE8E0",
      "entered": "#8DB7E2",
+     "pencil": "#8DB7E2",
      "select": "#8A7420",
+     "selectEdge": "#C9A93A",
      "me": "#8DB7E2",
      "partner": "#E38B67",
      "colours": [
@@ -8450,8 +8452,6 @@
       "#366049",
       "#9B7C1E"
      ],
-     "pencil": "#8DB7E2",
-     "selectEdge": "#C9A93A",
      "conflict": "#F08A7E",
      "sameDigit": "#3A5F86"
     },
