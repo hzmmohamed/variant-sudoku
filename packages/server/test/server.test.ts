@@ -2,7 +2,7 @@ import { afterEach, assert, describe, it } from "@effect/vitest"
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type ClientMessage, parseServerMessage, type ServerMessage, type SolveEvent } from "@variant-sudoku/core"
+import { type ClientMessage, foldTimer, parseServerMessage, type ServerMessage, type SolveEvent, timerElapsed } from "@variant-sudoku/core"
 import WebSocket from "ws"
 import { startServer } from "../src/server"
 
@@ -73,6 +73,42 @@ describe("room server", () => {
     c.send({ _tag: "Hello", room: "room00001", secret: "secret0001", actor: "carol", name: "Carol" })
     assert.strictEqual((await c.next("Welcome")).events.length, 2)
     a.close()
+    c.close()
+  })
+
+  it("shares the clock: seeds it, relays pauses with an ack, pauses when everyone leaves, and keeps it on disk", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "vs-timer-"))
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
+    const hello = { _tag: "Hello", room: "room00006", secret: "secret0006" } as const
+    const a = await client(running.port)
+    a.send({ ...hello, actor: "alice", name: "Alice", puzzle, timer: { elapsedMs: 60_000, running: true } })
+    const wa = await a.next("Welcome")
+    assert.isAtLeast(timerElapsed(foldTimer(wa.timer!), wa.now!), 60_000)
+
+    const b = await client(running.port)
+    b.send({ ...hello, actor: "bob", name: "Bob" })
+    const wb = await b.next("Welcome")
+    assert.strictEqual(wb.timer!.length, 1)
+
+    b.send({ _tag: "Timer", id: "p1", op: { _tag: "Pause", reason: "user" } })
+    assert.strictEqual((await b.next("Timer")).ack, "p1")
+    const seen = await a.next("Timer")
+    assert.deepStrictEqual(seen.events.map((e) => [e.id, e.actor, e.op._tag]), [["p1", "bob", "Pause"]])
+    a.send({ _tag: "Timer", id: "r1", op: { _tag: "Run" } })
+    await a.next("Timer")
+    await b.next("Timer")
+
+    a.close()
+    b.close()
+    await new Promise((r) => setTimeout(r, 50))
+    await running.close()
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
+    const c = await client(running.port)
+    c.send({ ...hello, actor: "carol", name: "Carol" })
+    const wc = await c.next("Welcome")
+    const reasons = wc.timer!.map((e) => (e.op._tag === "Pause" ? e.op.reason : e.op._tag))
+    // seed, bob's pause, alice's resume, the room's pause when the last one left, and its resume as carol joined
+    assert.deepStrictEqual(reasons, ["Set", "user", "Run", "left", "Run"])
     c.close()
   })
 
