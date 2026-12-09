@@ -477,6 +477,7 @@ export function SolveScreen(props: Props) {
         pings={pings}
         flash={solve.flash}
         settled={settled}
+        patterns={settings.colourPatterns ?? false}
         {...(justSolved ? { ring: { cell: lastPlaced.current, progress: ring } } : {})}
         {...(solved
           ? {}
@@ -512,7 +513,7 @@ export function SolveScreen(props: Props) {
     />
   ) : (
     <Animated.View exiting={FadeOut.duration(160)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
-      <Tools solve={solve} theme={theme} keyH={keyH} haptics={settings.haptics} />
+      <Tools solve={solve} theme={theme} keyH={keyH} haptics={settings.haptics} patterns={settings.colourPatterns ?? false} />
     </Animated.View>
   )
 

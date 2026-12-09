@@ -38,6 +38,8 @@ export interface Settings {
   /** Offer a share card after a screenshot. */
   readonly screenshotNudge: boolean
   readonly haptics: boolean
+  /** A faint pattern on each solver colour (design/board-contrast 3B). */
+  readonly colourPatterns?: boolean
   /** The first-launch cards were shown (design/onboarding). */
   readonly introSeen?: boolean
   /** The first-puzzle tips were shown. */
