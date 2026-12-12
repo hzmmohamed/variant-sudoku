@@ -12,7 +12,8 @@
  *   setter"); they open in a sheet over the tools, never the board. On wide
  *   screens they stay beside the board (4: yes).
  *
- * - Timer chip = pause. Paused, the board is replaced by a blank cover.
+ * - Clock (solve/ClockChip, design/quiet-clock): quiet minutes, or an icon
+ *   that peeks when hidden; tap pauses. Paused, the board is replaced by a blank cover.
  *   Auto-pause when the app leaves the foreground (resumes by itself if back
  *   within 5 s) and after 5 quiet minutes (setting). In a room the clock is
  *   the room's (solve/useTimer.ts): a pause pauses everyone and says who, and
@@ -50,7 +51,8 @@ import { MenuSheet } from "./sheets/MenuSheet"
 import { mineOf, pathsServer, postRoute } from "./paths/routes"
 import { RouteSheet } from "./paths/RouteSheet"
 import { ShareSheet } from "./sheets/ShareSheet"
-import { formatClock, PauseCover } from "./solve/PauseCover"
+import { ClockChip } from "./solve/ClockChip"
+import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
 import type { Theme } from "./theme"
@@ -582,7 +584,6 @@ export function SolveScreen(props: Props) {
       )}
     </View>
   )
-  const clockLabel = !started ? "0:00" : solved ? `✓ ${formatClock(elapsed)}` : `${paused ? "▶" : "⏸"} ${settings.showClock || paused ? formatClock(elapsed) : ""}`
 
   const board = paused ? (
     <PauseCover size={boardSize} theme={theme} regions={initial.puzzle.regions} rows={initial.puzzle.rows} cols={initial.puzzle.cols} elapsedMs={elapsed} placed={placed} toFill={toFill} {...(pauseNotice ? { notice: pauseNotice } : {})} />
@@ -729,15 +730,16 @@ export function SolveScreen(props: Props) {
             </Pressable>
           )}
           </View>
-          <Pressable
-            onPress={() => (solved || !started ? undefined : timer.request(paused ? { _tag: "Run" } : { _tag: "Pause", reason: "user" }))}
-            disabled={solved || !started}
-            style={[s.timer, paused && { backgroundColor: theme.ink, borderColor: theme.ink }]}
-            accessibilityRole="button"
-            accessibilityLabel={solved ? `Solved in ${formatClock(elapsed)}` : paused ? `Resume, ${formatClock(elapsed)}` : settings.showClock ? `Pause, ${formatClock(elapsed)}` : "Pause"}
-          >
-            <Text style={[s.timerText, !started && { color: theme.ink3 }, paused && { color: theme.bg }, solved && { color: theme.me, fontWeight: "700" }]}>{clockLabel}</Text>
-          </Pressable>
+          <ClockChip
+            theme={theme}
+            elapsedMs={elapsed}
+            started={started}
+            paused={paused}
+            solved={solved}
+            showClock={settings.showClock}
+            onPause={() => timer.request({ _tag: "Pause", reason: "user" })}
+            onResume={() => timer.request({ _tag: "Run" })}
+          />
           <Pressable onPress={() => setSheet("menu")} style={s.iconBtn} accessibilityLabel="More">
             <Text style={{ fontSize: 22, color: theme.ink, marginTop: -6 }}>⋯</Text>
           </Pressable>
@@ -875,6 +877,4 @@ const styles = (t: Theme) =>
     sub: { fontSize: 12, color: t.ink2 },
     chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: "center" },
     chipText: { fontSize: 13, fontWeight: "600", color: t.ink },
-    timer: { height: 32, paddingHorizontal: 10, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: "center" },
-    timerText: { fontSize: 14, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })
