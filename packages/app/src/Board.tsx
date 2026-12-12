@@ -2,7 +2,9 @@
  * The board: one Skia canvas drawing, bottom to top, the solver's colours,
  * the selection fill, the setter's "under" drawing (thermos, lines), the
  * grid, cages, the "over" drawing (circles, dots, labels), digits and marks,
- * pen strokes, then the selection outlines (yours, your partner's) and pings.
+ * pen strokes, hint marks (clipped to the grid), the cage totals on their
+ * surface boxes (the puzzle's clues win over our annotations), then the
+ * selection outlines (yours, your partner's, clipped to the grid) and pings.
  *
  * Contrast (design/board-contrast): digits and marks get a surface-coloured
  * halo, and lines drawn over cells (setter lines, cages, outlines, pens,
@@ -315,6 +317,8 @@ export function BoardLayers(props: BoardLayersProps) {
   const selectionEdges = useMemo(() => edgesPath(selection, puzzle.cols, cell), [selection, puzzle.cols, cell])
   const partnerEdges = useMemo(() => edgesPath(partnerSelection, puzzle.cols, cell), [partnerSelection, puzzle.cols, cell])
   const gridRect = { x: 0, y: 0, width: puzzle.cols * cell, height: puzzle.rows * cell }
+  /** The same rect in board coordinates: every annotation is clipped to the grid. */
+  const gridClip = { x: PAD, y: PAD, width: puzzle.cols * cell, height: puzzle.rows * cell }
   const chainOrder = mode === "colour" && chain?.on ? chain.cells : []
   // Cells whose top-left corner holds a cage sum: corner marks skip that slot.
   const labelled = useMemo(() => new Set(puzzle.drawing.flatMap((s) => (s._tag === "Cage" && s.label !== undefined ? [Math.min(...s.cells)] : []))), [puzzle])
@@ -351,12 +355,15 @@ export function BoardLayers(props: BoardLayersProps) {
         {staticLayer.under}
         {staticLayer.grid}
         {staticLayer.cages}
-        {fonts && cageLabels(puzzle, cell, theme, fonts.cage)}
         {staticLayer.over}
         {fonts && boxTexts(puzzle, cell, fonts.centre, theme)}
       </Group>
       {fonts && props.subsets && <Capsules subsets={props.subsets} view={view} cols={puzzle.cols} cell={cell} font={fonts.centre} theme={theme} />}
-      {fonts && props.hint?.construct && <Construct cells={props.hint.construct} view={view} cols={puzzle.cols} cell={cell} font={fonts.centre} theme={theme} />}
+      {fonts && props.hint?.construct && (
+        <Group clip={gridClip}>
+          <Construct cells={props.hint.construct} view={view} cols={puzzle.cols} cell={cell} font={fonts.centre} theme={theme} />
+        </Group>
+      )}
       {fonts &&
         view.map((c, i) => {
           const { x, y } = at(i)
@@ -409,6 +416,14 @@ export function BoardLayers(props: BoardLayersProps) {
           const { x, y } = at(i)
           return <CenteredText key={`o${i}`} text={String(n + 1)} x={x + cell - cell * 0.18} y={y + cell * 0.18} font={fonts.order} color={theme.ink2} halo={halo} />
         })}
+      {/* Our annotations sit under the puzzle's own clues: hints first, clipped to the grid, then the
+          cage totals on their surface boxes, so a ring or outline never overprints a total. */}
+      {fonts && props.hint && (
+        <Group clip={gridClip}>
+          <HintSpots hint={props.hint} cols={puzzle.cols} cell={cell} font={fonts.order} theme={theme} labelled={labelled} />
+        </Group>
+      )}
+      {fonts && <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>{cageLabels(puzzle, cell, theme, fonts.cage)}</Group>}
       {partnerSelection.length > 0 && (
         <Group transform={[{ translateX: PAD }, { translateY: PAD }]} clip={gridRect}>
           <Path path={partnerEdges} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07) + CASE * 2} strokeCap="round" color={theme.surface} />
@@ -433,7 +448,6 @@ export function BoardLayers(props: BoardLayersProps) {
           </Group>
         ))
       })}
-      {fonts && props.hint && <HintSpots hint={props.hint} cols={puzzle.cols} cell={cell} font={fonts.order} theme={theme} />}
       {ring && <SolvedRing ring={ring} cols={puzzle.cols} cell={cell} color={theme.me} />}
     </Group>
   )
@@ -490,7 +504,7 @@ function Construct({ cells, view, cols, cell, font, theme }: { cells: ReadonlyAr
         </Group>
       )
     }
-    const inset = cell * 0.11
+    const inset = cell * 0.12
     const r = cell * 0.2
     return (
       <Group key={`hc${i}`}>
@@ -505,7 +519,7 @@ function Construct({ cells, view, cols, cell, font, theme }: { cells: ReadonlyAr
  * Hint spots (design/hints 9A): each place dashed and numbered, easiest
  * first. The open spot (or its `focus`) is drawn solid; the others fade to 60 %, which keeps them at 3:1 on the surface in both themes (WCAG 1.4.11).
  */
-function HintSpots({ hint, cols, cell, font, theme }: { hint: BoardHint; cols: number; cell: number; font: SkFont; theme: Theme }) {
+function HintSpots({ hint, cols, cell, font, theme, labelled }: { hint: BoardHint; cols: number; cell: number; font: SkFont; theme: Theme; labelled: ReadonlySet<CellIndex> }) {
   const open = hint.open
   const solid = Math.max(2.5, cell * 0.085)
   const dash = Math.max(2, cell * 0.06)
@@ -513,7 +527,8 @@ function HintSpots({ hint, cols, cell, font, theme }: { hint: BoardHint; cols: n
   const badge = (cells: ReadonlyArray<CellIndex>, n: number) => {
     const top = Math.min(...cells.map((i) => Math.floor(i / cols)))
     const left = Math.min(...cells.filter((i) => Math.floor(i / cols) === top).map((i) => i % cols))
-    const cx = PAD + left * cell + r + 1
+    // a cage total holds the top-left corner: the badge takes the top-right one
+    const cx = labelled.has(top * cols + left) ? PAD + (left + 1) * cell - r - 1 : PAD + left * cell + r + 1
     const cy = PAD + top * cell + r + 1
     return (
       <Group>
