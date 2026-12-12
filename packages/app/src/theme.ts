@@ -205,9 +205,10 @@ export const palettes: ReadonlyArray<Palette> = [
     name: "High contrast",
     short: "Contrast",
     light: make("light", {
-      bg: "#FFFFFF", surface: "#FFFFFF", surface2: "#EDEDED", lineStrong: "#595959",
+      // the page a step off the paper, so cards read as cards; a cool cyan selection, not Paper's yellow
+      bg: "#F2F2F2", surface: "#FFFFFF", surface2: "#E4E4E4", lineStrong: "#595959",
       ink: "#000000", ink2: "#2B2B2B", ink3: "#404040", gridThin: "#595959",
-      accent: "#0040A8", select: "#FFD84D", selectEdge: "#7A5600", danger: "#A00000",
+      accent: "#0040A8", select: "#5CD0F0", selectEdge: "#006A85", danger: "#A00000",
       partner: "#9A3A14", sameDigit: "#A9C8E8", hint: "#4B1C8E",
     }),
     dark: make("dark", {

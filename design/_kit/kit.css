@@ -69,12 +69,12 @@
 }
 .app[data-palette="contrast"] {
   /* surfaces */
-  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #EDEDED; --raised: #FFFFFF; --line: #B9B9B9; --line-strong: #595959;
+  --bg: #F2F2F2; --surface: #FFFFFF; --surface-2: #E4E4E4; --raised: #FFFFFF; --line: #B3B3B3; --line-strong: #595959;
   /* ink, links, errors */
   --ink: #000000; --ink-2: #2B2B2B; --ink-3: #404040; --accent: #0040A8; --danger: #A00000;
   /* board */
   --grid-thin: #595959; --grid-thick: #000000; --given: #000000; --entered: #0040A8;
-  --pencil: #0040A8; --select: #FFD84D; --select-edge: #7A5600; --conflict: #A00000; --same-digit: #A9C8E8; --hint: #4B1C8E;
+  --pencil: #0040A8; --select: #5CD0F0; --select-edge: #006A85; --conflict: #A00000; --same-digit: #A9C8E8; --hint: #4B1C8E;
   /* players: me and partner */
   --me: #0040A8; --partner: #9A3A14;
 }
