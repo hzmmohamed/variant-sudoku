@@ -5,7 +5,9 @@
  *   Tap pauses.
  * - Hidden: a small clock icon. A tap peeks: the pill with the exact time for
  *   4 s, and a tap on that pauses.
- * - Paused and solved always show the exact time, as a pill.
+ * - Paused shows the exact time, as a pill. Solved shows a check and
+ *   "Solved" while the Solved panel carries the big time (one time on screen),
+ *   else the exact time.
  *
  * One object in every state: the same 36 px box with the same least width
  * (64, or 52 on small phones). Quiet states draw its border transparent, so a
@@ -40,13 +42,15 @@ interface Props {
   readonly paused: boolean
   readonly solved: boolean
   readonly showClock: boolean
+  /** Solved, and the Solved panel shows the time: the chip says "Solved" instead of repeating it. */
+  readonly timeShown?: boolean
   /** Small phones: a narrower least width. */
   readonly compact?: boolean
   readonly onPause: () => void
   readonly onResume: () => void
 }
 
-export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock, compact = false, onPause, onResume }: Props) {
+export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock, timeShown = false, compact = false, onPause, onResume }: Props) {
   const s = styles(theme, compact)
   const [peek, setPeek] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -71,7 +75,7 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
         accessibilityLabel={solved ? `Solved in ${exact}` : `Resume, ${exact}`}
       >
         <Icon name={solved ? "check" : "play"} size={16} color={paused ? theme.bg : theme.ink2} />
-        <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.ink2, fontWeight: "600" }]} maxFontSizeMultiplier={1.3}>{exact}</Text>
+        <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.ink2, fontWeight: "600" }]} maxFontSizeMultiplier={1.3}>{solved && timeShown ? "Solved" : exact}</Text>
       </Pressable>
     )
   }
