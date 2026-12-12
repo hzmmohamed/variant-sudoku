@@ -678,6 +678,7 @@ export function SolveScreen(props: Props) {
       me={settings.actor}
       names={savedRef.current.partnerNames ?? {}}
       compact={keyH <= 48}
+      room={tablet ? undefined : toolsH + gapUnderBoard - space.lg}
       onStory={openStory}
       onShare={() => setSheet("share")}
       onBack={onBack}
@@ -696,14 +697,18 @@ export function SolveScreen(props: Props) {
         lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
         bulb={{
           on: hint.panel && !solved,
-          dot: hint.unseen,
+          // a partner's unseen ask (partner dot), or a hint parked by a mode change or "I'll do it": its outline
+          // stays on the board, so the bulb keeps a hint-coloured dot as the way back to it
+          dot: hint.unseen ? "partner" : !hint.panel && !solved && hint.hint ? "hint" : undefined,
           glow: stuck.glow,
           label:
             hint.unseen && hint.hint
               ? `Hint. ${nameOf(hint.hint.asker)} asked for a hint`
               : hint.panel
                 ? "Hint, showing. Tap for the number pad"
-                : stuck.glow
+                : hint.hint && !solved
+                  ? "Hint. One is open: tap to see it"
+                  : stuck.glow
                   ? "Hint. Stuck? One is ready whenever you want it"
                   : "Hint",
           onPress: () => {
@@ -809,6 +814,7 @@ export function SolveScreen(props: Props) {
             started={started}
             paused={paused}
             solved={solved}
+            timeShown={panelShown}
             showClock={settings.showClock}
             compact={compact}
             onPause={() => timer.request({ _tag: "Pause", reason: "user" })}

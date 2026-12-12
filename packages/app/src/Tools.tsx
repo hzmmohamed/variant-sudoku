@@ -66,12 +66,13 @@ interface ToolsProps {
   /** The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs, not a mode. */
   readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
   /**
-   * The hint bulb (design/hints 8B), after the lens. `dot`: a partner asked
-   * and this device hasn't looked yet (10A).
+   * The hint bulb (design/hints 8B), after the lens. `dot`: "partner" when a
+   * partner asked and this device hasn't looked yet (10A); "hint" when a hint
+   * is parked (its outline still on the board, the panel closed).
    */
   readonly bulb?: {
     readonly on: boolean
-    readonly dot: boolean
+    readonly dot: Dot | undefined
     /** The stuck glow: a quiet hint-coloured ring inside the bulb's segment, faded in; nothing moves. */
     readonly glow?: boolean
     readonly label: string
@@ -90,6 +91,7 @@ interface ToolsProps {
 }
 
 export type Caption = "above" | "inside" | "none"
+type Dot = "partner" | "hint"
 /** The room the caption needs above the bar: its 20 px pill and a space.xs gap each side. */
 export const CAPTION_ROOM = 20 + 2 * space.xs
 
@@ -224,7 +226,7 @@ interface Aid {
   readonly onPress: () => void
   readonly icon?: IconName
   readonly text?: string
-  readonly dot?: boolean
+  readonly dot?: Dot | undefined
   /** The stuck glow: a quiet hint-coloured ring inside this segment (and its icon in the hint colour); it fades in. */
   readonly glow?: boolean
   readonly disabled?: boolean
@@ -233,7 +235,8 @@ interface Aid {
 /**
  * The aids, one bordered control (radius.md, lineStrong, hairline dividers):
  * ABC, the pairs-and-triples lens, the hint bulb. A segment fills with ink
- * while on; the bulb carries a partner-coloured dot when a partner asked, and
+ * while on; the bulb carries a partner-coloured dot when a partner asked (a
+ * hint-coloured one while a hint is parked), and
  * the stuck glow as a hint-coloured ring inside its segment.
  */
 function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>; height: number }) {
@@ -268,7 +271,7 @@ function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>;
                 </Text>
               )}
               {glow && <Animated.View entering={fadeIn(reduced, dur.sheet)} exiting={fadeOut(reduced)} pointerEvents="none" style={styles(theme).glow} />}
-              {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
+              {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: a.dot === "hint" ? theme.hint : theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
             </Pressable>
           )
         })}
@@ -407,7 +410,7 @@ function ResolvePad({ solve, theme, keyH, size }: { solve: Solve; theme: Theme; 
       ))}
       <View style={{ flex: 1, gap: GAP }}>
         <View
-          style={{ height: 2 * keyH + GAP, borderRadius: radius.md, backgroundColor: theme.surface2, alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.sm }}
+          style={{ height: 2 * keyH + GAP, borderRadius: radius.md, backgroundColor: theme.surface2, alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.xs }}
           accessible
           accessibilityRole="header"
           accessibilityLabel={`${letter} is which digit? Every ${letter} becomes the digit you tap.`}
@@ -423,8 +426,9 @@ function ResolvePad({ solve, theme, keyH, size }: { solve: Solve; theme: Theme; 
             </Text>
           </View>
           {keyH >= 60 && (
-            <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }} numberOfLines={4} maxFontSizeMultiplier={1.15}>
-              Every {letter} becomes the digit you tap.
+            // short, so it sets as one line or two even ones in the narrow card; the full sentence is the label
+            <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }} numberOfLines={2} maxFontSizeMultiplier={1.15}>
+              Tap {letter}’s digit
             </Text>
           )}
         </View>
