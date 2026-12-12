@@ -1,0 +1,147 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Quiet clock</h1><span>Round 1 · 3 decisions open · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav"><a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#Now">Now</a><a href="#1A" class="rec">1A Tap to peek</a><a href="#1B">1B Hold to peek</a><a href="#1C">1C Pause to see</a><a href="#2A" class="rec">2A Minutes, plain</a><a href="#2B">2B Seconds, plain</a><a href="#2C">2C Pill</a><a href="#appendix">Appendix</a></nav>
+</div></header>
+<main class="rv-wrap">
+<section class="rv-view" id="decide">
+  <p class="rv-lede">A running clock can feel like pressure. Players should see the time when they choose to, and otherwise barely notice it. The ⋯ menu already has "Hide the clock" (PR #29).</p>
+
+  <article class="rv-q" data-q="1" data-status="open">
+    <h3><b>1</b>With the clock hidden, how do you check the time?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Tap to peek <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Hold to peek <small>· ½ day</small></span></label>
+      <label><input type="radio" name="q1" value="C"><span><b>1C</b> Pause to see it <small>· done</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1A:</b> a small clock icon says the time is there; one tap shows it for 4 seconds, then it tucks away again.
+      <span class="rv-principle">Progressive disclosure</span><span class="rv-principle">Recognition over recall</span></p>
+    <details><summary>What 1A gives up, and why not the others</summary><ul class="rv-notes">
+      <li><b>1A gives up:</b> pausing takes two taps while the clock is hidden (peek, then tap the shown chip). Leaving the app still pauses by itself.</li>
+      <li><b>Not 1B:</b> holding is invisible; nobody finds it unless told, and a hold on the board already means "ping".</li>
+      <li><b>Not 1C:</b> seeing the time means stopping the solve and blanking the board.</li>
+    </ul></details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="open">
+    <h3><b>2</b>When the clock is shown, how should it look?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Minutes, plain text <small>· ¼ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> Seconds, plain text <small>· ¼ day</small></span></label>
+      <label><input type="radio" name="q2" value="C"><span><b>2C</b> Pill, as now <small>· 0</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> "12 min" changes once a minute, so nothing ticks at the edge of your eye while you think.
+      <span class="rv-principle">One focal point per screen</span></p>
+    <details><summary>What 2A gives up, and why not the others</summary><ul class="rv-notes">
+      <li><b>2A gives up:</b> no seconds while solving. Pausing, peeking and the solved time still show 12:41.</li>
+      <li><b>Not 2B:</b> quieter than the pill, but the seconds still tick every second.</li>
+      <li><b>Not 2C:</b> a bordered pill with a pause glyph is the loudest thing in the top bar.</li>
+      <li>All three keep a 44 px tap area and "tap to pause".</li>
+    </ul></details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="open">
+    <h3><b>3</b>Hide the clock by default for new players?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="no"><span>No, shown (quiet) by default</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="yes"><span>Yes, hidden by default</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why no:</b> with decision 2 the clock is already quiet, and SudokuPad players expect a time.
+      <span class="rv-principle">Jakob's law</span></p>
+    <details><summary>Details</summary><ul class="rv-notes">
+      <li>Either way the choice is in the ⋯ menu and in Settings, and it sticks for every puzzle on the device.</li>
+      <li>Existing players keep what they have set.</li>
+    </ul></details>
+  </article>
+
+  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · Checking a hidden clock</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th>Now</th><th class="rec">1A Tap to peek ★</th><th>1B Hold to peek</th><th>1C Pause to see</th></tr></thead>
+    <tbody>
+      <tr><th>See the time, keep solving</th><td class="worst">No</td><td class="best">One tap</td><td>Hold</td><td class="worst">No</td></tr>
+      <tr><th>Can you find it</th><td>—</td><td class="best">Clock icon invites a tap</td><td class="worst">Must be told</td><td>Pause is obvious</td></tr>
+      <tr><th>Taps to pause</th><td class="best">1</td><td class="worst">2</td><td class="best">1</td><td class="best">1</td></tr>
+      <tr><th>Cost</th><td>—</td><td>½ day</td><td>½ day</td><td class="best">Done</td></tr>
+    </tbody>
+  </table></div>
+  <h2>2 · The shown clock</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">2A Minutes ★</th><th>2B Seconds</th><th>2C Pill (now)</th></tr></thead>
+    <tbody>
+      <tr><th>Movement while solving</th><td class="best">Once a minute</td><td>Every second</td><td class="worst">Every second</td></tr>
+      <tr><th>Weight in the top bar</th><td class="best">Grey text</td><td class="best">Grey text</td><td class="worst">Bordered pill</td></tr>
+      <tr><th>Precision</th><td class="worst">Minutes</td><td class="best">Seconds</td><td class="best">Seconds</td></tr>
+      <tr><th>Cost</th><td>¼ day</td><td>¼ day</td><td class="best">0</td></tr>
+    </tbody>
+  </table></div>
+  <h2>3 · Default</h2>
+  <p class="rv-notes">No: new players see <a href="#2A">2A</a>. Yes: they see <a href="#1A">1A</a>.</p>
+</section>
+
+<section class="rv-view" id="Now" data-decision="1">
+  <p class="rv-lede">Now · a pill with a pause glyph and the running time; hidden, only the glyph, and pausing is the only way to see the time.</p>
+  <div class="rv-states"><button data-state="shown">Shown</button><button data-state="hidden">Hidden</button><button data-state="paused">Paused</button></div>
+  <div class="rv-state on" data-state="shown">{{now}}</div>
+  <div class="rv-state" data-state="hidden">{{now_hidden}}</div>
+  <div class="rv-state" data-state="paused">{{now_paused}}</div>
+</section>
+
+<section class="rv-view" id="1A" data-decision="1">
+  <p class="rv-lede"><b>1A Tap to peek</b> · hidden, the clock is a small icon; a tap shows the time for 4 s · ½ day</p>
+  <div class="rv-states"><button data-state="hidden">Hidden</button><button data-state="peek">After a tap</button><button data-state="paused">Tap again: paused</button></div>
+  <div class="rv-state on" data-state="hidden">{{1A}}</div>
+  <div class="rv-state" data-state="peek">{{1A_peek}}</div>
+  <div class="rv-state" data-state="paused">{{1A_paused}}</div>
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>The icon widens into the chip (150 ms), stays 4 s, then shrinks back. Reduced motion: no widening, it just swaps.</li>
+    <li>While the chip is shown, a tap pauses, the same as when the clock is on.</li>
+    <li>Screen readers: "Show the time". After a tap they hear "12 minutes 41 seconds, double-tap to pause".</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1B" data-decision="1">
+  <p class="rv-lede"><b>1B Hold to peek</b> · hidden, the chip is the pause glyph; hold it to see the time · ½ day</p>
+  <div class="rv-states"><button data-state="hidden">Hidden</button><button data-state="hold">Holding</button></div>
+  <div class="rv-state on" data-state="hidden">{{1B}}</div>
+  <div class="rv-state" data-state="hold">{{1B_hold}}</div>
+  <p class="rv-notes">Paused: same as Now.</p>
+</section>
+
+<section class="rv-view" id="1C" data-decision="1">
+  <p class="rv-lede"><b>1C Pause to see it</b> · what PR #29 ships: hidden shows the pause glyph; pausing shows the time · done</p>
+  <div class="rv-states"><button data-state="hidden">Hidden</button><button data-state="paused">Paused</button></div>
+  <div class="rv-state on" data-state="hidden">{{1C}}</div>
+  <div class="rv-state" data-state="paused">{{1C_paused}}</div>
+</section>
+
+<section class="rv-view" id="2A" data-decision="2">
+  <p class="rv-lede"><b>2A Minutes, plain text</b> · grey "12 min", no pill; tap still pauses · ¼ day</p>
+  <div class="rv-state on" data-state="shown">{{2A}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>Under a minute: "0 min". Over an hour: "1 h 12".</li>
+    <li>Paused and solved show seconds (▶ 12:41, ✓ 41:07), as now.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2B" data-decision="2">
+  <p class="rv-lede"><b>2B Seconds, plain text</b> · grey "12:41", no pill; tap still pauses · ¼ day</p>
+  <div class="rv-state on" data-state="shown">{{2B}}</div>
+</section>
+
+<section class="rv-view" id="2C" data-decision="2">
+  <p class="rv-lede"><b>2C Pill, as now</b> · no change · 0</p>
+  <div class="rv-state on" data-state="shown">{{2C}}</div>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, pasted unedited. The plain clock is the kit's existing .timer (ink-2, 15 px); the clock icon is drawn in ink-2. No new tokens.</p></details>
+  <details><summary>Contrast (WCAG AA), both themes</summary><p class="rv-notes">Plain clock and clock icon: ink-2 on bg, 6.4 light / 8.1 dark, pass. Pill and paused chip unchanged.</p></details>
+  <details><summary>For engineering</summary><p class="rv-notes">The UI polish branch (ui-hillclimb) is rebuilding this chip with its icon set and 44 px targets; build on that once it lands, and use its clock icon. The peek is screen state only, never saved. The clock in a shared room is the room's; hiding it is per device. The Settings row "Show the clock" and the ⋯ menu row stay as they are.</p></details>
+</section>
+</main>

@@ -81,6 +81,8 @@ interface Props {
   readonly onTipsSeen: () => void
   /** Turn the pairs-and-triples lens on or off (a device setting). */
   readonly onPairs: (on: boolean) => void
+  /** Show or hide the running clock (a device setting; pausing and the solved time still show it). */
+  readonly onShowClock: (on: boolean) => void
 }
 
 const PING_MS = 2000
@@ -91,7 +93,7 @@ const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | "route" | undefined
 
 export function SolveScreen(props: Props) {
-  const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onShareRoutes, onOpenSettings, onName, queueFeedback, onTipsSeen, onPairs } = props
+  const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onShareRoutes, onOpenSettings, onName, queueFeedback, onTipsSeen, onPairs, onShowClock } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
@@ -679,7 +681,10 @@ export function SolveScreen(props: Props) {
           { label: "See the story", onPress: openStory },
           { label: "Share", onPress: () => setSheet("share") },
         ]
-      : [{ label: "Share where you are", onPress: () => setSheet("share"), disabled: paused }]),
+      : [
+          { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
+          { label: settings.showClock ? "Hide the clock" : "Show the clock", onPress: () => onShowClock(!settings.showClock) },
+        ]),
     { label: "Open the original puzzle ↗", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
     { label: "Leave the room", confirm: "Tap again to leave", onPress: leaveRoom, hidden: !invite },
     { label: "Start over…", confirm: "Tap again to clear your work", onPress: startOver },
@@ -729,7 +734,7 @@ export function SolveScreen(props: Props) {
             disabled={solved || !started}
             style={[s.timer, paused && { backgroundColor: theme.ink, borderColor: theme.ink }]}
             accessibilityRole="button"
-            accessibilityLabel={solved ? `Solved in ${formatClock(elapsed)}` : paused ? `Resume, ${formatClock(elapsed)}` : `Pause, ${formatClock(elapsed)}`}
+            accessibilityLabel={solved ? `Solved in ${formatClock(elapsed)}` : paused ? `Resume, ${formatClock(elapsed)}` : settings.showClock ? `Pause, ${formatClock(elapsed)}` : "Pause"}
           >
             <Text style={[s.timerText, !started && { color: theme.ink3 }, paused && { color: theme.bg }, solved && { color: theme.me, fontWeight: "700" }]}>{clockLabel}</Text>
           </Pressable>
