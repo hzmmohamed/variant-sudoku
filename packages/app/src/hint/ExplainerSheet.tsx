@@ -22,11 +22,13 @@ import {
   type TechniqueId,
 } from "@variant-sudoku/core"
 import { Canvas } from "@shopify/react-native-skia"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Pressable, Text, useWindowDimensions, View } from "react-native"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { type BoardHint, BoardLayers, useBoardFonts } from "../Board"
 import { font, radius, space, type Theme } from "../theme"
 import { Button } from "../ui/kit"
+import { dur, ease } from "../ui/motion"
 import { Sheet } from "../ui/Sheet"
 import { VideoLink } from "./VideoLink"
 
@@ -81,11 +83,25 @@ function Worked({ ex, technique, theme, onTry }: { ex: Explainer; technique: Tec
   const placed = step >= 2 ? answer?.placements : undefined
   // the primary action follows the flow: Play / Next while there's more to see, then Try one
   const seen = step === 2
+  // each step's copy fades in (opacity only, so nothing moves; quicker with reduced motion); the line stays
+  // mounted, so its live region still announces the new step
+  const reduced = useReducedMotion()
+  const copy = useSharedValue(1)
+  const shownStep = useRef(step)
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    copy.value = 0
+    copy.value = withTiming(1, { duration: reduced ? dur.fast : dur.base, easing: ease.out })
+  }, [step, copy, reduced])
+  const copyStyle = useAnimatedStyle(() => ({ opacity: copy.value }))
   return (
     <View style={{ gap: space.md, paddingBottom: space.sm }}>
       <Text style={lead(theme)}>{ex.body}</Text>
       <MiniBoard example={ex.example} hint={hint} placed={placed} theme={theme} />
-      <Status theme={theme} tone="say" text={step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]!} />
+      <Animated.View style={copyStyle}>
+        <Status theme={theme} tone="say" text={step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]!} />
+      </Animated.View>
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button
           theme={theme}
