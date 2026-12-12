@@ -105,6 +105,10 @@ export class Rooms {
       case "Presence":
         this.broadcast(room, member, { _tag: "Presence", actor: me.actor, selection: msg.selection, ping: msg.ping })
         break
+      case "Hint":
+        // Shared view state (design/hints 10A): relayed, never logged.
+        this.broadcast(room, member, { _tag: "Hint", actor: me.actor, hint: msg.hint })
+        break
       case "Bye":
         this.leave(member, msg.away ? "away" : "left")
         break

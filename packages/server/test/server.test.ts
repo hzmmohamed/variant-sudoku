@@ -76,6 +76,12 @@ describe("room server", () => {
     a.send({ _tag: "Presence", selection: [10, 11], ping: 11 })
     assert.deepStrictEqual(await b.next("Presence"), { _tag: "Presence", actor: "alice", selection: [10, 11], ping: 11 })
 
+    const hint = { asker: "alice", spots: [], rung: 0, watch: [1, 2], key: "x" }
+    a.send({ _tag: "Hint", hint })
+    assert.deepStrictEqual(await b.next("Hint"), { _tag: "Hint", actor: "alice", hint })
+    b.send({ _tag: "Hint", hint: null })
+    assert.deepStrictEqual(await a.next("Hint"), { _tag: "Hint", actor: "bob", hint: null })
+
     a.send({ _tag: "Signal", to: "bob", data: { type: "offer", sdp: "x" } })
     assert.deepStrictEqual(await b.next("Signal"), { _tag: "Signal", from: "alice", data: { type: "offer", sdp: "x" } })
 

@@ -165,6 +165,10 @@ export const handleMessage = async (deps: RoomDeps, conn: Conn, text: string): P
     case "Presence":
       broadcast(deps, conn, { _tag: "Presence", actor: me.actor, selection: msg.selection, ping: msg.ping })
       break
+    case "Hint":
+      // Shared view state (design/hints 10A): relayed, never logged.
+      broadcast(deps, conn, { _tag: "Hint", actor: me.actor, hint: msg.hint })
+      break
     case "Bye":
       gone(deps, conn, msg.away ? "away" : "left")
       break
