@@ -1,28 +1,35 @@
 /**
  * Tools under the board (decisions 1A / 2A, design/ux-audit items 2 and 10).
  *
- * - Mode bar: icon tabs, the active one wider and named (design/solve-layout
- *   2A); the active segment slides and grows (180 ms).
+ * - One row: the mode bar (five equal icon tabs; the active one an outlined
+ *   pill that slides, 180 ms; its name shows above the bar for a moment on
+ *   change) and the aids, one segmented control: ABC, the lens, the bulb.
+ *   Every tab stays >= 42 px wide; below 380 pt ABC moves to the ⋯ menu.
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
  * - Keys scale to 0.96 on press; optional haptic tick on digit entry.
  * - A digit placed in every row (all `size` cells) dims its key.
  * - Hold Undo to repeat (120 ms after a 400 ms delay).
- * - Letters (design/letters): the ABC key swaps 1–9 for A–I on the digit,
- *   corner and centre pads. Holding a letter key selects its cells and turns
- *   the pad into "A is …": a digit there replaces every A.
+ * - Letters (design/letters): ABC swaps 1–9 for A–I on the digit, corner and
+ *   centre pads (it rests, dimmed, in colour and pen). Holding a letter key
+ *   selects its cells and turns the pad into "A =": a digit there replaces
+ *   every A.
+ * - Pad, hint panel, letters and "A =" swap with one short cross-fade
+ *   (ui/motion), only ever on the player's own tap.
  */
 import * as Haptics from "expo-haptics"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { letterKeys } from "@variant-sudoku/core"
 import { Platform, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native"
-import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { Swatch } from "./patterns"
-import { font, radius, type Theme } from "./theme"
+import { font, radius, space, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
 import type { IconName } from "./ui/icons"
+import { labelText } from "./ui/kit"
 import { ModeIcon } from "./ui/ModeIcon"
+import { dur, ease, fadeIn, fadeOut, riseIn } from "./ui/motion"
 import type { Mode, Solve } from "./useSolve"
 
 const MODES: ReadonlyArray<readonly [Mode, string]> = [
@@ -33,13 +40,17 @@ const MODES: ReadonlyArray<readonly [Mode, string]> = [
   ["pen", "Pen"],
 ]
 const GAP = 6
-/** Mode bar height (and the lens key beside it): 52, or 56 beside the tallest keys. */
+/** Mode bar height (and the aids beside it): 52, or 56 beside the tallest keys. */
 export const MODE_H = 52
 export const MODE_H_TALL = 56
 /** Gap between the mode bar and the pad. */
 export const MODE_GAP = 10
+/** One segment of the aids control (ABC, lens, bulb). */
+const AID_W = 44
 
 export const padHeight = (keyH: number) => 3 * keyH + 2 * GAP
+/** A key's glyph: the one size formula on the pads (digits, letters, "A ="). */
+const glyph = (keyH: number) => ({ fontSize: Math.min(28, Math.round(keyH * 0.45)) })
 
 interface ToolsProps {
   readonly solve: Solve
@@ -50,6 +61,8 @@ interface ToolsProps {
   readonly haptics: boolean
   /** Show each colour's pattern on its key (Settings → Patterns on colours). */
   readonly patterns?: boolean
+  /** The ABC key in the row (false on small phones: it lives in the ⋯ menu there). */
+  readonly letterKey?: boolean
   /** The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs, not a mode. */
   readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
   /**
@@ -70,159 +83,173 @@ interface ToolsProps {
   readonly onMode?: () => void
 }
 
-/** The pad / panel flip: a short cross-fade, only ever on the player's own tap. */
-const FLIP_IN = FadeIn.duration(140)
-const FLIP_OUT = FadeOut.duration(100)
-
-export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, lens, bulb, panel, onMode }: ToolsProps) {
+export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, letterKey = true, lens, bulb, panel, onMode }: ToolsProps) {
   const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const
-  // The pad fades back in only after the player flipped it away, never on first show.
-  const flipped = useRef(false)
-  if (panel) flipped.current = true
+  const reduced = useReducedMotion()
+  // What the pad shows; every swap is the same short cross-fade, never on first show.
+  const face = panel ? "panel" : solve.mode === "colour" ? "colour" : solve.mode === "pen" ? "pen" : solve.resolving !== null ? "resolve" : solve.letters ? "letters" : "digits"
+  const first = useRef(face)
+  const swapped = useRef(false)
+  if (face !== first.current) swapped.current = true
+  const letterUsable = solve.mode !== "colour" && solve.mode !== "pen"
+  const aids: Array<Aid> = [
+    ...(letterKey
+      ? [{ key: "abc", text: "ABC", on: solve.letters, disabled: !letterUsable, role: "switch" as const, label: "Letters instead of digits", onPress: () => solve.setLetters(!solve.letters) }]
+      : []),
+    ...(lens ? [{ key: "lens", icon: "lens" as const, on: lens.on, role: "switch" as const, label: "Highlight pairs and triples", onPress: lens.onToggle }] : []),
+    ...(bulb ? [{ key: "bulb", icon: "bulb" as const, on: bulb.on, dot: bulb.dot, glow: bulb.glow, role: "button" as const, label: bulb.label, onPress: bulb.onPress }] : []),
+  ]
   return (
     <View style={{ gap: MODE_GAP }}>
       <View style={{ flexDirection: "row", gap: GAP }}>
         <View style={{ flex: 1 }}>
-          <ModeBar solve={solve} theme={theme} height={modeH} onMode={onMode} />
+          <ModeBar solve={solve} theme={theme} height={modeH} onMode={onMode} reduced={reduced} />
         </View>
-        <LetterKey theme={theme} on={solve.letters} onToggle={() => solve.setLetters(!solve.letters)} size={modeH} />
-        {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} size={modeH} />}
-        {bulb && <BulbKey theme={theme} {...bulb} size={modeH} />}
+        {aids.length > 0 && <Aids theme={theme} aids={aids} height={modeH} />}
       </View>
       <View style={{ height: padHeight(keyH) }}>
-        {panel ? (
-          <Animated.View key="panel" entering={FLIP_IN} exiting={FLIP_OUT} style={fill}>
-            {panel}
-          </Animated.View>
-        ) : (
-          <Animated.View key="pad" entering={flipped.current ? FLIP_IN : undefined} exiting={FLIP_OUT} style={fill}>
-            {solve.mode === "colour" ? (
-              <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
-            ) : solve.mode === "pen" ? (
-              <PenPad solve={solve} theme={theme} keyH={keyH} />
-            ) : (
-              <DigitPad solve={solve} theme={theme} keyH={keyH} haptics={haptics} />
-            )}
-          </Animated.View>
-        )}
+        <Animated.View key={face} entering={swapped.current ? fadeIn(reduced, dur.fast) : undefined} exiting={fadeOut(reduced, 100)} style={fill}>
+          {panel ? (
+            panel
+          ) : solve.mode === "colour" ? (
+            <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
+          ) : solve.mode === "pen" ? (
+            <PenPad solve={solve} theme={theme} keyH={keyH} />
+          ) : (
+            <DigitPad solve={solve} theme={theme} keyH={keyH} haptics={haptics} />
+          )}
+        </Animated.View>
       </View>
     </View>
   )
 }
 
-const ACTIVE = 1.7 // the active tab's width, in shares of an idle tab (2A)
-const SLIDE = { duration: 180, easing: Easing.out(Easing.cubic) }
+const SLIDE = { duration: 180, easing: ease.out }
+/** How long a new mode's name stays above the bar. */
+const NAME_MS = 1200
+const NAME_W = 80
 
-/** Icon tabs; the active one is wider and adds its name (design/solve-layout 2A). */
-function ModeBar({ solve, theme, height, onMode }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined }) {
+/**
+ * Five equal icon tabs (design/solve-layout 2A, revised: no tab grows, so no
+ * name is ever cut off). The active one is an outlined pill that slides; on a
+ * change its name shows above it for a moment.
+ */
+function ModeBar({ solve, theme, height, onMode, reduced }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined; reduced: boolean }) {
   const s = styles(theme)
   const [w, setW] = useState(0)
   const index = MODES.findIndex(([m]) => m === solve.mode)
-  const unit = (w - 8) / (MODES.length - 1 + ACTIVE)
+  const unit = (w - 8) / MODES.length
   const x = useSharedValue(0)
-  const width = useSharedValue(0)
   useEffect(() => {
-    x.value = withTiming(index * unit, SLIDE)
-    width.value = withTiming(ACTIVE * unit, SLIDE)
-  }, [index, unit, x, width])
-  const slide = useAnimatedStyle(() => ({ width: width.value, transform: [{ translateX: x.value }] }))
+    x.value = reduced ? index * unit : withTiming(index * unit, SLIDE)
+  }, [index, unit, x, reduced])
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
+  const [named, setNamed] = useState<number | undefined>()
+  const last = useRef(index)
+  useEffect(() => {
+    if (index === last.current) return
+    last.current = index
+    setNamed(index)
+    const t = setTimeout(() => setNamed(undefined), NAME_MS)
+    return () => clearTimeout(t)
+  }, [index])
   return (
     <View style={[s.modebar, { height }]} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
-      {w > 0 && <Animated.View style={[s.modeOn, slide]} />}
+      {w > 0 && <Animated.View style={[s.modeOn, { width: unit }, slide]} />}
       {MODES.map(([mode, label]) => (
-        <ModeTab key={mode} mode={mode} label={label} on={solve.mode === mode} theme={theme} onPress={() => (solve.setMode(mode), onMode?.())} />
+        <Pressable
+          key={mode}
+          onPress={() => (solve.setMode(mode), onMode?.())}
+          hitSlop={{ top: 4, bottom: 4 }}
+          style={s.mode}
+          accessibilityRole="tab"
+          accessibilityLabel={label}
+          accessibilityState={{ selected: solve.mode === mode }}
+        >
+          <ModeIcon mode={mode} color={solve.mode === mode ? theme.ink : theme.ink2} theme={theme} />
+        </Pressable>
       ))}
-    </View>
-  )
-}
-
-function ModeTab({ mode, label, on, theme, onPress }: { mode: Mode; label: string; on: boolean; theme: Theme; onPress: () => void }) {
-  const s = styles(theme)
-  const grow = useSharedValue(on ? ACTIVE : 1)
-  useEffect(() => {
-    grow.value = withTiming(on ? ACTIVE : 1, SLIDE)
-  }, [on, grow])
-  const flex = useAnimatedStyle(() => ({ flex: grow.value }))
-  const color = on ? theme.ink : theme.ink2
-  return (
-    <Animated.View style={flex}>
-      <Pressable onPress={onPress} style={s.mode} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}>
-        <ModeIcon mode={mode} color={color} theme={theme} />
-        {on && (
-          <Text style={[s.modeText, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-            {label}
-          </Text>
-        )}
-      </Pressable>
-    </Animated.View>
-  )
-}
-
-/** Two capsules: the pairs-and-triples lens. Filled with ink while on. */
-function LensKey({ theme, on, onToggle, size }: { theme: Theme; on: boolean; onToggle: () => void; size: number }) {
-  const fg = on ? theme.bg : theme.ink
-  return (
-    <Pressable
-      onPress={onToggle}
-      style={({ pressed }) => [
-        { width: 44, height: size, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.lineStrong },
-        pressed && { transform: [{ scale: 0.96 }] },
-      ]}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
-      accessibilityLabel="Highlight pairs and triples"
-    >
-      <Icon name="lens" color={fg} size={24} />
-    </Pressable>
-  )
-}
-
-/** A light bulb: the hint panel. Filled with ink while the panel is up; a partner-coloured dot when a partner asked; a hint-coloured ring after a long stuck stretch. */
-function BulbKey({ theme, on, dot, glow = false, label, onPress, size }: { theme: Theme; on: boolean; dot: boolean; glow?: boolean; label: string; onPress: () => void; size: number }) {
-  const fg = on ? theme.bg : theme.ink
-  return (
-    <View style={{ width: 44, height: size }}>
-      {glow && !on && (
-        <View
+      {named !== undefined && w > 0 && (
+        <Animated.View
+          key={named}
+          entering={riseIn(reduced, 4)}
+          exiting={fadeOut(reduced)}
           pointerEvents="none"
-          style={{ position: "absolute", top: -4, left: -4, right: -4, bottom: -4, borderRadius: 15, borderWidth: 2.5, borderColor: theme.hint }}
-        />
+          importantForAccessibility="no-hide-descendants"
+          style={[s.modeName, { left: Math.max(0, Math.min(w - NAME_W, 4 + (named + 0.5) * unit - NAME_W / 2)), bottom: height + space.xs }]}
+        >
+          <Text style={s.modeNameText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            {MODES[named]![1]}
+          </Text>
+        </Animated.View>
       )}
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        { width: 44, height: size, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.lineStrong },
-        pressed && { transform: [{ scale: 0.96 }] },
-      ]}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: on }}
-      accessibilityLabel={label}
-    >
-      <Icon name="bulb" color={fg} size={24} />
-      {dot && <View style={{ position: "absolute", top: 5, right: 6, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: on ? theme.ink : theme.surface }} />}
-    </Pressable>
     </View>
   )
 }
 
-/** "ABC": the pad writes letter placeholders instead of digits. Filled with ink while on. */
-function LetterKey({ theme, on, onToggle, size }: { theme: Theme; on: boolean; onToggle: () => void; size: number }) {
+interface Aid {
+  readonly key: string
+  readonly label: string
+  readonly role: "switch" | "button"
+  readonly on: boolean
+  readonly onPress: () => void
+  readonly icon?: IconName
+  readonly text?: string
+  readonly dot?: boolean
+  /** The stuck glow: a quiet hint-coloured ring round this segment, drawn outside the control so nothing moves. */
+  readonly glow?: boolean
+  readonly disabled?: boolean
+}
+
+/**
+ * The aids, one bordered control (radius.md, lineStrong, hairline dividers):
+ * ABC, the pairs-and-triples lens, the hint bulb. A segment fills with ink
+ * while on; the bulb carries a partner-coloured dot when a partner asked.
+ */
+function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>; height: number }) {
   return (
-    <Pressable
-      onPress={onToggle}
-      style={({ pressed }) => [
-        { width: 44, height: size, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.lineStrong },
-        pressed && { transform: [{ scale: 0.96 }] },
-      ]}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
-      accessibilityLabel="Letters instead of digits"
-    >
-      <Text style={{ fontSize: 13, fontWeight: "700", letterSpacing: 0.5, color: on ? theme.bg : theme.ink }}>ABC</Text>
-    </Pressable>
+    <View>
+    {aids.map((a, i) =>
+      a.glow && !a.on ? (
+        <View
+          key={`glow-${a.key}`}
+          pointerEvents="none"
+          style={{ position: "absolute", top: -4, bottom: -4, left: i * AID_W - 3, width: AID_W + 9, borderRadius: radius.md + 4, borderWidth: 2.5, borderColor: theme.hint }}
+        />
+      ) : null,
+    )}
+    <View style={{ flexDirection: "row", height, borderRadius: radius.md, borderWidth: 1, borderColor: theme.lineStrong, backgroundColor: theme.surface, overflow: "hidden" }}>
+      {aids.map((a, i) => {
+        const fg = a.on ? theme.bg : theme.ink
+        return (
+          <Pressable
+            key={a.key}
+            onPress={a.onPress}
+            disabled={a.disabled}
+            style={({ pressed }) => [
+              { width: AID_W, alignItems: "center", justifyContent: "center" },
+              i > 0 && { borderLeftWidth: 1, borderLeftColor: a.on || aids[i - 1]!.on ? theme.ink : theme.line },
+              a.on ? { backgroundColor: theme.ink } : pressed && { backgroundColor: theme.surface2 },
+              pressed && a.on && { opacity: 0.86 },
+              a.disabled && { opacity: 0.4 },
+            ]}
+            accessibilityRole={a.role}
+            accessibilityState={a.role === "switch" ? { checked: a.on, disabled: !!a.disabled } : { expanded: a.on }}
+            accessibilityLabel={a.label}
+          >
+            {a.icon ? (
+              <Icon name={a.icon} color={fg} size={24} />
+            ) : (
+              <Text style={{ ...labelText(theme), fontWeight: "700", color: fg }} maxFontSizeMultiplier={1.15}>
+                {a.text}
+              </Text>
+            )}
+            {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
+          </Pressable>
+        )
+      })}
+    </View>
+    </View>
   )
 }
 
@@ -307,7 +334,7 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
                 accessibilityLabel={letters ? `Letter ${d}` : `Digit ${d}${done ? ", all placed" : ""}`}
                 accessibilityHint={letters ? "Hold to set which digit it is" : undefined}
               >
-                <Text style={[s.keyText, { fontSize: Math.min(28, keyH * 0.45) }, done && { color: theme.ink3, textDecorationLine: "underline" }]} maxFontSizeMultiplier={1.3}>
+                <Text style={[s.keyText, glyph(keyH), done && { color: theme.ink3, textDecorationLine: "underline" }]} maxFontSizeMultiplier={1.3}>
                   {d}
                 </Text>
               </Key>
@@ -322,40 +349,66 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
   )
 }
 
-/** "A is …": pick the digit every A becomes (design/letters). */
+/**
+ * "A =": pick the digit every A becomes (design/letters). The digits keep
+ * their places; the last column is one card over two rows (the letter in an
+ * outlined badge, "=", and what a tap does) above Cancel. The A cells stay
+ * selected on the board.
+ */
 function ResolvePad({ solve, theme, keyH, size }: { solve: Solve; theme: Theme; keyH: number; size: number }) {
   const s = styles(theme)
   const letter = solve.resolving ?? ""
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
-  const rows = [0, 1, 2].map((r) => digits.slice(r * 3, r * 3 + 3).map((d, i) => (r * 3 + i < size ? d : "")))
+  // Column-major, so the card can span two rows of the last column.
+  const cols = [0, 1, 2].map((c) => [0, 1, 2].map((r) => (r * 3 + c < size ? digits[r * 3 + c]! : "")))
   return (
-    <View style={{ gap: GAP }}>
-      {rows.map((row, r) => (
-        <View key={r} style={{ flexDirection: "row", gap: GAP, height: keyH }}>
-          {row.map((d, i) =>
+    <View style={{ flexDirection: "row", gap: GAP }}>
+      {cols.map((col, c) => (
+        <View key={c} style={{ flex: 1, gap: GAP }}>
+          {col.map((d, r) =>
             d ? (
-              <Key key={d} onPress={() => solve.resolveLetter(d)} style={({ pressed }: { pressed: boolean }) => [s.key, pressed && s.keyPressed]} accessibilityLabel={`${letter} is ${d}`}>
-                <Text style={[s.keyText, { fontSize: Math.min(26, keyH * 0.45) }]}>{d}</Text>
-              </Key>
+              <View key={d} style={{ height: keyH }}>
+                <Key onPress={() => solve.resolveLetter(d)} style={({ pressed }: { pressed: boolean }) => [s.key, pressed && s.keyPressed]} accessibilityLabel={`${letter} is ${d}`}>
+                  <Text style={[s.keyText, glyph(keyH)]} maxFontSizeMultiplier={1.3}>
+                    {d}
+                  </Text>
+                </Key>
+              </View>
             ) : (
-              <View key={`b${i}`} style={{ flex: 1 }} />
+              <View key={`b${r}`} style={{ height: keyH }} />
             ),
-          )}
-          {r === 0 ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }} accessibilityRole="header">
-              <Text style={[s.keyText, { fontSize: Math.min(22, keyH * 0.38) }]}>{letter} is</Text>
-            </View>
-          ) : r === 1 ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ ...font.caption, color: theme.ink3, textAlign: "center" }}>replaces every {letter}</Text>
-            </View>
-          ) : (
-            <Key onPress={solve.cancelResolve} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, pressed && s.keyPressed]} accessibilityLabel="Cancel">
-              <Text style={[s.keyFnText, { fontSize: 15 }]}>Cancel</Text>
-            </Key>
           )}
         </View>
       ))}
+      <View style={{ flex: 1, gap: GAP }}>
+        <View
+          style={{ height: 2 * keyH + GAP, borderRadius: radius.md, backgroundColor: theme.surface2, alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.sm }}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={`${letter} is which digit? Every ${letter} becomes the digit you tap.`}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+            <View style={{ width: 36, height: 36, borderRadius: radius.sm, borderWidth: 1.5, borderColor: theme.ink, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ ...font.title, color: theme.ink }} maxFontSizeMultiplier={1.15}>
+                {letter}
+              </Text>
+            </View>
+            <Text style={{ ...font.title, color: theme.ink }} maxFontSizeMultiplier={1.15}>
+              =
+            </Text>
+          </View>
+          {keyH >= 60 && (
+            <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }} numberOfLines={4} maxFontSizeMultiplier={1.15}>
+              Every {letter} becomes the digit you tap.
+            </Text>
+          )}
+        </View>
+        <View style={{ height: keyH }}>
+          <Key onPress={solve.cancelResolve} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, pressed && s.keyPressed]} accessibilityLabel="Cancel">
+            <Text style={s.keyFnText}>Cancel</Text>
+          </Key>
+        </View>
+      </View>
     </View>
   )
 }
@@ -368,7 +421,7 @@ function PenPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: numb
   return (
     <View style={{ gap: GAP }}>
       <View style={{ height: keyH, justifyContent: "center" }}>
-        <Text style={{ fontSize: 13, lineHeight: 18, color: theme.ink3, textAlign: "center" }}>Drag on the board to draw. Tap a line to erase it.</Text>
+        <Text style={{ ...font.footnote, color: theme.ink3, textAlign: "center" }}>Drag on the board to draw. Tap a line to erase it.</Text>
       </View>
       <View style={{ flexDirection: "row", gap: GAP, height: keyH }}>
         <Key {...undo} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, s.keyRow, pressed && s.keyPressed]} accessibilityLabel="Undo">
@@ -438,16 +491,18 @@ const styles = (t: Theme) =>
     modebar: { flexDirection: "row", padding: 4, height: MODE_H, backgroundColor: t.surface2, borderRadius: radius.md },
     // ink2 outline: the active segment must stand out at ≥ 3:1 (WCAG 1.4.11); line on surface2 is ~1.2:1
     modeOn: { position: "absolute", left: 4, top: 4, bottom: 4, backgroundColor: t.surface, borderRadius: radius.sm, borderWidth: 1.5, borderColor: t.ink2 },
-    mode: { flex: 1, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-    modeText: { fontSize: 13, fontWeight: "600", color: t.ink2 },
+    mode: { flex: 1, alignItems: "center", justifyContent: "center" },
+    // the new mode's name, for a moment: a small ink label over the bar (the snackbar's look)
+    modeName: { position: "absolute", width: NAME_W, alignItems: "center" },
+    modeNameText: { ...font.caption, fontWeight: "600", color: t.bg, backgroundColor: t.ink, borderRadius: radius.sm, overflow: "hidden", paddingHorizontal: space.sm, paddingVertical: 2 },
     key: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: radius.md },
     keyPressed: { backgroundColor: t.surface2, borderColor: t.ink3 },
     keyText: { fontWeight: "500", color: t.ink },
     keyFn: { backgroundColor: t.surface2 },
     keyRow: { flexDirection: "row", gap: 8 },
-    keyFnText: { fontSize: 15, fontWeight: "600", color: t.ink },
+    keyFnText: { ...font.body, fontWeight: "600", color: t.ink },
     chip: { height: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, flexDirection: "row", alignItems: "center", gap: 6 },
     chipOn: { backgroundColor: t.ink, borderColor: t.ink },
-    chipText: { fontSize: 13, fontWeight: "500", color: t.ink2 },
+    chipText: { ...font.footnote, fontWeight: "500", color: t.ink2 },
     chipSwatch: { width: 16, height: 16, borderRadius: radius.xs },
   })

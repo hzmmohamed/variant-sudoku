@@ -27,7 +27,7 @@
  *   a dashed outline, a two-finger tap pings a cell, their digits flash (4A), and a
  *   P2P call runs alongside.
  */
-import { type CellIndex, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
+import { type CellIndex, checkMistakes, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
@@ -386,9 +386,9 @@ export function SolveScreen(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSolved])
   const arc = useMemo(() => (solved ? solveArc(initial.puzzle, solve.history()) : undefined), [solved, initial.puzzle, solve])
+  const units = useMemo(() => houses(initial.puzzle), [initial.puzzle])
 
   // --- pairs and triples lens (design/hints 1A/2A): local to this device -------------------
-  const units = useMemo(() => houses(initial.puzzle), [initial.puzzle])
   const lensOn = !!settings.pairs && !solved
   const subsets = useMemo(() => (lensOn ? markSubsets(initial.puzzle, solve.view, units) : []), [lensOn, initial.puzzle, solve.view, units])
   const subsetsRef = useRef(subsets)
@@ -555,7 +555,8 @@ export function SolveScreen(props: Props) {
   })
   const openStory = () => onStory({ ...savedRef.current, events: solve.history() })
 
-  // --- the route, offered to the puzzle's map once the panel is up (design/solve-paths 3A) ---
+  // --- the route (design/solve-paths 3A): the solved moment lands first; the panel then offers
+  // "Add your route", which opens the sheet. Never for a board with conflicts. ---
   const routeTarget = pathsServer({ ...savedRef.current, ...(invite ? { invite } : {}) }, settings.server)
   const mine = useMemo(
     () => (solved ? mineOf({ ...savedRef.current, ...(invite ? { invite } : {}), events: solve.history() }, settings.actor) : undefined),
@@ -563,20 +564,23 @@ export function SolveScreen(props: Props) {
     [solved, invite, settings.actor],
   )
   const [addingRoute, setAddingRoute] = useState(false)
+  const [routeShared, setRouteShared] = useState(!!initial.routeShared)
+  const clean = useMemo(() => (solved ? checkMistakes(initial.puzzle, solve.view, units).length === 0 : false), [solved, initial.puzzle, solve.view, units])
+  const routeOffer = !!mine && !!routeTarget && !routeShared && clean && mine.summary.route.length > 0
   const addRoute = useCallback(async (): Promise<boolean> => {
     if (!mine || !routeTarget) return false
     try {
       await postRoute(routeTarget, mine)
       persist({ routeShared: true })
+      setRouteShared(true)
       return true
     } catch {
       return false
     }
   }, [mine, routeTarget, persist])
+  // "Always add my routes": added quietly once the panel is up; nothing opens over it.
   useEffect(() => {
-    if (!justSolved || !panelShown || !mine || !routeTarget || savedRef.current.routeShared || mine.summary.route.length === 0) return
-    if (settings.shareRoutes) void addRoute()
-    else setSheet("route")
+    if (justSolved && panelShown && routeOffer && settings.shareRoutes) void addRoute()
     // once, when the Solved panel appears after the solved moment
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSolved, panelShown])
@@ -669,6 +673,7 @@ export function SolveScreen(props: Props) {
       onStory={openStory}
       onShare={() => setSheet("share")}
       onBack={onBack}
+      {...(routeOffer && !settings.shareRoutes ? { onRoute: () => setSheet("route") } : {})}
     />
   ) : (
     <Animated.View exiting={fadeOut(reduced)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
@@ -679,6 +684,7 @@ export function SolveScreen(props: Props) {
         modeH={modeH}
         haptics={settings.haptics}
         patterns={settings.colourPatterns ?? false}
+        letterKey={!compact}
         lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
         bulb={{
           on: hint.panel && !solved,
@@ -726,7 +732,9 @@ export function SolveScreen(props: Props) {
         ]
       : [
           { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
-          { label: settings.showClock ? "Hide the clock" : "Show the clock", onPress: () => onShowClock(!settings.showClock) },
+          // small phones: ABC leaves the tool row (every mode tab keeps >= 44 pt) and lives here
+          { label: "Letters instead of digits", toggle: solve.letters, onPress: () => solve.setLetters(!solve.letters), hidden: !compact },
+          { label: "Show the clock", toggle: settings.showClock, onPress: () => onShowClock(!settings.showClock) },
         ]),
     { label: "Open the original puzzle", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
     { label: "Leave the room", confirm: "Tap again to leave", onPress: leaveRoom, hidden: !invite },

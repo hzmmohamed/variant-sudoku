@@ -1,11 +1,11 @@
 /**
- * Asking to share a route, at the solved moment (design/solve-paths 3A):
+ * Asking to share a route, from the Solved panel (design/solve-paths 3A):
  * shows exactly what would be shared, with "always" for next time.
  */
 import type { Puzzle } from "@variant-sudoku/core"
 import { useState } from "react"
 import { Text, View } from "react-native"
-import { font, type Theme } from "../theme"
+import { font, space, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button, ToggleRow } from "../ui/kit"
 import { RouteStrip } from "./RouteGlyph"
@@ -27,12 +27,11 @@ export function RouteSheet({ open, theme, puzzle, route, together, adding, onAdd
       <Text style={{ ...font.body, color: theme.ink2 }}>
         Only the order you finished the boxes in is shared{together ? ", once for the whole room" : ""}. No names, times or digits.
       </Text>
-      <View style={{ alignItems: "center", marginVertical: 14 }}>
+      <View style={{ alignItems: "center", marginVertical: space.lg }}>
         <RouteStrip puzzle={puzzle} route={route} mine size={22} theme={theme} />
       </View>
-      <ToggleRow theme={theme} label="Always add my routes" value={always} onChange={setAlways} />
-      <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 4 }}>You can change this in Settings.</Text>
-      <View style={{ gap: 8, marginTop: 14 }}>
+      <ToggleRow theme={theme} label="Always add my routes" sub="You can change this in Settings." value={always} onChange={setAlways} />
+      <View style={{ gap: space.sm, marginTop: space.lg }}>
         <Button theme={theme} label={adding ? "Adding…" : "Add route and see the map"} disabled={adding} onPress={() => onAdd(always)} />
         <Button theme={theme} kind="text" label="Not now" onPress={onClose} height={44} />
       </View>

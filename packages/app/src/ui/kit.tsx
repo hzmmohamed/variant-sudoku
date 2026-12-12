@@ -150,10 +150,14 @@ export function Toggle({ theme, value, onChange, label }: { theme: Theme; value:
   )
 }
 
-export function ToggleRow({ theme, label, value, onChange }: { theme: Theme; label: string; value: boolean; onChange: (v: boolean) => void }) {
+/** A label with a switch; `sub` is a footnote under the label, above the row's divider. */
+export function ToggleRow({ theme, label, sub, value, onChange }: { theme: Theme; label: string; sub?: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
     <Pressable onPress={() => onChange(!value)} accessible={false} style={[styles.row, { borderColor: theme.line }]}>
-      <Text style={{ flex: 1, ...font.bodyL, fontWeight: "500", color: theme.ink }}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={{ ...font.bodyL, fontWeight: "500", color: theme.ink }}>{label}</Text>
+        {sub && <Text style={{ ...font.footnote, color: theme.ink2, marginTop: 2 }}>{sub}</Text>}
+      </View>
       <Toggle theme={theme} label={label} value={value} onChange={onChange} />
     </Pressable>
   )
@@ -243,7 +247,7 @@ export function IconButton({
 }
 
 /** One label style for every group and field: 12/600, uppercase, tracked. */
-const labelText = (theme: Theme) => ({ ...font.caption, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, textTransform: "uppercase" }) as const
+export const labelText = (theme: Theme) => ({ ...font.caption, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, textTransform: "uppercase" }) as const
 
 export function SectionLabel({ theme, children }: { theme: Theme; children: string }) {
   return (
