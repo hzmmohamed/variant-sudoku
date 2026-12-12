@@ -381,6 +381,10 @@ export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
     add("partner", p.partner, bg, p[bg], "graphic")
   }
   add("me", p.me, "line", p.line, "graphic")
+  // Route map (design/solve-paths): others' edges and the mini grids' outlines
+  // on the page and on the node cards; a step's box filled ink or me on a card.
+  for (const bg of ["bg", "surface"] as const) add("ink3", p.ink3, bg, p[bg], "graphic")
+  add("ink", p.ink, "surface", p.surface, "graphic")
   return pairs
 }
 
