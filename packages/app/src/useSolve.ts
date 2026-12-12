@@ -17,6 +17,7 @@ import {
   makeClock,
   opsForDelete,
   opsForKey,
+  opsForResolveLetter,
   type PenStroke,
   type Puzzle,
   randomId,
@@ -79,8 +80,12 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
   const redo = useRef<Array<UndoEntry>>([])
   const [version, setVersion] = useState(0)
   const [selection, setSelection] = useState<ReadonlyArray<CellIndex>>([])
-  const [mode, setMode] = useState<Mode>("digit")
+  const [mode, setModeState] = useState<Mode>("digit")
   const [chain, setChain] = useState<Chain>(NO_CHAIN)
+  /** Letter placeholders (design/letters): the pad shows A–I instead of 1–9. Local to this device. */
+  const [letters, setLettersState] = useState(false)
+  /** The letter whose "A is …" pad is open, after a long-press on its key. */
+  const [resolving, setResolving] = useState<string | null>(null)
   const [flash, setFlash] = useState<ReadonlySet<CellIndex>>(new Set())
   const flashTimers = useRef(new Map<CellIndex, ReturnType<typeof setTimeout>>())
 
@@ -223,6 +228,37 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     [view, inputMode],
   )
 
+  const setMode = useCallback((m: Mode) => {
+    setModeState(m)
+    setResolving(null)
+  }, [])
+
+  const setLetters = useCallback((on: boolean) => {
+    setLettersState(on)
+    setResolving(null)
+  }, [])
+
+  /** Long-press a letter key: select every cell showing it and open "A is …". */
+  const startResolve = useCallback(
+    (letter: string) => {
+      setSelection(cellsWithDigit(view, letter))
+      setResolving(letter)
+    },
+    [view],
+  )
+
+  /** "A is 4": every A, value or mark, becomes 4, as one undoable step. */
+  const resolveLetter = useCallback(
+    (digit: string) => {
+      if (resolving === null) return
+      commit(opsForResolveLetter(state.view(), resolving, digit))
+      setResolving(null)
+      setSelection([])
+    },
+    [commit, state, resolving],
+  )
+  const cancelResolve = useCallback(() => setResolving(null), [])
+
   const history = useCallback(() => state.history(), [state])
 
   return {
@@ -240,6 +276,12 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     setChainNext,
     paintChain,
     swapChain,
+    letters,
+    setLetters,
+    resolving,
+    startResolve,
+    resolveLetter,
+    cancelResolve,
     pressKey,
     pressDelete,
     pressUndo,

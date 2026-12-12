@@ -9,10 +9,14 @@
  * - Keys scale to 0.96 on press; optional haptic tick on digit entry.
  * - A digit placed in every row (all `size` cells) dims its key.
  * - Hold Undo to repeat (120 ms after a 400 ms delay).
+ * - Letters (design/letters): the ABC key swaps 1–9 for A–I on the digit,
+ *   corner and centre pads. Holding a letter key selects its cells and turns
+ *   the pad into "A is …": a digit there replaces every A.
  */
 import * as Haptics from "expo-haptics"
 import { Canvas, Path } from "@shopify/react-native-skia"
 import { type ReactNode, useEffect, useRef, useState } from "react"
+import { letterKeys } from "@variant-sudoku/core"
 import { Platform, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native"
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
 import { Swatch } from "./patterns"
@@ -66,6 +70,7 @@ export function Tools({ solve, theme, keyH, haptics, patterns = false, lens, bul
         <View style={{ flex: 1 }}>
           <ModeBar solve={solve} theme={theme} onMode={onMode} />
         </View>
+        <LetterKey theme={theme} on={solve.letters} onToggle={() => solve.setLetters(!solve.letters)} />
         {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} />}
         {bulb && <BulbKey theme={theme} {...bulb} />}
       </View>
@@ -184,6 +189,25 @@ function BulbKey({ theme, on, dot, label, onPress }: { theme: Theme; on: boolean
   )
 }
 
+/** "ABC": the pad writes letter placeholders instead of digits. Filled with ink while on. */
+function LetterKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle: () => void }) {
+  return (
+    <Pressable
+      onPress={onToggle}
+      style={({ pressed }) => [
+        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
+        pressed && { transform: [{ scale: 0.96 }] },
+      ]}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel="Letters instead of digits"
+    >
+      <Text style={{ fontSize: 12.5, fontWeight: "700", letterSpacing: 0.5, color: on ? theme.bg : theme.ink }}>ABC</Text>
+    </Pressable>
+  )
+}
+
 /** A key that scales down a touch while pressed. */
 function Key({ style, children, ...rest }: PressableProps & { style?: object; children: React.ReactNode }) {
   const scale = useSharedValue(1)
@@ -235,6 +259,8 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
   const size = Math.min(9, Math.max(solve.puzzle.rows, solve.puzzle.cols))
   const undo = useRepeat(solve.pressUndo)
   const redo = useRepeat(solve.pressRedo)
+  if (solve.resolving !== null) return <ResolvePad solve={solve} theme={theme} keyH={keyH} size={size} />
+  const letters = solve.letters
   const counts = new Map<string, number>()
   for (const c of solve.view) if (c.value) counts.set(c.value, (counts.get(c.value) ?? 0) + 1)
   const fn = [
@@ -242,14 +268,15 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
     { label: "↷", a11y: "Redo", props: redo },
     { label: "⌫", a11y: "Delete", props: { onPress: solve.pressDelete } },
   ]
-  const rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]].map((r) => r.map((d) => (Number(d) <= size ? d : "")))
+  const glyphs = letters ? letterKeys(9) : ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  const rows = [0, 1, 2].map((r) => glyphs.slice(r * 3, r * 3 + 3).map((d, i) => (r * 3 + i < size ? d : "")))
   return (
     <View style={{ gap: GAP }}>
       {rows.map((row, r) => (
         <View key={r} style={{ flexDirection: "row", gap: GAP, height: keyH }}>
           {row.map((d, i) => {
             if (!d) return <View key={`b${i}`} style={{ flex: 1 }} />
-            const done = (counts.get(d) ?? 0) >= size
+            const done = !letters && (counts.get(d) ?? 0) >= size
             return (
               <Key
                 key={d}
@@ -257,9 +284,10 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
                   if (haptics && Platform.OS !== "web") void Haptics.selectionAsync()
                   solve.pressKey(d)
                 }}
-                onLongPress={() => solve.selectDigit(d)}
+                onLongPress={() => (letters ? solve.startResolve(d) : solve.selectDigit(d))}
                 style={({ pressed }: { pressed: boolean }) => [s.key, pressed && s.keyPressed]}
-                accessibilityLabel={`Digit ${d}${done ? ", all placed" : ""}`}
+                accessibilityLabel={letters ? `Letter ${d}` : `Digit ${d}${done ? ", all placed" : ""}`}
+                accessibilityHint={letters ? "Hold to set which digit it is" : undefined}
               >
                 <Text style={[s.keyText, { fontSize: Math.min(26, keyH * 0.45) }, done && { color: theme.ink3, textDecorationLine: "underline" }]}>{d}</Text>
               </Key>
@@ -268,6 +296,44 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
           <Key {...fn[r]!.props} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, pressed && s.keyPressed]} accessibilityLabel={fn[r]!.a11y}>
             <Text style={s.keyFnText}>{fn[r]!.label}</Text>
           </Key>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+/** "A is …": pick the digit every A becomes (design/letters). */
+function ResolvePad({ solve, theme, keyH, size }: { solve: Solve; theme: Theme; keyH: number; size: number }) {
+  const s = styles(theme)
+  const letter = solve.resolving ?? ""
+  const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  const rows = [0, 1, 2].map((r) => digits.slice(r * 3, r * 3 + 3).map((d, i) => (r * 3 + i < size ? d : "")))
+  return (
+    <View style={{ gap: GAP }}>
+      {rows.map((row, r) => (
+        <View key={r} style={{ flexDirection: "row", gap: GAP, height: keyH }}>
+          {row.map((d, i) =>
+            d ? (
+              <Key key={d} onPress={() => solve.resolveLetter(d)} style={({ pressed }: { pressed: boolean }) => [s.key, pressed && s.keyPressed]} accessibilityLabel={`${letter} is ${d}`}>
+                <Text style={[s.keyText, { fontSize: Math.min(26, keyH * 0.45) }]}>{d}</Text>
+              </Key>
+            ) : (
+              <View key={`b${i}`} style={{ flex: 1 }} />
+            ),
+          )}
+          {r === 0 ? (
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }} accessibilityRole="header">
+              <Text style={[s.keyText, { fontSize: Math.min(22, keyH * 0.38) }]}>{letter} is</Text>
+            </View>
+          ) : r === 1 ? (
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ fontSize: 11.5, lineHeight: 15, color: theme.ink3, textAlign: "center" }}>replaces every {letter}</Text>
+            </View>
+          ) : (
+            <Key onPress={solve.cancelResolve} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, pressed && s.keyPressed]} accessibilityLabel="Cancel">
+              <Text style={[s.keyFnText, { fontSize: 14 }]}>Cancel</Text>
+            </Key>
+          )}
         </View>
       ))}
     </View>

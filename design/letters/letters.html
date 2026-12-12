@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letter placeholders</title><link rel="stylesheet" href="../_kit/kit.css">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);margin:0;padding:16px}
+h1{font-size:20px} .wrap{display:flex;flex-wrap:wrap;gap:24px} figure{margin:0;max-width:300px} figcaption{color:var(--ink-2);font-size:13px;margin-top:8px}
+.phone{width:280px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;gap:6px} .modes{flex:1;display:flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:2px;font-size:12px;color:var(--ink-2)}
+.modes span{flex:1;display:grid;place-items:center;height:36px} .modes .on{flex:1.7;background:var(--surface);border:1px solid var(--ink-2);border-radius:8px;color:var(--ink);font-weight:600}
+.tog{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.tog-on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pad{display:flex;flex-direction:column;gap:6px} .row{display:flex;gap:6px}
+.k,.lab{flex:1;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:22px}
+.lab{border:none;background:none;font-size:11px;color:var(--ink-3);text-align:center} .lab.big{font-size:18px;color:var(--ink)}
+.fn{background:var(--surface-2);color:var(--ink-2);font-size:17px} .small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid var(--grid-thick)} .c{aspect-ratio:1;border:1px solid var(--grid-thin);display:grid;place-items:center;color:var(--entered);font-size:16px}
+.c:first-child{color:var(--given)} .sel{background:var(--select)}
+</style>
+<h1>Letter placeholders</h1>
+<p style="max-width:60ch;color:var(--ink-2)">A solver knows how cells relate (C is two more than A) but not which digits they are. Every option below is the recommended one; see decision.md.</p>
+<div class="wrap">
+<figure><div class="phone">
+  <div class="bar"><div class="modes"><span class="on">Digit</span><span>◰</span><span>◉</span><span>▦</span><span>✎</span></div>
+  <div class="tog">ABC</div><div class="tog">⊂⊃</div></div>
+  <div class="pad"><div class="row"><div class="k">1</div><div class="k">2</div><div class="k">3</div><div class="k fn">↶</div></div><div class="row"><div class="k">4</div><div class="k">5</div><div class="k">6</div><div class="k fn">↷</div></div><div class="row"><div class="k">7</div><div class="k">8</div><div class="k">9</div><div class="k fn">⌫</div></div></div></div><figcaption>1 · The ABC key sits beside the mode bar, off by default.</figcaption></figure>
+<figure><div class="phone">
+  <div class="bar"><div class="modes"><span class="on">Digit</span><span>◰</span><span>◉</span><span>▦</span><span>✎</span></div>
+  <div class="tog tog-on">ABC</div><div class="tog">⊂⊃</div></div>
+  <div class="pad"><div class="row"><div class="k">A</div><div class="k">B</div><div class="k">C</div><div class="k fn">↶</div></div><div class="row"><div class="k">D</div><div class="k">E</div><div class="k">F</div><div class="k fn">↷</div></div><div class="row"><div class="k">G</div><div class="k">H</div><div class="k">I</div><div class="k fn">⌫</div></div></div></div><figcaption>2 · ABC on: the Digit, Corner and Centre pads write A–I. Letters sync, undo and share like digits.</figcaption></figure>
+<figure><div class="phone">
+  <div class="bar"><div class="modes"><span class="on">Digit</span><span>◰</span><span>◉</span><span>▦</span><span>✎</span></div>
+  <div class="tog tog-on">ABC</div><div class="tog">⊂⊃</div></div>
+  <div class="grid"><div class="c">5</div><div class="c sel">A</div><div class="c"></div><div class="c"></div><div class="c">C</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c sel">A</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div></div><div class="pad"><div class="row"><div class="k">1</div><div class="k">2</div><div class="k">3</div><div class="lab big">A is</div></div><div class="row"><div class="k">4</div><div class="k">5</div><div class="k">6</div><div class="lab">replaces every A</div></div><div class="row"><div class="k">7</div><div class="k">8</div><div class="k">9</div><div class="k fn small">Cancel</div></div></div></div><figcaption>3 · Hold A: every A is selected and the pad asks “A is …”. Tapping 4 turns every A, value or mark, into 4 as one undo step.</figcaption></figure>
+</div>

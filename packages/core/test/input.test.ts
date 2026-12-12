@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { Puzzle, SolveOp } from "../src"
-import { defaultRegions, inverseOps, isSolved, makeClock, opsForDelete, opsForKey, SolveState } from "../src"
+import { defaultRegions, inverseOps, isLetter, isSolved, letterKeys, makeClock, opsForDelete, opsForKey, opsForResolveLetter, SolveState } from "../src"
 
 const puzzle: Puzzle = {
   rows: 9,
@@ -72,5 +72,48 @@ describe("isSolved", () => {
     assert.isFalse(isSolved([cell("1"), cell("3")], "12"))
     assert.isTrue(isSolved([cell("1"), cell("3")]))
     assert.isFalse(isSolved([cell("1"), cell(null)]))
+  })
+
+  it("never counts a letter placeholder as solved", () => {
+    const cell = (value: string | null) => ({ value, given: false, corner: [], centre: [], colours: [] })
+    assert.isFalse(isSolved([cell("1"), cell("A")]))
+  })
+})
+
+describe("letter placeholders", () => {
+  it("offers one letter per digit of the grid", () => {
+    assert.deepStrictEqual(letterKeys(9), ["A", "B", "C", "D", "E", "F", "G", "H", "I"])
+    assert.deepStrictEqual(letterKeys(6), ["A", "B", "C", "D", "E", "F"])
+    assert.isTrue(isLetter("C"))
+    assert.isFalse(isLetter("3"))
+  })
+
+  it("letters go in like digits and marks", () => {
+    const { s, run } = session()
+    run(opsForKey(s.view(), [1, 2], "digit", "A"))
+    run(opsForKey(s.view(), [3], "centre", "A"))
+    assert.deepStrictEqual([s.cell(1).value, s.cell(2).value, s.view()[3]!.centre], ["A", "A", ["A"]])
+  })
+
+  it("resolving a letter turns every A, digit or mark, into the digit, as one undoable step", () => {
+    const { s, run } = session()
+    run(opsForKey(s.view(), [1, 2], "digit", "A"))
+    run(opsForKey(s.view(), [3], "digit", "B"))
+    run(opsForKey(s.view(), [4, 5], "centre", "A"))
+    run(opsForKey(s.view(), [5], "centre", "4"))
+    run(opsForKey(s.view(), [6], "corner", "A"))
+    const before = s.view()
+    const ops = opsForResolveLetter(before, "A", "4")
+    run(ops)
+    const v = s.view()
+    assert.deepStrictEqual([v[1]!.value, v[2]!.value, v[3]!.value], ["4", "4", "B"])
+    assert.deepStrictEqual([v[4]!.centre, v[5]!.centre, v[6]!.corner], [["4"], ["4"], ["4"]])
+    run(inverseOps(before, ops))
+    assert.deepStrictEqual(s.view(), before)
+  })
+
+  it("resolving a letter nobody wrote does nothing", () => {
+    const { s } = session()
+    assert.deepStrictEqual(opsForResolveLetter(s.view(), "C", "7"), [])
   })
 })
