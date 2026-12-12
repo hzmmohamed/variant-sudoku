@@ -507,12 +507,12 @@ function HintSpots({ hint, cols, cell, font, theme }: { hint: BoardHint; cols: n
   const open = hint.open
   const solid = Math.max(2.5, cell * 0.085)
   const dash = Math.max(2, cell * 0.06)
-  const r = Math.max(8, cell * 0.22)
+  const r = Math.max(7, cell * 0.17)
   const badge = (cells: ReadonlyArray<CellIndex>, n: number) => {
     const top = Math.min(...cells.map((i) => Math.floor(i / cols)))
     const left = Math.min(...cells.filter((i) => Math.floor(i / cols) === top).map((i) => i % cols))
-    const cx = PAD + left * cell + r + 2
-    const cy = PAD + top * cell + r + 2
+    const cx = PAD + left * cell + r + 1
+    const cy = PAD + top * cell + r + 1
     return (
       <Group>
         <Circle cx={cx} cy={cy} r={r + 1.5} color={theme.surface} />

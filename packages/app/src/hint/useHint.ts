@@ -189,6 +189,8 @@ export const useHint = ({ puzzle, view, me, send, applyOps, nameOf, onPartnerAsk
     }
     const out: BoardHint = { spots: hint.spots.map((s) => s.place.cells), ...(hint.open !== undefined ? { open: hint.open } : {}) }
     if (!panel || !spot || hint.rung < 2) return out
+    // A single's construct is its answer cell: ring it only on "show".
+    if (hint.rung < 3 && spot.placements.length > 0) return out
     return { ...out, construct: spot.cells, ...(hint.rung >= 3 ? { struck: visibleEliminations(spot, view) } : {}) }
   }, [hint, panel, spot, view])
 
