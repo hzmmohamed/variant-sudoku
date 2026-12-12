@@ -601,6 +601,13 @@ export function SolveScreen(props: Props) {
   // the lens line float.
   const free = avail - boardSize - toolsH - 8
   const boardTop = tablet ? 0 : Math.max(0, Math.min(free, Math.floor((free + COL_GAP) / 2) - COL_GAP / 2))
+  // The toast never covers a cell. It floats above the tools (8 over them, or 4 over the docked
+  // rules' edge); when the gap under the board is short it goes compact (36), and when even that
+  // won't fit (small phones) it lies over the mode bar, letting touches through.
+  const gapUnderBoard = tablet ? Number.POSITIVE_INFINITY : free + COL_GAP - boardTop
+  const slotPad = rulesOpen && !tablet ? RULES_OVER - 4 : 8
+  const toastRoom = gapUnderBoard - slotPad - 2
+  const toastFit: "full" | "compact" | "over" = toastRoom >= 44 ? "full" : toastRoom >= 36 ? "compact" : "over"
   const { meta } = initial.puzzle
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
   const rulesBody = (
@@ -798,6 +805,7 @@ export function SolveScreen(props: Props) {
             paused={paused}
             solved={solved}
             showClock={settings.showClock}
+            compact={compact}
             onPause={() => timer.request({ _tag: "Pause", reason: "user" })}
             onResume={() => timer.request({ _tag: "Run" })}
           />
@@ -822,16 +830,21 @@ export function SolveScreen(props: Props) {
             )}
             <View>
               {/* floats just above the tools; keeps no empty strip of its own */}
-              {/* with the rules docked over the tools it rises clear of the sheet's top edge (8 above it) */}
-              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: rulesOpen && !tablet ? RULES_OVER : 8 }} pointerEvents="box-none">
+              {/* with the rules docked over the tools it rises clear of the sheet's top edge (4 above it) */}
+              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: slotPad }} pointerEvents="box-none">
                 {lensOn && !paused && (
                   <Text style={{ ...font.footnote, textAlign: "center", color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
                     {lensCount}
                   </Text>
                 )}
-                <SnackbarSlot theme={theme} />
+                {toastFit !== "over" && <SnackbarSlot theme={theme} compact={toastFit === "compact"} />}
               </View>
               <View ref={toolsRef} collapsable={false}>{tools}</View>
+              {toastFit === "over" && (
+                <View style={{ position: "absolute", left: 0, right: 0, top: (modeH - 36) / 2 }} pointerEvents="box-none">
+                  <SnackbarSlot theme={theme} compact passThrough />
+                </View>
+              )}
             </View>
           </View>
         </View>
