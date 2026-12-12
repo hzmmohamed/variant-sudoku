@@ -6,9 +6,9 @@
  *   change) and the aids, one segmented control: the lens, the bulb.
  *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop);
  *   below 380 pt the lens moves to the ⋯ menu so six tabs keep that width.
- *   Where every name fits (measured, at the font scale; see ui/tabLabels),
- *   the tabs show their names, beside the icon or under it, and the caption
- *   stays away.
+ *   Where every name fits (measured, at the font scale; see ui/tabLabels)
+ *   and the tabs are at least 60 wide (design/tablet-tools 3), the tabs show
+ *   their names, beside the icon or under it, and the caption stays away.
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
@@ -33,27 +33,11 @@ import { Icon } from "./ui/Icon"
 import type { IconName } from "./ui/icons"
 import { MODE_ICON, ModeIcon } from "./ui/ModeIcon"
 import { dur, ease, fadeIn, fadeOut, riseIn } from "./ui/motion"
+import { AID_W, GAP, MODE_GAP, MODE_H, MODES, padHeight, TAB_NAMED } from "./ui/solveLayout"
 import { type TabLabels, tabLabels } from "./ui/tabLabels"
-import type { Mode, Solve } from "./useSolve"
+import type { Solve } from "./useSolve"
 
-const MODES: ReadonlyArray<readonly [Mode, string]> = [
-  ["digit", "Digit"],
-  ["letters", "Letters"],
-  ["corner", "Corner"],
-  ["centre", "Centre"],
-  ["colour", "Colour"],
-  ["pen", "Pen"],
-]
-const GAP = 6
-/** Mode bar height (and the aids beside it): 52, or 56 beside the tallest keys. */
-export const MODE_H = 52
-export const MODE_H_TALL = 56
-/** Gap between the mode bar and the pad. */
-export const MODE_GAP = 10
-/** One segment of the aids control (lens, bulb). */
-const AID_W = 44
-
-export const padHeight = (keyH: number) => 3 * keyH + 2 * GAP
+export { MODE_GAP, MODE_H, MODE_H_TALL, padHeight } from "./ui/solveLayout"
 /** A key's glyph: the one size formula on the pads (digits, letters, "A ="). */
 const glyph = (keyH: number) => ({ fontSize: Math.min(28, Math.round(keyH * 0.45)) })
 
@@ -161,7 +145,7 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption: wanted }: { s
   const measured = boxes.every((b) => b !== undefined) ? (boxes as ReadonlyArray<{ width: number; height: number }>) : undefined
   const shown = useRef<TabLabels>("none")
   // the content box: the bar's 4 px padding, then a space.xs clear of the pill's outline (top and bottom together)
-  const layout = w > 0 ? tabLabels({ tab: unit, height: height - 8 - space.xs, icon: MODE_ICON, gap: space.xs, inset: space.xs, labels: measured, margin: space.sm, shown: shown.current }) : "none"
+  const layout = w > 0 ? tabLabels({ tab: unit, height: height - 8 - space.xs, icon: MODE_ICON, gap: space.xs, inset: space.xs, labels: measured, margin: space.sm, min: TAB_NAMED, shown: shown.current }) : "none"
   shown.current = layout
   const names = layout !== "none"
   // names on the tabs already say which mode is on: no caption then

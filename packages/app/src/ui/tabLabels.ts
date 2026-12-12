@@ -11,7 +11,8 @@
  * - "none": icons only.
  *
  * All or none: the longest name decides, so no single tab ever clips. A layout
- * turns on only with `margin` to spare; once on, it stays until a name no
+ * turns on only with `margin` to spare and a tab at least `min` wide (the
+ * tablet floor, design/tablet-tools 3); once on, it stays until a name no
  * longer fits at all, so a width near the edge can't flip back and forth.
  */
 export type TabLabels = "beside" | "below" | "none"
@@ -31,16 +32,18 @@ export interface TabLabelFit {
   readonly labels: ReadonlyArray<{ readonly width: number; readonly height: number }> | undefined
   /** The spare width a layout needs before it turns on (the hysteresis). */
   readonly margin: number
+  /** The narrowest tab that turns names on (0: no floor). */
+  readonly min?: number
   /** What shows now. */
   readonly shown: TabLabels
 }
 
-export const tabLabels = ({ tab, height, icon, gap, inset, labels, margin, shown }: TabLabelFit): TabLabels => {
+export const tabLabels = ({ tab, height, icon, gap, inset, labels, margin, min = 0, shown }: TabLabelFit): TabLabels => {
   if (!labels || labels.length === 0 || tab <= 0) return "none"
   const w = Math.max(...labels.map((l) => l.width))
   const h = Math.max(...labels.map((l) => l.height))
   const fits = (layout: Exclude<TabLabels, "none">, slack: number) =>
     layout === "beside" ? w + slack <= tab - 2 * inset - icon - gap && Math.max(h, icon) <= height : w + slack <= tab - 2 * inset && icon + h <= height
-  for (const layout of ["beside", "below"] as const) if (fits(layout, margin) || (shown === layout && fits(layout, 0))) return layout
+  for (const layout of ["beside", "below"] as const) if ((tab >= min && fits(layout, margin)) || (shown === layout && fits(layout, 0))) return layout
   return "none"
 }

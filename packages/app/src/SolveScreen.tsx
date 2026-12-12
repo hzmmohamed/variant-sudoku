@@ -9,8 +9,9 @@
  * resizes the board; only pause replaces it.
  *
  * - Rules (1A): on a phone the title block is the button ("Rules › · by
- *   setter"); they open in a sheet over the tools, never the board. On wide
- *   screens they stay beside the board (4: yes).
+ *   setter"); they open in a sheet over the tools, never the board. Side by
+ *   side (landscape, >= 700 wide) they stay beside the board (4: yes);
+ *   portrait tablets and foldables stack like phones (design/tablet-tools).
  *
  * - Clock (solve/ClockChip, design/quiet-clock): quiet minutes, or an icon
  *   that peeks when hidden; tap pauses. Paused, the board is replaced by a blank cover.
@@ -57,9 +58,10 @@ import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
 import { font, radius, space, type Theme } from "./theme"
-import { CAPTION_ROOM, MODE_GAP, MODE_H, MODE_H_TALL, padHeight, Tools } from "./Tools"
+import { CAPTION_ROOM, padHeight, Tools } from "./Tools"
 import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
+import { COL_GAP, solveLayout, TOP_BAR } from "./ui/solveLayout"
 import { Icon } from "./ui/Icon"
 import { fadeIn, fadeOut } from "./ui/motion"
 import { Button, IconButton } from "./ui/kit"
@@ -92,13 +94,8 @@ interface Props {
 
 const PING_MS = 2000
 const IDLE_MS = 5 * 60_000
-const TOP_BAR = 48
-const MODE_BAR = MODE_H + MODE_GAP // mode bar and the gap under it (Tools)
-const KEY_MAX = 80
 /** The docked rules sheet's top sits this far above the tools' 8 px bottom padding, i.e. 12 over the tools. */
 const RULES_OVER = 20
-/** Space the column always keeps between the board and the tools. */
-const COL_GAP = 16
 
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | "route" | undefined
 
@@ -106,9 +103,12 @@ export function SolveScreen(props: Props) {
   const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onShareRoutes, onOpenSettings, onName, queueFeedback, onTipsSeen, onPairs, onShowClock } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const tablet = width >= 700
+  // Board and tools side by side only on landscape-ish screens >= 700 wide (design/tablet-tools 2A);
+  // portrait tablets and foldables take the phone's column, rules sheet and title button.
+  const layout = solveLayout({ width, height, insetTop: insets.top, insetBottom: insets.bottom })
+  const { side, boardSize, keyH, modeH, toolsH, boardTop, gapUnderBoard } = layout
   // Small phones: the header sheds labels so the puzzle's name keeps >= 120 pt.
-  const compact = !tablet && width < 380
+  const compact = !side && width < 380
   const s = styles(theme)
   const snack = useSnackbar()
   const reduced = useReducedMotion()
@@ -414,10 +414,10 @@ export function SolveScreen(props: Props) {
   const [rulesOpen, setRulesOpen] = useState(false)
   const [rulesFirst, setRulesFirst] = useState(firstOpen || (!initial.rulesSeen && !!initial.invite))
   useEffect(() => {
-    if (!rulesFirst || tablet) return
+    if (!rulesFirst || side) return
     const t = setTimeout(() => setRulesOpen(true), 250)
     return () => clearTimeout(t)
-  }, [rulesFirst, tablet])
+  }, [rulesFirst, side])
   const closeRules = () => {
     setRulesOpen(false)
     if (rulesFirst) {
@@ -440,7 +440,7 @@ export function SolveScreen(props: Props) {
   const inviteRef = useRef<HostInstance>(null)
   const titleRef = useRef<HostInstance>(null)
   const [tipRects, setTipRects] = useState<{ tools?: Rect; board?: Rect; invite?: Rect; title?: Rect } | undefined>()
-  const tipsWanted = !settings.tipsSeen && (!rulesFirst || tablet) && !rulesOpen && !paused && !solved && sheet === undefined
+  const tipsWanted = !settings.tipsSeen && (!rulesFirst || side) && !rulesOpen && !paused && !solved && sheet === undefined
   useEffect(() => {
     if (!tipsWanted || tipRects) return
     const measure = (ref: RefObject<HostInstance | null>) =>
@@ -585,27 +585,8 @@ export function SolveScreen(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSolved, panelShown])
 
-  // --- layout ------------------------------------------------------------------------------
-  // Board first (3A): size the board against the smallest tools (48 px keys),
-  // then let the keys grow, up to 80 px, into whatever height is left; the
-  // tallest keys get the taller mode bar.
-  const avail = height - insets.top - insets.bottom - TOP_BAR - COL_GAP
-  const boardSize = Math.floor(
-    tablet ? Math.min(height - insets.top - insets.bottom - TOP_BAR - 24, width * 0.58) : Math.min(Math.min(width, 600) - 16, avail - MODE_BAR - padHeight(48), 560),
-  )
-  const keyH = tablet ? 60 : Math.max(48, Math.min(KEY_MAX, Math.floor((avail - boardSize - MODE_BAR - 4 - 48) / 3)))
-  const modeH = keyH >= 76 ? MODE_H_TALL : MODE_H
-  const toolsH = modeH + MODE_GAP + padHeight(keyH)
-  // Height left over once board and tools fit (less the bottom padding) is
-  // split evenly: above the board, and above the tools, where the toast and
-  // the lens line float.
-  const free = avail - boardSize - toolsH - 8
-  const boardTop = tablet ? 0 : Math.max(0, Math.min(free, Math.floor((free + COL_GAP) / 2) - COL_GAP / 2))
-  // The toast never covers a cell. It floats above the tools (8 over them, or 4 over the docked
-  // rules' edge); when the gap under the board is short it goes compact (36), and when even that
-  // won't fit (small phones) it lies over the mode bar, letting touches through.
-  const gapUnderBoard = tablet ? Number.POSITIVE_INFINITY : free + COL_GAP - boardTop
-  const slotPad = rulesOpen && !tablet ? RULES_OVER - 4 : 8
+  // --- layout (ui/solveLayout) -----------------------------------------------------------
+  const slotPad = rulesOpen && !side ? RULES_OVER - 4 : 8
   const toastRoom = gapUnderBoard - slotPad - space.sm // never closer than space.sm to the board's frame
   const toastFit: "full" | "compact" | "over" = toastRoom >= 44 ? "full" : toastRoom >= 36 ? "compact" : "over"
   // A new mode's name: above the bar only when the gap under the board holds it (and the lens line
@@ -672,13 +653,13 @@ export function SolveScreen(props: Props) {
       theme={theme}
       arc={arc}
       elapsedMs={elapsed}
-      width={(tablet ? width - boardSize - 48 : width) - 24}
+      width={side ? width - boardSize - 72 : layout.toolsWidth !== undefined ? layout.toolsWidth - 8 : width - 24}
       animate={justSolved}
       together={!!invite && Object.keys(arc.placedBy).length > 1}
       me={settings.actor}
       names={savedRef.current.partnerNames ?? {}}
       compact={keyH <= 48}
-      room={tablet ? undefined : toolsH + gapUnderBoard - space.lg}
+      room={side ? undefined : toolsH + gapUnderBoard - space.lg}
       onStory={openStory}
       onShare={() => setSheet("share")}
       onBack={onBack}
@@ -737,7 +718,7 @@ export function SolveScreen(props: Props) {
   )
 
   const menuItems = [
-    { label: "Rules", onPress: () => setRulesOpen(true), hidden: tablet },
+    { label: "Rules", onPress: () => setRulesOpen(true), hidden: side },
     ...(solved
       ? [
           { label: "See the story", onPress: openStory },
@@ -758,10 +739,10 @@ export function SolveScreen(props: Props) {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }} onTouchStart={touch}>
-      <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 8, maxWidth: tablet ? undefined : 600, width: "100%", alignSelf: "center" }}>
+      <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 8, maxWidth: layout.maxWidth, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
           <IconButton theme={theme} icon="chevronLeft" label="Back to puzzles" onPress={onBack} />
-          {tablet ? (
+          {side ? (
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
               {meta.author && <Text style={s.sub} numberOfLines={1}>{meta.author}</Text>}
@@ -822,7 +803,7 @@ export function SolveScreen(props: Props) {
           <IconButton theme={theme} icon="more" label="More" onPress={() => setSheet("menu")} />
         </View>
 
-        <View style={{ flexDirection: tablet ? "row" : "column", gap: COL_GAP, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
+        <View style={{ flexDirection: side ? "row" : "column", gap: COL_GAP, alignItems: side ? "flex-start" : "center", flex: 1 }}>
           <View
             ref={boardRef}
             collapsable={false}
@@ -831,8 +812,8 @@ export function SolveScreen(props: Props) {
           >
             {board}
           </View>
-          <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : insets.bottom + 8 }}>
-            {tablet && (
+          <View style={{ flex: 1, ...(layout.toolsWidth !== undefined ? { alignSelf: "center", width: layout.toolsWidth } : { alignSelf: "stretch" }), justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: side ? 16 : insets.bottom + 8 }}>
+            {side && (
               <ScrollView style={{ maxHeight: 260, marginBottom: 12 }} contentContainerStyle={{ paddingBottom: 8 }}>
                 <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink, marginBottom: 6 }}>Rules</Text>
                 {rulesBody}
@@ -860,7 +841,7 @@ export function SolveScreen(props: Props) {
         </View>
       </View>
 
-      {!tablet && (
+      {!side && (
         <Sheet
           open={rulesOpen}
           onClose={closeRules}
@@ -881,7 +862,7 @@ export function SolveScreen(props: Props) {
           tips={[
             { title: "What a tap writes", body: "Pick a mode: digit, letter, corner or centre marks, colour, or pen. It stays until you change it. Undo and redo sit by the digits.", target: tipRects.tools },
             { title: "Drag to select", body: "Drag across cells to select several, then tap a digit. Hold a digit key to select every cell with that digit. Hold a cell to point it out to your partner.", target: tipRects.board, radius: 4 },
-            ...(tablet || !tipRects.title ? [] : [{ title: "The rules live here", body: "Tap the title for the setter's rules at any time. They open over the tools, never the board.", target: tipRects.title, radius: 8 }]),
+            ...(side || !tipRects.title ? [] : [{ title: "The rules live here", body: "Tap the title for the setter's rules at any time. They open over the tools, never the board.", target: tipRects.title, radius: 8 }]),
             { title: "Solve together", body: invite ? "Your partner lives here, and the voice call when you want one: join, mute, leave." : "Invite sends a link. Your friend joins this board; a voice call is there if you want it.", target: tipRects.invite, radius: 16 },
           ]}
         />
@@ -890,7 +871,7 @@ export function SolveScreen(props: Props) {
       <VideoTile theme={theme} call={call} hidden={paused || sheet !== undefined} top={insets.top + TOP_BAR} />
 
       {/* sheets over the solve screen cover the tools whole: no half-cut mode bar */}
-      <SheetFloor.Provider value={tablet ? 0 : toolsH + insets.bottom + 16}>
+      <SheetFloor.Provider value={side ? 0 : toolsH + insets.bottom + 16}>
       <MenuSheet open={sheet === "menu"} onClose={() => setSheet(undefined)} theme={theme} items={menuItems} />
       <InviteSheet
         open={sheet === "invite"}
