@@ -29,6 +29,8 @@ export const opsForKey = (
     }
     case "corner":
     case "centre": {
+      // Letters are values only (design/letters, round 2): never a mark.
+      if (isLetter(key)) return []
       const targets = open.filter((i) => view[i]!.value === null)
       if (targets.length === 0) return []
       const all = targets.every((i) => view[i]![mode].includes(key))
@@ -115,8 +117,10 @@ export const inverseOps = (
 
 /**
  * Letter placeholders (design/letters): A–I stand for digits whose relations
- * you know but whose values you don't. They are ordinary values and marks
- * ("A" instead of "1"), so they sync, undo and share like digits.
+ * you know but whose values you don't. They are ordinary values ("A" instead
+ * of "1"), so they sync, undo and share like digits. Since round 2 they go in
+ * as values only (the Letters tab); `opsForKey` refuses them as marks, but
+ * letter marks written earlier still resolve.
  */
 const LETTERS = "ABCDEFGHI"
 
