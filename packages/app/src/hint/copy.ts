@@ -21,8 +21,8 @@ const place = (s: HintSpot) => unitLabel(s.place)
 /** Rung 0: the spots. */
 export const spotsLine = (n: number): Line =>
   n === 1
-    ? ["I see ", { b: "one place" }, " where you can make progress. Tap it on the board to hear about it."]
-    : ["I see ", { b: `${n} places` }, " where you can make progress. Tap one on the board to hear about it."]
+    ? ["There’s ", { b: "one place" }, " you can make progress."]
+    : ["I see ", { b: `${n} places` }, " where you can make progress. Tap a numbered spot to open it."]
 
 export const nothingLine: Line = [
   "I can’t find a next step with the rules I know. This one may need an idea of the setter’s; the rules text is worth a re-read.",

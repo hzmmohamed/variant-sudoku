@@ -17,7 +17,7 @@ const before = {
 }
 const light = before.light
 const dark = before.dark
-const NOW: BoardRender = { selectAlpha: 0.45, sameDigitAlpha: 0.45, penAlpha: 0.85, halo: false, casing: false, setterCasing: false, adaptSetter: false }
+const NOW: BoardRender = { selectAlpha: 0.45, sameDigitAlpha: 0.45, shadeAlpha: 0.12, penAlpha: 0.85, halo: false, casing: false, setterCasing: false, adaptSetter: false }
 const FILLS = {
   now: { light: light.colours, dark: dark.colours },
   staggered: { light: ["", "#E8E8E8", "#C59080", "#F0CD6F", "#B9FAAE", "#6CD5FF", "#A598B1", "#EB9ED1", "#B7D6CD", "#C9B78F"], dark: ["", "#6F6D67", "#4F3E35", "#805F00", "#7E8467", "#087BA6", "#654590", "#6F2B62", "#366049", "#9B7C1E"] },

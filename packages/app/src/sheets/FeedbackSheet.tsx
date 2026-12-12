@@ -5,11 +5,11 @@
  */
 import { type Feedback, type FeedbackRating, randomId } from "@variant-sudoku/core"
 import { useEffect, useState } from "react"
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { sendFeedback } from "../feedback"
-import type { Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
-import { Button } from "../ui/kit"
+import { Button, TextField, Toggle } from "../ui/kit"
 
 interface Props {
   readonly open: boolean
@@ -80,7 +80,7 @@ export function FeedbackSheet({ open, onClose, theme, server, context, board, qu
               key={r}
               onPress={() => void rate(r)}
               disabled={rating !== undefined}
-              style={[s.choice, on && s.choiceOn, rating !== undefined && !on && { opacity: 0.4 }]}
+              style={({ pressed }) => [s.choice, pressed && !on && { backgroundColor: theme.surface2 }, on && s.choiceOn, rating !== undefined && !on && { opacity: 0.4 }]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
             >
@@ -93,25 +93,24 @@ export function FeedbackSheet({ open, onClose, theme, server, context, board, qu
         <Text style={s.hint}>One tap sends it. Attached: app version, device, this screen and the puzzle's link. No names, no audio, nothing you typed elsewhere.</Text>
       ) : (
         <View style={{ gap: 10, marginTop: 12 }}>
-          <Text style={{ color: status === "queued" ? theme.ink2 : theme.me, fontWeight: "600" }}>
+          <Text style={{ color: status === "queued" ? theme.ink2 : theme.accent, fontWeight: "600" }}>
             {status === "queued" ? "Saved. It will send when you're back online." : "Sent. Thank you."}
           </Text>
           {!noteSent && (
             <>
-              <TextInput
-                style={s.input}
+              <TextField
+                theme={theme}
                 value={text}
                 onChangeText={setText}
                 placeholder={placeholder}
-                placeholderTextColor={theme.ink3}
                 multiline
                 maxLength={2000}
                 accessibilityLabel="Your note"
               />
               {board && (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <Switch value={withBoard} onValueChange={setWithBoard} trackColor={{ true: theme.ink, false: theme.line }} thumbColor={theme.surface} />
-                  <Text style={{ color: theme.ink2, fontSize: 14 }}>Include the board as it is now</Text>
+                  <Toggle theme={theme} value={withBoard} onChange={setWithBoard} label="Include the board as it is now" />
+                  <Text style={{ ...font.body, color: theme.ink2}}>Include the board as it is now</Text>
                 </View>
               )}
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
@@ -128,9 +127,8 @@ export function FeedbackSheet({ open, onClose, theme, server, context, board, qu
 
 const styles = (t: Theme) =>
   StyleSheet.create({
-    choice: { flex: 1, height: 64, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
+    choice: { flex: 1, height: 64, borderRadius: radius.md, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
     choiceOn: { backgroundColor: t.ink, borderColor: t.ink },
-    choiceText: { fontSize: 15, fontWeight: "600", color: t.ink },
-    hint: { fontSize: 12, color: t.ink3, marginTop: 10, lineHeight: 17 },
-    input: { minHeight: 96, borderRadius: 10, borderWidth: 1, borderColor: t.line, padding: 12, fontSize: 15, color: t.ink, textAlignVertical: "top" },
+    choiceText: { ...font.body, fontWeight: "600", color: t.ink },
+    hint: { ...font.caption, color: t.ink3, marginTop: 10, lineHeight: 17 },
   })

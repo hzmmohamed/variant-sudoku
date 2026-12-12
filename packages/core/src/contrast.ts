@@ -167,6 +167,10 @@ export interface BoardRender {
   /** Opacity of the selection tint. */
   readonly selectAlpha: number
   readonly sameDigitAlpha: number
+  /** Opacity of a hint's house tint (the explainer's "look at this row, column and box"). */
+  readonly shadeAlpha: number
+  /** The same tint on a dark surface, where 0.12 barely shows (default: `shadeAlpha`). */
+  readonly shadeAlphaDark?: number
   /** Opacity of pen strokes. */
   readonly penAlpha: number
   /** Digits and marks get a surface-coloured halo. */
@@ -183,12 +187,17 @@ export interface BoardRender {
 export const FIXED_RENDER: BoardRender = {
   selectAlpha: 0.45,
   sameDigitAlpha: 0.35,
+  shadeAlpha: 0.12,
+  shadeAlphaDark: 0.18,
   penAlpha: 1,
   halo: true,
   casing: true,
   setterCasing: true,
   adaptSetter: true,
 }
+
+/** The house tint's opacity on this palette's surface (stronger on dark surfaces). */
+export const shadeAlphaOn = (p: Pick<BoardPalette, "surface">, r: BoardRender): number => (isDark(p.surface) ? (r.shadeAlphaDark ?? r.shadeAlpha) : r.shadeAlpha)
 
 /** The solver-colour fills as drawn (opaque) and those with the selection or same-digit tint over them. */
 export const cellFills = (p: BoardPalette, r: BoardRender): ReadonlyArray<{ readonly name: string; readonly hex: string }> => {
@@ -199,6 +208,9 @@ export const cellFills = (p: BoardPalette, r: BoardRender): ReadonlyArray<{ read
     out.push({ name: `${pre}selected`, hex: over(p.select, r.selectAlpha, f.hex) })
     if (p.sameDigit) out.push({ name: `${pre}same digit`, hex: over(p.sameDigit, r.sameDigitAlpha, f.hex) })
   }
+  // the house tint lies on paper only (explainer boards carry no colours)
+  const shade = shadeAlphaOn(p, r)
+  if (p.hint) out.push({ name: "hint tint", hex: over(p.hint, shade, p.surface) }, { name: "hint tint + selected", hex: over(p.select, r.selectAlpha, over(p.hint, shade, p.surface)) })
   return out
 }
 
@@ -347,14 +359,22 @@ export const failures = (pairs: ReadonlyArray<Pair>) => pairs.filter((x) => !x.p
 export interface UiPalette extends BoardPalette {
   readonly bg: string
   readonly surface2: string
+  /** Sheets and layers over the page. */
+  readonly raised: string
   readonly line: string
+  /** Boundaries that identify a control (inputs, switch tracks). */
+  readonly lineStrong: string
   readonly ink3: string
+  /** Links and text actions. */
+  readonly accent: string
+  /** Errors and destructive actions. */
+  readonly danger: string
 }
 
 /** Tokens used as text on the app's surfaces (labels, hints, links, badges). */
-export const UI_TEXT = ["ink", "ink2", "ink3", "me", "partner", "entered", "conflict"] as const
+export const UI_TEXT = ["ink", "ink2", "ink3", "accent", "danger", "me", "partner", "entered", "conflict"] as const
 /** The surfaces text sits on: page, cards and sheets, keys and chips. */
-export const UI_SURFACES = ["bg", "surface", "surface2"] as const
+export const UI_SURFACES = ["bg", "surface", "surface2", "raised"] as const
 
 /**
  * Every UI colour pair: each text token on each surface (4.5:1, so it holds
@@ -379,6 +399,7 @@ export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
     add("selectEdge", p.selectEdge, bg, p[bg], "graphic")
     add("me", p.me, bg, p[bg], "graphic")
     add("partner", p.partner, bg, p[bg], "graphic")
+    add("lineStrong", p.lineStrong, bg, p[bg], "graphic")
   }
   add("me", p.me, "line", p.line, "graphic")
   // Route map (design/solve-paths): others' edges and the mini grids' outlines
@@ -388,6 +409,13 @@ export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
   // The stuck glow (design/hints round 3): a hint-coloured ring round the bulb key,
   // on whatever the tool row sits on, and the key's own face.
   if (p.hint) for (const bg of UI_SURFACES) add("hint (stuck glow ring)", p.hint, bg, p[bg], "graphic")
+  // The hint panel (a surface card): its "Hint" label and border, the step bar on its track.
+  if (p.hint) {
+    add("hint", p.hint, "surface", p.surface, "text")
+    add("hint", p.hint, "surface2", p.surface2, "graphic")
+  }
+  // The tool row's aids control: its edge on the page; the mode name label (bg on ink) is covered above.
+  add("lineStrong", p.lineStrong, "bg", p.bg, "graphic")
   return pairs
 }
 
@@ -400,11 +428,14 @@ export const DECORATIVE_TOKENS: Readonly<Record<string, string>> = {
   line: "dividers and the outlines of controls already identified by their label or fill",
   surface2: "a surface; checked as a ground under every text token",
   bg: "a surface; checked as a ground under every text token",
+  scheme: "not a colour: light or dark",
+  scrim: "the dim layer under sheets; text never sits on it",
+  scrimOpacity: "not a colour: the scrim's strength",
 }
 
 /** Tokens the board and UI matrices measure. */
 export const CHECKED_TOKENS: ReadonlyArray<string> = [
-  ...UI_TEXT, ...UI_SURFACES, "surface", "line", "ink", "ink2", "gridThin", "gridThick", "given", "entered", "pencil",
+  ...UI_TEXT, ...UI_SURFACES, "surface", "line", "lineStrong", "ink", "ink2", "gridThin", "gridThick", "given", "entered", "pencil",
   "select", "selectEdge", "me", "partner", "conflict", "sameDigit", "hint", "colours",
 ]
 

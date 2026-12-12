@@ -1,12 +1,13 @@
 /**
- * "▶ Watch one being found · Cracking the Cryptic, 14:20 ↗" (design/hints
+ * "Watch one being found · Cracking the Cryptic, 14:20", between play and external icons (design/hints
  * 6B): opens the video at the moment, outside the app, crediting the
  * channel. Nothing renders for a technique without an entry (core's
  * videos.ts, empty until entries are checked by hand).
  */
 import { clockTime, VIDEO_CHANNEL, videoFor, videoUrl } from "@variant-sudoku/core"
 import { Linking, Pressable, Text } from "react-native"
-import type { Theme } from "../theme"
+import { font, radius, space, type Theme } from "../theme"
+import { Icon } from "../ui/Icon"
 
 export function VideoLink({ technique, theme }: { technique: string; theme: Theme }) {
   const v = videoFor(technique)
@@ -15,14 +16,16 @@ export function VideoLink({ technique, theme }: { technique: string; theme: Them
   return (
     <Pressable
       onPress={() => void Linking.openURL(videoUrl(v))}
-      style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}
+      style={({ pressed }) => [{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space.xs, alignSelf: "flex-start", borderRadius: radius.md, paddingHorizontal: space.xs, marginHorizontal: -space.xs }, pressed && { backgroundColor: theme.surface2 }]}
       accessibilityRole="link"
       accessibilityLabel={`Watch one being found: ${v.title}, ${VIDEO_CHANNEL}, from ${at}. Opens YouTube`}
     >
-      <Text style={{ fontSize: 13.5, lineHeight: 19 }}>
-        <Text style={{ color: theme.ink, fontWeight: "600", textDecorationLine: "underline" }}>▶ Watch one being found</Text>
-        <Text style={{ color: theme.ink2 }}>{` · ${VIDEO_CHANNEL}, ${at} ↗`}</Text>
+      <Icon name="play" color={theme.accent} size={16} />
+      <Text style={{ ...font.footnote, flexShrink: 1 }}>
+        <Text style={{ color: theme.accent, fontWeight: "600" }}>Watch one being found</Text>
+        <Text style={{ color: theme.ink2 }}>{` · ${VIDEO_CHANNEL}, ${at}`}</Text>
       </Text>
+      <Icon name="external" color={theme.ink2} size={16} />
     </Pressable>
   )
 }

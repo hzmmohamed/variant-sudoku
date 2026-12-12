@@ -35,7 +35,7 @@ import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Platform, useColorScheme, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
-import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { JoinScreen } from "./collab/JoinScreen"
 import { baseContext, flushFeedback } from "./feedback"
@@ -54,7 +54,8 @@ import { SolveScreen } from "./SolveScreen"
 import { store } from "./storage/store"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
 import { StoryScreen, type StoryTab } from "./StoryScreen"
-import { dark, light } from "./theme"
+import { paletteById } from "./theme"
+import { fadeIn } from "./ui/motion"
 import { SnackbarProvider, useSnackbar } from "./ui/Snackbar"
 import { useIncomingLinks } from "./useIncomingLinks"
 
@@ -99,6 +100,12 @@ const withProgress = (base: SavedPuzzle, progress: Progress, actor: string): Sav
 }
 
 const reason = (e: unknown) => (e !== null && typeof e === "object" && "reason" in e && typeof e.reason === "string" ? e.reason : undefined)
+/** Core's reasons are for logs unless written for people ("That link…", "The progress…"). */
+const shareFailure = (e: unknown) => {
+  const r = reason(e)
+  if (r && /^(That|The) /.test(r)) return r
+  return r ? "That link didn't open a board. Ask for a fresh one." : "That share couldn't be opened. Check your connection and try again."
+}
 
 export default function App() {
   return (
@@ -113,8 +120,10 @@ export default function App() {
 }
 
 function Shell() {
-  const theme = useColorScheme() === "dark" ? dark : light
   const { settings, update } = useSettings()
+  const system = useColorScheme()
+  const appearance = settings?.appearance ?? "system"
+  const theme = paletteById(settings?.palette)[appearance === "system" ? (system === "dark" ? "dark" : "light") : appearance]
   const snack = useSnackbar()
   const [puzzles, setPuzzles] = useState<Array<SavedPuzzle>>([])
   const [route, setRoute] = useState<Route>({ _tag: "Library" })
@@ -233,7 +242,7 @@ function Shell() {
     setRoute({ _tag: "Solve", saved })
   }, [incoming])
   const failedShare = useCallback(
-    (e: unknown) => snack.show({ text: reason(e) ?? "That share couldn't be opened. Check your connection and try again." }),
+    (e: unknown) => snack.show({ text: shareFailure(e) }),
     [snack],
   )
 
@@ -334,7 +343,7 @@ function Shell() {
 
   return (
     <>
-      <StatusBar style={theme === dark ? "light" : "dark"} />
+      <StatusBar style={theme.scheme === "dark" ? "light" : "dark"} />
       {route._tag === "Library" && !settings.introSeen ? (
         <IntroScreen theme={theme} demo={thermalDrift} onDone={() => update({ introSeen: true })} />
       ) : route._tag === "Solve" ? (
@@ -385,7 +394,7 @@ function Shell() {
           onCancel={back}
         />
       ) : (
-        <Animated.View style={{ flex: 1 }} {...(flight?.dir === "out" ? { entering: FadeIn.duration(FLIGHT_MS) } : {})}>
+        <Animated.View style={{ flex: 1 }} {...(flight?.dir === "out" ? { entering: fadeIn(reduced, FLIGHT_MS) } : {})}>
         <LibraryScreen
           theme={theme}
           puzzles={puzzles}

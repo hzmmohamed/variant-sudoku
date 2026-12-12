@@ -44,6 +44,10 @@ export interface Settings {
   /** Offer a share card after a screenshot. */
   readonly screenshotNudge: boolean
   readonly haptics: boolean
+  /** Colour palette id (theme.ts `palettes`, design/palettes); missing means Paper. */
+  readonly palette?: string
+  /** Light or dark, or follow the system (the default). */
+  readonly appearance?: "system" | "light" | "dark"
   /** A faint pattern on each solver colour (design/board-contrast 3B). */
   readonly colourPatterns?: boolean
   /** A quiet ring on the hint bulb after a long stuck stretch (design/hints round 3). On unless turned off. */

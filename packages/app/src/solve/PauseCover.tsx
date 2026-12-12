@@ -7,8 +7,9 @@
 import { Canvas, Path, Rect, Skia } from "@shopify/react-native-skia"
 import { useMemo } from "react"
 import { StyleSheet, Text, View } from "react-native"
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
-import type { Theme } from "../theme"
+import Animated, { useReducedMotion } from "react-native-reanimated"
+import { fadeIn, fadeOut } from "../ui/motion"
+import { font, type Theme } from "../theme"
 
 const fmt = (ms: number) => {
   const t = Math.floor(ms / 1000)
@@ -18,6 +19,7 @@ const fmt = (ms: number) => {
 }
 
 export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed, toFill, notice }: { size: number; theme: Theme; regions: ReadonlyArray<number>; rows: number; cols: number; elapsedMs: number; placed: number; toFill: number; notice?: string }) {
+  const reduced = useReducedMotion()
   const cell = (size - 4) / cols
   const lines = useMemo(() => {
     const b = Skia.PathBuilder.Make()
@@ -31,19 +33,19 @@ export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed
     return b.detach()
   }, [regions, rows, cols, cell])
   return (
-    <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={{ width: size, height: size }}>
+    <Animated.View entering={fadeIn(reduced)} exiting={fadeOut(reduced)} style={{ width: size, height: size }}>
       <Canvas style={StyleSheet.absoluteFill}>
         <Rect x={2} y={2} width={size - 4} height={size - 4} color={theme.surface2} />
         <Path path={lines} style="stroke" strokeWidth={1.5} color={theme.line} />
         <Rect x={2} y={2} width={size - 4} height={size - 4} style="stroke" strokeWidth={Math.max(2, cell * 0.06)} color={theme.line} />
       </Canvas>
       <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: 4 }]} accessibilityLabel={`Paused at ${fmt(elapsedMs)}`}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink }}>Paused</Text>
-        <Text style={{ fontSize: 40, fontWeight: "700", color: theme.ink, fontVariant: ["tabular-nums"] }}>{fmt(elapsedMs)}</Text>
-        <Text style={{ fontSize: 14, color: theme.ink2 }}>
+        <Text style={{ ...font.title, color: theme.ink }}>Paused</Text>
+        <Text style={{ ...font.display, color: theme.ink, fontVariant: ["tabular-nums"] }}>{fmt(elapsedMs)}</Text>
+        <Text style={{ ...font.body, color: theme.ink2 }}>
           {placed} of {toFill} placed
         </Text>
-        {notice && <Text style={{ fontSize: 14, color: theme.ink2, marginTop: 4 }}>{notice}</Text>}
+        {notice && <Text style={{ ...font.body, color: theme.ink2, marginTop: 4 }}>{notice}</Text>}
       </View>
     </Animated.View>
   )

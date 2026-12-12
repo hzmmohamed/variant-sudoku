@@ -8,9 +8,10 @@ import type { Invite, Peer, Puzzle, SolveEvent } from "@variant-sudoku/core"
 import { SolveState } from "@variant-sudoku/core"
 import { useMemo, useState } from "react"
 import { Board } from "../Board"
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { Button, TextField } from "../ui/kit"
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { useRoom } from "../room/useRoom"
-import type { Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
 
 interface Props {
   readonly theme: Theme
@@ -58,9 +59,7 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
             <>
               <Text style={s.title}>Couldn't join</Text>
               <Text style={s.sub}>{room.error}</Text>
-              <Pressable style={s.btnPrimary} onPress={() => setAttempt((a) => a + 1)}>
-                <Text style={s.btnPrimaryText}>  Try again  </Text>
-              </Pressable>
+              <Button theme={theme} label="Try again" onPress={() => setAttempt((a) => a + 1)} style={{ alignSelf: "stretch" }} />
             </>
           ) : (
             <>
@@ -68,9 +67,7 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
               <Text style={s.sub}>{room.status === "reconnecting" ? "Can't reach the room yet. Trying again…" : "Opening the invite…"}</Text>
             </>
           )}
-          <Pressable style={s.btn} onPress={onCancel}>
-            <Text style={s.btnText}>Back</Text>
-          </Pressable>
+          <Button theme={theme} kind="text" label="Back" height={44} onPress={onCancel} />
         </View>
       ) : (
         <View style={{ gap: 10 }}>
@@ -88,21 +85,17 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
             {found.puzzle.meta.author ? ` · ${found.puzzle.meta.author}` : ""}
             {preview ? ` · ${preview.placed} of ${preview.toFill} placed` : ""}
           </Text>
-          <TextInput
-            style={s.input}
+          <TextField
+            theme={theme}
+            style={{ marginVertical: 8 }}
             value={draftName}
             onChangeText={setDraftName}
             placeholder="Your name (shown to your partner)"
-            placeholderTextColor={theme.ink3}
             accessibilityLabel="Your name"
           />
-          <Pressable style={s.btnPrimary} onPress={join}>
-            <Text style={s.btnPrimaryText}>Join</Text>
-          </Pressable>
-          <Text style={[s.sub, { fontSize: 12, color: theme.ink2 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
-          <Pressable onPress={onCancel} style={{ minHeight: 44, justifyContent: "center" }}>
-            <Text style={[s.sub, { fontSize: 14 }]}>Not now</Text>
-          </Pressable>
+          <Button theme={theme} label="Join" onPress={join} />
+          <Text style={[s.sub, { ...font.caption, color: theme.ink2 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
+          <Button theme={theme} kind="text" label="Not now" height={44} onPress={onCancel} />
         </View>
       )}
     </View>
@@ -112,13 +105,8 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
 const styles = (t: Theme) =>
   StyleSheet.create({
     wrap: { flex: 1, backgroundColor: t.bg, justifyContent: "center", padding: 24, maxWidth: 480, width: "100%", alignSelf: "center" },
-    avatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", alignSelf: "center" },
-    avatarText: { color: t.surface, fontWeight: "700", fontSize: 20 },
-    title: { fontSize: 18, fontWeight: "700", color: t.ink, textAlign: "center" },
-    sub: { fontSize: 15, color: t.ink2, textAlign: "center" },
-    input: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: 12, fontSize: 15, color: t.ink, marginVertical: 8 },
-    btnPrimary: { height: 48, borderRadius: 8, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },
-    btnPrimaryText: { color: t.bg, fontWeight: "600", fontSize: 15 },
-    btn: { height: 48, paddingHorizontal: 20, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
-    btnText: { color: t.ink, fontWeight: "600", fontSize: 15 },
+    avatar: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", alignSelf: "center" },
+    avatarText: { ...font.title, color: t.surface },
+    title: { ...font.title, color: t.ink, textAlign: "center" },
+    sub: { ...font.body, color: t.ink2, textAlign: "center" },
   })

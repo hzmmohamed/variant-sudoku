@@ -9,7 +9,7 @@ import { Canvas } from "@shopify/react-native-skia"
 import { type Ref, useMemo } from "react"
 import { type HostInstance, View } from "react-native"
 import { BoardLayers, useBoardFonts } from "../Board"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 
 /** Below this size, pencil marks and the selection are left out. */
 const DETAIL_FROM = 100
@@ -40,7 +40,7 @@ export function BoardThumb({ puzzle, events, theme, size, selection, hidden, onL
       ref={ref}
       onLayout={onLayout}
       collapsable={false}
-      style={{ width: size, height: size, borderRadius: detail ? 8 : 6, overflow: "hidden", backgroundColor: theme.surface, opacity: hidden ? 0 : 1 }}
+      style={{ width: size, height: size, borderRadius: detail ? radius.sm : radius.xs, overflow: "hidden", backgroundColor: theme.surface, opacity: hidden ? 0 : 1 }}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >

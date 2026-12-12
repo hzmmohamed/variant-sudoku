@@ -6,7 +6,7 @@
 import { Canvas, Circle, Group, Path, Skia, type SkPath } from "@shopify/react-native-skia"
 import { useState } from "react"
 import { View } from "react-native"
-import type { Theme } from "./theme"
+import { radius, type Theme } from "./theme"
 
 /** Stroke opacity of the pattern ink: a cue, not a mark (text keeps its halo). */
 export const PATTERN_OPACITY = 0.32
@@ -71,7 +71,7 @@ export function Swatch({ k, theme, patterns }: { k: number; theme: Theme; patter
   const [size, setSize] = useState({ w: 0, h: 0 })
   return (
     <View
-      style={{ flex: 1, alignSelf: "stretch", borderRadius: 8, overflow: "hidden", backgroundColor: theme.colours[k] }}
+      style={{ flex: 1, alignSelf: "stretch", borderRadius: radius.sm, overflow: "hidden", backgroundColor: theme.colours[k] }}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {patterns && size.w > 0 && (

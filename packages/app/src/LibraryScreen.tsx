@@ -24,9 +24,10 @@ import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { formatClock } from "./solve/PauseCover"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
-import type { Theme } from "./theme"
+import { font, radius, space, type Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
-import { Button, SectionLabel } from "./ui/kit"
+import { Icon } from "./ui/Icon"
+import { Button, IconButton, noWebOutline, SectionLabel } from "./ui/kit"
 
 interface Props {
   readonly theme: Theme
@@ -75,6 +76,7 @@ export function LibraryScreen(props: Props) {
   const insets = useSafeAreaInsets()
   const snack = useSnackbar()
   const [link, setLink] = useState("")
+  const [linkFocused, setLinkFocused] = useState(false)
   const [preview, setPreview] = useState<Preview>({ _tag: "Idle" })
   const [canPaste, setCanPaste] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -142,15 +144,15 @@ export function LibraryScreen(props: Props) {
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 80, maxWidth: 640, width: "100%", alignSelf: "center" }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 14 }}>
           <Text style={[s.h1, { flex: 1 }]}>Puzzles</Text>
-          <Pressable onPress={() => setMenu(true)} style={s.iconBtn} accessibilityLabel="More">
-            <Text style={{ fontSize: 22, color: theme.ink, marginTop: -6 }}>⋯</Text>
-          </Pressable>
+          <IconButton theme={theme} icon="more" label="More" onPress={() => setMenu(true)} />
         </View>
 
-        <View style={s.inputWrap}>
-          <Text style={{ color: theme.ink2, fontSize: 16 }}>⌁</Text>
+        <View style={[s.inputWrap, linkFocused && { borderWidth: 2, borderColor: theme.ink, paddingHorizontal: 11 }]}>
+          <Icon name="link" color={theme.ink2} size={20} />
           <TextInput
             style={s.input}
+            onFocus={() => setLinkFocused(true)}
+            onBlur={() => setLinkFocused(false)}
             value={link}
             onChangeText={onChange}
             onSubmitEditing={() => submit(link)}
@@ -162,14 +164,12 @@ export function LibraryScreen(props: Props) {
             accessibilityLabel="Puzzle link"
           />
           {canPaste && !link && (
-            <Pressable onPress={() => void paste()} hitSlop={8} accessibilityRole="button">
-              <Text style={{ color: theme.me, fontWeight: "600", fontSize: 15 }}>Paste</Text>
-            </Pressable>
+            <Button theme={theme} kind="link" label="Paste" height={44} onPress={() => void paste()} style={{ paddingHorizontal: space.sm }} />
           )}
         </View>
         {preview._tag === "Idle" && <Text style={s.hint}>From SudokuPad, f-puzzles, Logic Masters or a video description.</Text>}
         {preview._tag === "Loading" && <Text style={s.hint}>Opening the link…</Text>}
-        {preview._tag === "Error" && <Text style={[s.hint, { color: theme.partner }]}>{preview.message}</Text>}
+        {preview._tag === "Error" && <Text style={[s.hint, { color: theme.danger }]}>{preview.message}</Text>}
         {preview._tag === "Ready" && (
           <View style={s.card}>
             <BoardThumb puzzle={preview.puzzle} events={preview.existing?.events ?? []} theme={theme} size={52} />
@@ -183,7 +183,7 @@ export function LibraryScreen(props: Props) {
             </View>
             <Button
               theme={theme}
-              height={40}
+              height={44}
               label={preview.existing ? "Continue" : "Open"}
               onPress={() => {
                 if (preview.existing) onOpenSaved(preview.existing)
@@ -217,13 +217,13 @@ export function LibraryScreen(props: Props) {
           <Row key={p.id} saved={p} theme={theme} flyingTo={flyingTo} onLanding={onLanding} onPress={(from) => onOpenSaved(p, from)} onLongPress={() => setRowActions(p)} onStory={() => onStory(p)} />
         ))}
 
-        <SectionLabel theme={theme}>Find puzzles</SectionLabel>
+        <View style={{ height: 24 }} />
         <Pressable style={({ pressed }) => [s.row, { minHeight: 56 }, pressed && { backgroundColor: theme.surface2 }]} onPress={onFindPuzzles} accessibilityRole="button">
           <View style={{ flex: 1 }}>
             <Text style={s.rowTitle}>Find puzzles</Text>
             <Text style={s.rowSub}>Where to look, and how to bring one back</Text>
           </View>
-          <Text style={{ color: theme.ink2, fontSize: 18 }}>›</Text>
+          <Icon name="chevronRight" color={theme.ink2} size={20} />
         </Pressable>
       </ScrollView>
 
@@ -268,7 +268,7 @@ function Together({ theme }: { theme: Theme }) {
   return (
     <View style={[s.badgeTogether, { flexDirection: "row", alignItems: "center", gap: 4 }]}>
       <View style={s.badgeDot} />
-      <Text style={{ fontSize: 11, fontWeight: "600", color: theme.ink2 }}>together</Text>
+      <Text style={{ ...font.caption, fontWeight: "600", color: theme.ink2 }}>together</Text>
     </View>
   )
 }
@@ -319,12 +319,12 @@ function ContinueCard(
         <BoardThumb ref={spot.ref} onLayout={spot.onLayout} hidden={spot.hidden} puzzle={puzzle} events={saved?.events ?? []} theme={theme} size={size} selection={saved?.lastSelection ?? []} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
-        <Text style={[s.rowTitle, { fontSize: 17, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}{saved?.label ? ` · ${saved.label}` : ""}</Text>
+        <Text style={[s.rowTitle, { ...font.bodyL, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}{saved?.label ? ` · ${saved.label}` : ""}</Text>
         {saved?.invite && <Together theme={theme} />}
       </View>
       {puzzle.meta.author && <Text style={[s.rowSub, { marginTop: 2 }]}>{puzzle.meta.author}</Text>}
-      <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, marginTop: 8, marginBottom: 4 }}>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(100 * done) / Math.max(1, fill)}%` }} />
+      <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.line, marginTop: 8, marginBottom: 4 }}>
+        <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.ink, width: `${(100 * done) / Math.max(1, fill)}%` }} />
       </View>
       <Text style={s.rowSub}>{sub}</Text>
     </Pressable>
@@ -349,9 +349,7 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
       </View>
       {saved.invite && !saved.solved && <Together theme={theme} />}
       {onStory && (
-        <Pressable onPress={onStory} hitSlop={10} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button" accessibilityLabel={`Story of ${meta.title ?? "this solve"}`}>
-          <Text style={{ fontSize: 13, fontWeight: "600", color: theme.me }}>Story</Text>
-        </Pressable>
+        <Button theme={theme} kind="link" label="Story" height={44} accessibilityLabel={`Story of ${meta.title ?? "this solve"}`} onPress={onStory} style={{ paddingHorizontal: space.sm }} />
       )}
     </Pressable>
   )
@@ -359,16 +357,16 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
 
 const styles = (t: Theme) =>
   StyleSheet.create({
-    h1: { fontSize: 24, fontWeight: "700", color: t.ink },
-    iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-    inputWrap: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
-    input: { flex: 1, fontSize: 15, color: t.ink, height: 46 },
-    hint: { fontSize: 12, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
-    card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
+    h1: { ...font.h1, color: t.ink },
+    inputWrap: { height: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+    // The ring is drawn on the wrapper, so the field itself has no outline (web).
+    input: { flex: 1, fontSize: font.body.fontSize, color: t.ink, height: 44, paddingLeft: 0, ...noWebOutline },
+    hint: { ...font.caption, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
+    card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line },
-    rowTitle: { fontSize: 15, fontWeight: "700", color: t.ink },
-    rowSub: { fontSize: 12, color: t.ink2 },
+    rowTitle: { ...font.body, fontWeight: "700", color: t.ink },
+    rowSub: { ...font.caption, color: t.ink2 },
     // ink2 text (5.9:1 on surface2) with a partner-coloured dot: partner text on surface2 is only 3.7:1 in light.
-    badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
-    badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: t.partner },
+    badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: "hidden" },
+    badgeDot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: t.partner },
   })

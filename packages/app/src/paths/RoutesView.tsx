@@ -7,8 +7,8 @@ import { foldBranches, OTHERS, type PathsMap, type PathsTree, type Puzzle, regio
 import { Canvas, Path, RoundedRect, Skia } from "@shopify/react-native-skia"
 import { useMemo } from "react"
 import { ActivityIndicator, Pressable, Text, View } from "react-native"
-import type { Theme } from "../theme"
-import { Button } from "../ui/kit"
+import { font, radius, space, type Theme } from "../theme"
+import { Button, labelText } from "../ui/kit"
 import { GlyphShapes, RouteStrip } from "./RouteGlyph"
 import type { MapState } from "./routes"
 
@@ -78,10 +78,10 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
         {edges.filter((e) => !e.mine).map((e, i) => <Path key={`o${i}`} path={e.path} style="stroke" strokeWidth={e.w} strokeCap="round" color={theme.ink3} />)}
         {edges.filter((e) => e.mine).map((e, i) => <Path key={`m${i}`} path={e.path} style="stroke" strokeWidth={e.w} strokeCap="round" color={theme.me} />)}
         {nodes.map((n, i) => (
-          <RoundedRect key={`c${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={7} color={theme.surface} />
+          <RoundedRect key={`c${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={radius.sm} color={theme.surface} />
         ))}
         {nodes.map((n, i) => (
-          <RoundedRect key={`e${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={7} style="stroke" strokeWidth={n.mine ? 2.5 : 1} color={n.mine ? theme.me : theme.ink3} />
+          <RoundedRect key={`e${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={radius.sm} style="stroke" strokeWidth={n.mine ? 2.5 : 1} color={n.mine ? theme.me : theme.ink3} />
         ))}
         {nodes.filter((n) => n.region !== OTHERS).map((n, i) => (
           <GlyphShapes key={`g${i}`} puzzle={puzzle} region={n.region} seen={n.seen} mine={n.mine} size={GLYPH} theme={theme} x={n.x - GLYPH / 2} y={n.y - GLYPH / 2} />
@@ -99,10 +99,15 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
             accessibilityLabel={a11y}
             style={{ position: "absolute", left: n.x - 30, top: n.y - CARD / 2, width: 60, alignItems: "center" }}
           >
-            <View style={{ width: CARD, height: CARD, alignItems: "center", justifyContent: "center" }}>
-              {n.region === OTHERS && <Text style={{ fontSize: 16, fontWeight: "700", color: theme.ink2 }}>+</Text>}
-            </View>
-            <Text style={{ fontSize: 11, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
+            {({ pressed }) => (
+              <>
+                {/* the card is drawn in Skia: a press lays a faint ink wash over it */}
+                <View style={[{ width: CARD, height: CARD, alignItems: "center", justifyContent: "center", borderRadius: radius.sm }, pressed && { backgroundColor: theme.ink, opacity: 0.12 }]}>
+                  {n.region === OTHERS && <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink2 }}>+</Text>}
+                </View>
+                <Text style={{ ...font.caption, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
+              </>
+            )}
           </Pressable>
         )
       })}
@@ -110,7 +115,7 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
   )
 }
 
-export function RoutesView({ puzzle, theme, width, state, route, shared, together, adding, onAdd, onJump, onRetry }: {
+export function RoutesView({ puzzle, theme, width, state, route, shared, together, adding, canAdd, onAdd, onJump, onRetry }: {
   puzzle: Puzzle
   theme: Theme
   width: number
@@ -119,12 +124,14 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   shared: boolean
   together: boolean
   adding: boolean
+  /** The solve may add its route: the same no-clashes gate as the Solved panel. */
+  canAdd: boolean
   onAdd: () => void
   onJump: (region: number) => void
   onRetry: () => void
 }) {
   const name = (r: number) => regionName(puzzle, r)
-  const note = (text: string) => <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginTop: 16 }}>{text}</Text>
+  const note = (text: string) => <Text style={{ ...font.body, color: theme.ink2, marginTop: space.lg }}>{text}</Text>
   if (route.length === 0) return note("This puzzle has no regions, so there's no route to map.")
   if (state._tag === "NoServer") return note("Routes come from the room server. Set one in Settings to see how others played this puzzle.")
   if (state._tag === "Loading") return <ActivityIndicator style={{ marginTop: 32 }} color={theme.ink2} accessibilityLabel="Loading routes" />
@@ -138,29 +145,39 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   }
   const { map } = state
   const head = routeHeadline(map, route, shared, name)
+  // an unclean solve isn't asked to add itself
+  const detail = shared || canAdd ? head.detail : head.detail.replace(/\s*Add yours[^.]*\./, "").trim()
   return (
-    <View style={{ marginTop: 14 }}>
-      <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink }} accessibilityRole="header">{head.title}</Text>
-      {head.detail !== "" && <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginTop: 4 }}>{head.detail}</Text>}
-      {!shared && (
-        <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: 12 }} />
-      )}
+    <View style={{ marginTop: space.lg }}>
+      <Text style={{ ...font.title, color: theme.ink }} accessibilityRole="header">{head.title}</Text>
+      {detail !== "" && <Text style={{ ...font.body, color: theme.ink2, marginTop: space.xs }}>{detail}</Text>}
+      {!shared &&
+        (canAdd ? (
+          <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: space.md }} />
+        ) : (
+          <Text style={{ ...font.footnote, color: theme.ink2, marginTop: space.md }}>Routes come from clean solves. This board has a clash, so it isn't added.</Text>
+        ))}
       {map.count > 0 && (
         <View style={{ marginTop: 14 }}>
-          <Text style={{ fontSize: 12, color: theme.ink2, textAlign: "center" }}>Start · {map.count} {map.count === 1 ? "solve" : "solves"}</Text>
+          <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }}>Start · {map.count} {map.count === 1 ? "solve" : "solves"}</Text>
           <RouteTree puzzle={puzzle} map={map} route={route} shared={shared} width={width} theme={theme} onJump={onJump} />
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 4 }}>
-            {shared && <Swatch theme={theme} color={theme.me} w={4} label={together ? "your route, together" : "your route"} />}
-            <Swatch theme={theme} color={theme.ink3} w={2} label="others · thicker = more" />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.lg, marginTop: space.xs }}>
+            {shared && <Swatch theme={theme} color={theme.me} w={4} label={together ? "Your route, together" : "Your route"} />}
+            <Swatch theme={theme} color={theme.ink3} w={2} label="Other solvers (thicker = more)" />
           </View>
         </View>
       )}
-      <Text style={{ fontSize: 12, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: 20, marginBottom: 8 }}>YOUR WHOLE ROUTE</Text>
-      <RouteStrip puzzle={puzzle} route={route} mine size={22} theme={theme} />
-      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.ink2, marginTop: 10 }}>
-        After a few steps every route meets the same solution.{shared ? " Tap one of your boxes to replay from there." : ""}
-      </Text>
-      <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 16, textAlign: "center" }}>Routes are anonymous · box order only, no names, times or digits</Text>
+      <Text style={{ ...labelText(theme), marginTop: space.xl, marginBottom: space.sm }} accessibilityRole="header">Your whole route</Text>
+      {/* 32 px boxes: the route reads as the page's object, not a row of specks */}
+      <RouteStrip puzzle={puzzle} route={route} mine size={32} theme={theme} />
+      {/* the two notes as one small group under its own label, not loose whispers down the page */}
+      <Text style={{ ...labelText(theme), marginTop: space.xl, marginBottom: space.sm }} accessibilityRole="header">About routes</Text>
+      <View style={{ gap: space.xs }}>
+        <Text style={{ ...font.footnote, color: theme.ink2 }}>
+          After a few steps every route meets the same solution.{shared ? " Tap one of your boxes to replay from there." : ""}
+        </Text>
+        <Text style={{ ...font.footnote, color: theme.ink2 }}>Routes are anonymous: box order only, no names, times or digits.</Text>
+      </View>
     </View>
   )
 }
@@ -169,7 +186,7 @@ function Swatch({ theme, color, w, label }: { theme: Theme; color: string; w: nu
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <View style={{ width: 20, height: w, borderRadius: w, backgroundColor: color }} />
-      <Text style={{ fontSize: 12, color: theme.ink2 }}>{label}</Text>
+      <Text style={{ ...font.caption, color: theme.ink2 }}>{label}</Text>
     </View>
   )
 }

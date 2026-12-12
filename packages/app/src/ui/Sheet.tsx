@@ -14,14 +14,18 @@
  *   unmounting (the rules).
  * - Keyboard: the sheet lifts with it (`keyboard="lift"`).
  * - Width ≥ 700: modal sheets are 480 wide and centred.
+ * - Height: a sheet never reaches into the screen's header row (it stops
+ *   `TOP_CLEAR` below the safe area, so the header stays whole above the
+ *   scrim), and a modal sheet is at least as tall as the `SheetFloor` its
+ *   screen sets (the solve screen: its tools), so nothing peeks out half-cut;
+ *   a shorter "content" sheet keeps its content at the bottom of that height.
  * The parent owns `open`: set it false (Android back, a button) and the sheet
  * animates out.
  */
-import { type ReactNode, useEffect, useState } from "react"
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import Animated, {
-  Easing,
   interpolate,
   useAnimatedStyle,
   useReducedMotion,
@@ -31,7 +35,8 @@ import Animated, {
 } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
-import type { Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
+import { dur, ease } from "./motion"
 
 export type Snap = number | "content"
 
@@ -62,11 +67,16 @@ export interface SheetProps {
   readonly children: ReactNode
 }
 
-const OPEN = { duration: 280, easing: Easing.bezier(0.2, 0.8, 0.2, 1) }
-const CLOSE = { duration: 220, easing: Easing.bezier(0.4, 0, 1, 1) }
+const OPEN = { duration: dur.sheet, easing: ease.sheet }
+const CLOSE = { duration: dur.close, easing: ease.in }
 const SPRING = { damping: 28, stiffness: 320, mass: 0.9 }
 const HANDLE = 28
 const HEADER = 44
+/** Kept clear above every sheet: a screen header row (48) and a gap. */
+export const TOP_CLEAR = 56
+
+/** The least height a modal sheet opens to on this screen (px from the bottom edge). */
+export const SheetFloor = createContext(0)
 
 export function Sheet(props: SheetProps) {
   const { open, onClose, theme, title, snapPoints = ["content"], initialSnap = 0, modal = true, scrimFrom = 0, peek = 0, peekContent, headerRight, footer, keyboard = "none", scroll = true, onSnap, children } =
@@ -78,10 +88,15 @@ export function Sheet(props: SheetProps) {
   const [mounted, setMounted] = useState(open || docked)
   const [contentH, setContentH] = useState(0)
   const [kb, setKb] = useState(0)
-  const maxH = H - insets.top - 8 - kb
+  const floor = useContext(SheetFloor)
+  const maxH = H - insets.top - TOP_CLEAR - kb
   const chrome = HANDLE + (title || headerRight ? HEADER : 0) + Math.max(16, insets.bottom)
-  const heights = snapPoints.map((p) => Math.min(maxH, p === "content" ? chrome + contentH + (footer ? 64 : 0) : p <= 1 ? H * p : p))
+  const heights = snapPoints.map((p) => Math.min(maxH, Math.max(modal ? floor : 0, p === "content" ? chrome + contentH + (footer ? 64 : 0) : p <= 1 ? H * p : p)))
   const maxSnapH = Math.max(...heights, peek)
+  // A short content sheet raised to the floor: the spare height goes above its title, so the title and its
+  // content stay one group at the bottom (by the thumbs), with no empty band under the actions or the title.
+  const lifted = modal && contentH > 0 && snapPoints.every((p) => p === "content") && maxSnapH > chrome + contentH + (footer ? 64 : 0) + 1
+  const spare = lifted ? Math.max(0, maxSnapH - (chrome + contentH + (footer ? 64 : 0))) : 0
   // y = translateY of a panel whose height is maxSnapH: 0 = highest snap open.
   const yFor = (h: number) => maxSnapH - h
   const closedY = docked ? yFor(peek) : maxSnapH + 24
@@ -169,7 +184,7 @@ export function Sheet(props: SheetProps) {
   const scrimTopY = snapYs[Math.min(scrimFrom, snapYs.length - 1)] ?? 0
   const scrimStartY = scrimFrom > 0 ? (snapYs[scrimFrom - 1] ?? closedY) : closedY
   const scrimStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(y.value, [scrimStartY, scrimTopY], [0, theme.bg === "#171614" ? 0.5 : 0.32], "clamp") * fade.value,
+    opacity: interpolate(y.value, [scrimStartY, scrimTopY], [0, theme.scrimOpacity], "clamp") * fade.value,
   }))
   const panelStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }], opacity: fade.value }))
   const peekStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [closedY - 40, closedY], [0, 1], "clamp") }))
@@ -182,7 +197,7 @@ export function Sheet(props: SheetProps) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {modal && (
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg === "#171614" ? "#000000" : theme.ink }, scrimStyle]} pointerEvents={open ? "auto" : "none"}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.scrim }, scrimStyle]} pointerEvents={open ? "auto" : "none"}>
           <Pressable style={{ flex: 1 }} onPress={() => (kb > 0 ? Keyboard.dismiss() : onClose())} accessibilityRole="button" accessibilityLabel="Close" />
         </Animated.View>
       )}
@@ -202,6 +217,7 @@ export function Sheet(props: SheetProps) {
             >
               <View style={s.grabber} />
             </Pressable>
+            {spare > 0 && <View style={{ height: spare }} />}
             {docked && peekContent && (
               <Animated.View style={[s.peekRow, peekStyle]} pointerEvents={open ? "none" : "auto"}>
                 {peekContent}
@@ -239,18 +255,19 @@ const styles = (t: Theme, bottomInset: number) =>
       position: "absolute",
       left: 0,
       right: 0,
-      backgroundColor: t.surface,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      // a layer over the page: one step up from the surface in dark
+      backgroundColor: t.raised,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       borderWidth: 1,
       borderBottomWidth: 0,
       borderColor: t.line,
       overflow: "hidden",
     },
     handle: { height: HANDLE, alignItems: "center", justifyContent: "center" },
-    grabber: { width: 36, height: 4, borderRadius: 99, backgroundColor: t.line },
+    grabber: { width: 36, height: 4, borderRadius: radius.pill, backgroundColor: t.line },
     peekRow: { position: "absolute", left: 16, right: 16, top: 2, height: 40, flexDirection: "row", alignItems: "center" },
     header: { height: HEADER, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-    title: { fontSize: 17, fontWeight: "700", color: t.ink, flex: 1 },
+    title: { ...font.title, color: t.ink, flex: 1 },
     footer: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(0, 8 - bottomInset) },
   })

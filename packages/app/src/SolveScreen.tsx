@@ -27,12 +27,12 @@
  *   a dashed outline, a two-finger tap pings a cell, their digits flash (4A), and a
  *   P2P call runs alongside.
  */
-import { type CellIndex, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
+import { type CellIndex, checkMistakes, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import type { HostInstance } from "react-native"
-import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { Easing, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Board } from "./Board"
 import { useCall } from "./call/useCall"
@@ -56,11 +56,13 @@ import { ClockChip } from "./solve/ClockChip"
 import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
-import type { Theme } from "./theme"
-import { padHeight, Tools } from "./Tools"
-import { Sheet } from "./ui/Sheet"
+import { font, radius, space, type Theme } from "./theme"
+import { CAPTION_ROOM, MODE_GAP, MODE_H, MODE_H_TALL, padHeight, Tools } from "./Tools"
+import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
-import { Button } from "./ui/kit"
+import { Icon } from "./ui/Icon"
+import { fadeIn, fadeOut } from "./ui/motion"
+import { Button, IconButton } from "./ui/kit"
 import { useScreenshot } from "./useScreenshot"
 import { useTimer } from "./solve/useTimer"
 import { useSolve } from "./useSolve"
@@ -91,7 +93,12 @@ interface Props {
 const PING_MS = 2000
 const IDLE_MS = 5 * 60_000
 const TOP_BAR = 48
-const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
+const MODE_BAR = MODE_H + MODE_GAP // mode bar and the gap under it (Tools)
+const KEY_MAX = 80
+/** The docked rules sheet's top sits this far above the tools' 8 px bottom padding, i.e. 12 over the tools. */
+const RULES_OVER = 20
+/** Space the column always keeps between the board and the tools. */
+const COL_GAP = 16
 
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | "route" | undefined
 
@@ -100,8 +107,11 @@ export function SolveScreen(props: Props) {
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
+  // Small phones: the header sheds labels so the puzzle's name keeps >= 120 pt.
+  const compact = !tablet && width < 380
   const s = styles(theme)
   const snack = useSnackbar()
+  const reduced = useReducedMotion()
   const savedRef = useRef(initial)
   const [invite, setInvite] = useState<Invite | undefined>(initial.invite)
   const [sheet, setSheet] = useState<SheetName>()
@@ -203,6 +213,7 @@ export function SolveScreen(props: Props) {
     setTimeout(() => setPings((p) => p.filter((c) => c !== cell)), PING_MS)
   }, [])
 
+  const arrivedTo = useRef<Set<string>>(new Set())
   const callSignal = useRef<(from: string, data: unknown) => void>(() => undefined)
   const hintRemote = useRef<(actor: string, hint: SharedHint | null) => void>(() => undefined)
   const callLive = useRef(false)
@@ -214,7 +225,9 @@ export function SolveScreen(props: Props) {
     history: solve.history,
     timer: timer.seed,
     active: timer.isActive,
-    onWelcome: (_puzzle, events, _peers, clock, now) => {
+    onWelcome: (_puzzle, events, peers, clock, now) => {
+      // Whoever was already here when we arrived: we joined them, not the other way round.
+      arrivedTo.current = new Set(peers.filter((p) => !prevPeers.current.has(p.actor)).map((p) => p.actor))
       solve.applyRemote(events, { flashDigits: false })
       timer.welcome(clock, now)
     },
@@ -284,7 +297,10 @@ export function SolveScreen(props: Props) {
     for (const p of room.peers) {
       const was = prevPeers.current.get(p.actor)
       const who = p.name || "Your partner"
-      if (was === undefined) snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : `${who} joined.` })
+      if (was === undefined) {
+        const joinedThem = arrivedTo.current.delete(p.actor)
+        snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : joinedThem ? `You're in ${who}'s room.` : `${who} joined.`, avatar: who })
+      }
       else if (p.status === "away" && was !== "away") snack.show({ text: `${who} stepped away.` })
       else if (p.status === "here" && was === "away") snack.show({ text: `${who} is back.` })
     }
@@ -370,9 +386,9 @@ export function SolveScreen(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSolved])
   const arc = useMemo(() => (solved ? solveArc(initial.puzzle, solve.history()) : undefined), [solved, initial.puzzle, solve])
+  const units = useMemo(() => houses(initial.puzzle), [initial.puzzle])
 
   // --- pairs and triples lens (design/hints 1A/2A): local to this device -------------------
-  const units = useMemo(() => houses(initial.puzzle), [initial.puzzle])
   const lensOn = !!settings.pairs && !solved
   const subsets = useMemo(() => (lensOn ? markSubsets(initial.puzzle, solve.view, units) : []), [lensOn, initial.puzzle, solve.view, units])
   const subsetsRef = useRef(subsets)
@@ -539,7 +555,8 @@ export function SolveScreen(props: Props) {
   })
   const openStory = () => onStory({ ...savedRef.current, events: solve.history() })
 
-  // --- the route, offered to the puzzle's map once the panel is up (design/solve-paths 3A) ---
+  // --- the route (design/solve-paths 3A): the solved moment lands first; the panel then offers
+  // "Add your route", which opens the sheet. Never for a board with conflicts. ---
   const routeTarget = pathsServer({ ...savedRef.current, ...(invite ? { invite } : {}) }, settings.server)
   const mine = useMemo(
     () => (solved ? mineOf({ ...savedRef.current, ...(invite ? { invite } : {}), events: solve.history() }, settings.actor) : undefined),
@@ -547,47 +564,65 @@ export function SolveScreen(props: Props) {
     [solved, invite, settings.actor],
   )
   const [addingRoute, setAddingRoute] = useState(false)
+  const [routeShared, setRouteShared] = useState(!!initial.routeShared)
+  const clean = useMemo(() => (solved ? checkMistakes(initial.puzzle, solve.view, units).length === 0 : false), [solved, initial.puzzle, solve.view, units])
+  const routeOffer = !!mine && !!routeTarget && !routeShared && clean && mine.summary.route.length > 0
   const addRoute = useCallback(async (): Promise<boolean> => {
     if (!mine || !routeTarget) return false
     try {
       await postRoute(routeTarget, mine)
       persist({ routeShared: true })
+      setRouteShared(true)
       return true
     } catch {
       return false
     }
   }, [mine, routeTarget, persist])
+  // "Always add my routes": added quietly once the panel is up; nothing opens over it.
   useEffect(() => {
-    if (!justSolved || !panelShown || !mine || !routeTarget || savedRef.current.routeShared || mine.summary.route.length === 0) return
-    if (settings.shareRoutes) void addRoute()
-    else setSheet("route")
+    if (justSolved && panelShown && routeOffer && settings.shareRoutes) void addRoute()
     // once, when the Solved panel appears after the solved moment
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSolved, panelShown])
 
   // --- layout ------------------------------------------------------------------------------
   // Board first (3A): size the board against the smallest tools (48 px keys),
-  // then let the keys grow, up to 64 px, into whatever height is left.
-  const avail = height - insets.top - insets.bottom - TOP_BAR - 16
+  // then let the keys grow, up to 80 px, into whatever height is left; the
+  // tallest keys get the taller mode bar.
+  const avail = height - insets.top - insets.bottom - TOP_BAR - COL_GAP
   const boardSize = Math.floor(
     tablet ? Math.min(height - insets.top - insets.bottom - TOP_BAR - 24, width * 0.58) : Math.min(Math.min(width, 600) - 16, avail - MODE_BAR - padHeight(48), 560),
   )
-  const keyH = tablet ? 60 : Math.max(48, Math.min(64, Math.floor((avail - boardSize - MODE_BAR - 12) / 3)))
-  const toolsH = MODE_BAR + padHeight(keyH)
+  const keyH = tablet ? 60 : Math.max(48, Math.min(KEY_MAX, Math.floor((avail - boardSize - MODE_BAR - 4 - 48) / 3)))
+  const modeH = keyH >= 76 ? MODE_H_TALL : MODE_H
+  const toolsH = modeH + MODE_GAP + padHeight(keyH)
+  // Height left over once board and tools fit (less the bottom padding) is
+  // split evenly: above the board, and above the tools, where the toast and
+  // the lens line float.
+  const free = avail - boardSize - toolsH - 8
+  const boardTop = tablet ? 0 : Math.max(0, Math.min(free, Math.floor((free + COL_GAP) / 2) - COL_GAP / 2))
+  // The toast never covers a cell. It floats above the tools (8 over them, or 4 over the docked
+  // rules' edge); when the gap under the board is short it goes compact (36), and when even that
+  // won't fit (small phones) it lies over the mode bar, letting touches through.
+  const gapUnderBoard = tablet ? Number.POSITIVE_INFINITY : free + COL_GAP - boardTop
+  const slotPad = rulesOpen && !tablet ? RULES_OVER - 4 : 8
+  const toastRoom = gapUnderBoard - slotPad - space.sm // never closer than space.sm to the board's frame
+  const toastFit: "full" | "compact" | "over" = toastRoom >= 44 ? "full" : toastRoom >= 36 ? "compact" : "over"
+  // A new mode's name: above the bar only when the gap under the board holds it (and the lens line
+  // isn't there); otherwise inside the active tab. Never while a sheet covers the tools.
+  const caption = rulesOpen || sheet !== undefined || explain !== undefined ? "none" : gapUnderBoard >= CAPTION_ROOM && !lensOn ? "above" : "inside"
   const { meta } = initial.puzzle
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
   const rulesBody = (
     <View style={{ gap: 8 }}>
-      {meta.author && <Text style={{ fontSize: 13, color: theme.ink2 }}>by {meta.author}</Text>}
+      {meta.author && <Text style={{ ...font.footnote, color: theme.ink2 }}>by {meta.author}</Text>}
       {rulesText.split(/\n\s*\n|\n/).map((p, i) => (
-        <Text key={i} style={{ fontSize: 15, lineHeight: 22, color: theme.ink }}>
+        <Text key={i} style={{ ...font.body, lineHeight: 22, color: theme.ink }}>
           {p}
         </Text>
       ))}
       {meta.origin?.startsWith("http") && (
-        <Pressable onPress={() => void Linking.openURL(meta.origin!)} style={{ minHeight: 44, justifyContent: "center" }}>
-          <Text style={{ color: theme.me, fontWeight: "600" }}>Open the original puzzle ↗</Text>
-        </Pressable>
+        <Button theme={theme} kind="link" label="Open the original puzzle" height={44} onPress={() => void Linking.openURL(meta.origin!)} style={{ alignSelf: "flex-start", paddingHorizontal: 0 }} />
       )}
     </View>
   )
@@ -595,7 +630,7 @@ export function SolveScreen(props: Props) {
   const board = paused ? (
     <PauseCover size={boardSize} theme={theme} regions={initial.puzzle.regions} rows={initial.puzzle.rows} cols={initial.puzzle.cols} elapsedMs={elapsed} placed={placed} toFill={toFill} {...(pauseNotice ? { notice: pauseNotice } : {})} />
   ) : (
-    <Animated.View entering={FadeIn.duration(180)}>
+    <Animated.View entering={fadeIn(reduced)}>
       <Board
         puzzle={initial.puzzle}
         view={solve.view}
@@ -629,7 +664,7 @@ export function SolveScreen(props: Props) {
   )
 
   const tools = paused ? (
-    <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={{ height: toolsH, justifyContent: "flex-end" }}>
+    <Animated.View entering={fadeIn(reduced)} exiting={fadeOut(reduced)} style={{ height: toolsH, justifyContent: "flex-end" }}>
       <Button theme={theme} label="Resume" height={56} onPress={() => (timer.request({ _tag: "Run" }), (lastTouch.current = Date.now()))} />
     </Animated.View>
   ) : panelShown && solved && arc ? (
@@ -643,29 +678,36 @@ export function SolveScreen(props: Props) {
       me={settings.actor}
       names={savedRef.current.partnerNames ?? {}}
       compact={keyH <= 48}
+      room={tablet ? undefined : toolsH + gapUnderBoard - space.lg}
       onStory={openStory}
       onShare={() => setSheet("share")}
       onBack={onBack}
+      {...(routeOffer && !settings.shareRoutes ? { onRoute: () => setSheet("route") } : {})}
     />
   ) : (
-    <Animated.View exiting={FadeOut.duration(160)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
+    <Animated.View exiting={fadeOut(reduced)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
       <Tools
         solve={solve}
         theme={theme}
         keyH={keyH}
+        modeH={modeH}
         haptics={settings.haptics}
         patterns={settings.colourPatterns ?? false}
-        lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
+        {...(compact ? {} : { lens: { on: lensOn, onToggle: () => onPairs(!settings.pairs) } })}
         bulb={{
           on: hint.panel && !solved,
-          dot: hint.unseen,
+          // a partner's unseen ask (partner dot), or a hint parked by a mode change or "I'll do it": its outline
+          // stays on the board, so the bulb keeps a hint-coloured dot as the way back to it
+          dot: hint.unseen ? "partner" : !hint.panel && !solved && hint.hint ? "hint" : undefined,
           glow: stuck.glow,
           label:
             hint.unseen && hint.hint
               ? `Hint. ${nameOf(hint.hint.asker)} asked for a hint`
               : hint.panel
                 ? "Hint, showing. Tap for the number pad"
-                : stuck.glow
+                : hint.hint && !solved
+                  ? "Hint. One is open: tap to see it"
+                  : stuck.glow
                   ? "Hint. Stuck? One is ready whenever you want it"
                   : "Hint",
           onPress: () => {
@@ -674,6 +716,7 @@ export function SolveScreen(props: Props) {
           },
         }}
         onMode={hint.later}
+        caption={caption}
         panel={
           hint.panel && !solved ? (
             <HintPanel
@@ -702,9 +745,11 @@ export function SolveScreen(props: Props) {
         ]
       : [
           { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
-          { label: settings.showClock ? "Hide the clock" : "Show the clock", onPress: () => onShowClock(!settings.showClock) },
+          // small phones: the lens leaves the tool row (six mode tabs keep >= 44 pt to the touch) and lives here
+          { label: "Highlight pairs and triples", toggle: lensOn, onPress: () => onPairs(!settings.pairs), hidden: !compact },
+          { label: "Show the clock", toggle: settings.showClock, onPress: () => onShowClock(!settings.showClock) },
         ]),
-    { label: "Open the original puzzle ↗", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
+    { label: "Open the original puzzle", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
     { label: "Leave the room", confirm: "Tap again to leave", onPress: leaveRoom, hidden: !invite },
     { label: "Start over…", confirm: "Tap again to clear your work", onPress: startOver },
     { label: "Send feedback", onPress: () => setSheet("feedback") },
@@ -715,9 +760,7 @@ export function SolveScreen(props: Props) {
     <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }} onTouchStart={touch}>
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 8, maxWidth: tablet ? undefined : 600, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
-          <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back to puzzles">
-            <Text style={{ fontSize: 24, color: theme.ink }}>‹</Text>
-          </Pressable>
+          <IconButton theme={theme} icon="chevronLeft" label="Back to puzzles" onPress={onBack} />
           {tablet ? (
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
@@ -727,24 +770,40 @@ export function SolveScreen(props: Props) {
             <Pressable
               ref={titleRef}
               onPress={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
-              style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" }}
+              style={({ pressed }) => [
+                // padded into its own margin, so a press can fill it without moving the title
+                { flex: 1, minWidth: 120, minHeight: 44, justifyContent: "center", marginHorizontal: -space.xs, paddingHorizontal: space.xs, borderRadius: radius.md },
+                pressed && { backgroundColor: theme.surface2 },
+              ]}
               accessibilityRole="button"
               accessibilityLabel={`${meta.title ?? "Untitled puzzle"}. Rules`}
               accessibilityState={{ expanded: rulesOpen }}
             >
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
-              <Text style={s.sub} numberOfLines={1}>
-                <Text style={{ color: theme.me, fontWeight: "600" }}>Rules ›</Text>
-                {meta.author ? ` · by ${meta.author}` : ""}
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", minWidth: 0 }}>
+                <Text style={[s.sub, { color: theme.accent, fontWeight: "600" }]}>Rules</Text>
+                <Icon name="chevronRight" size={16} color={theme.accent} />
+                {meta.author && !compact && (
+                  <Text style={[s.sub, { flexShrink: 1, marginLeft: space.xs }]} numberOfLines={1}>
+                    by {meta.author}
+                  </Text>
+                )}
+              </View>
             </Pressable>
           )}
           <View ref={inviteRef} collapsable={false}>
+          {/* a finished puzzle offers no invite (a room already open stays reachable) */}
           {invite ? (
-            <CallPill theme={theme} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
-          ) : (
-            <Pressable onPress={startInvite} style={s.chip} accessibilityLabel="Invite a friend">
-              <Text style={s.chipText}>Invite</Text>
+            <CallPill theme={theme} compact={compact} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
+          ) : solved ? null : (
+            <Pressable
+              onPress={startInvite}
+              hitSlop={{ top: 4, bottom: 4 }}
+              style={({ pressed }) => [s.chip, pressed && { backgroundColor: theme.surface2 }]}
+              accessibilityRole="button"
+              accessibilityLabel="Invite a friend"
+            >
+              <Text style={s.chipText} maxFontSizeMultiplier={1.3}>Invite</Text>
             </Pressable>
           )}
           </View>
@@ -754,19 +813,20 @@ export function SolveScreen(props: Props) {
             started={started}
             paused={paused}
             solved={solved}
+            timeShown={panelShown}
             showClock={settings.showClock}
+            compact={compact}
             onPause={() => timer.request({ _tag: "Pause", reason: "user" })}
             onResume={() => timer.request({ _tag: "Run" })}
           />
-          <Pressable onPress={() => setSheet("menu")} style={s.iconBtn} accessibilityLabel="More">
-            <Text style={{ fontSize: 22, color: theme.ink, marginTop: -6 }}>⋯</Text>
-          </Pressable>
+          <IconButton theme={theme} icon="more" label="More" onPress={() => setSheet("menu")} />
         </View>
 
-        <View style={{ flexDirection: tablet ? "row" : "column", gap: 16, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
+        <View style={{ flexDirection: tablet ? "row" : "column", gap: COL_GAP, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
           <View
             ref={boardRef}
             collapsable={false}
+            style={{ marginTop: boardTop }}
             onLayout={onBoardLayout ? () => boardRef.current?.measureInWindow((x, y, w) => w > 0 && onBoardLayout({ x, y, size: w })) : undefined}
           >
             {board}
@@ -774,21 +834,27 @@ export function SolveScreen(props: Props) {
           <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : insets.bottom + 8 }}>
             {tablet && (
               <ScrollView style={{ maxHeight: 260, marginBottom: 12 }} contentContainerStyle={{ paddingBottom: 8 }}>
-                <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink, marginBottom: 6 }}>Rules</Text>
+                <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink, marginBottom: 6 }}>Rules</Text>
                 {rulesBody}
               </ScrollView>
             )}
             <View>
               {/* floats just above the tools; keeps no empty strip of its own */}
-              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: 8 }} pointerEvents="box-none">
+              {/* with the rules docked over the tools it rises clear of the sheet's top edge (4 above it) */}
+              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: slotPad }} pointerEvents="box-none">
                 {lensOn && !paused && (
-                  <Text style={{ textAlign: "center", fontSize: 13, color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
+                  <Text style={{ ...font.footnote, textAlign: "center", color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
                     {lensCount}
                   </Text>
                 )}
-                <SnackbarSlot theme={theme} />
+                {toastFit !== "over" && <SnackbarSlot theme={theme} compact={toastFit === "compact"} />}
               </View>
               <View ref={toolsRef} collapsable={false}>{tools}</View>
+              {toastFit === "over" && (
+                <View style={{ position: "absolute", left: 0, right: 0, top: (modeH - 36) / 2 }} pointerEvents="box-none">
+                  <SnackbarSlot theme={theme} compact passThrough />
+                </View>
+              )}
             </View>
           </View>
         </View>
@@ -801,7 +867,7 @@ export function SolveScreen(props: Props) {
           theme={theme}
           title="Rules"
           modal={false}
-          snapPoints={[toolsH + insets.bottom + 20, 0.88]}
+          snapPoints={[toolsH + insets.bottom + RULES_OVER, 0.88]}
         >
           {rulesFirst && <Button theme={theme} label="Start solving" onPress={closeRules} style={{ marginBottom: 12 }} />}
           {rulesBody}
@@ -823,6 +889,8 @@ export function SolveScreen(props: Props) {
 
       <VideoTile theme={theme} call={call} hidden={paused || sheet !== undefined} top={insets.top + TOP_BAR} />
 
+      {/* sheets over the solve screen cover the tools whole: no half-cut mode bar */}
+      <SheetFloor.Provider value={tablet ? 0 : toolsH + insets.bottom + 16}>
       <MenuSheet open={sheet === "menu"} onClose={() => setSheet(undefined)} theme={theme} items={menuItems} />
       <InviteSheet
         open={sheet === "invite"}
@@ -883,16 +951,19 @@ export function SolveScreen(props: Props) {
         />
       )}
       <ShareSheet open={sheet === "share"} onClose={() => setSheet(undefined)} theme={theme} server={settings.server} data={sheet === "share" ? shareData() : undefined} />
+      </SheetFloor.Provider>
     </View>
   )
 }
 
 const styles = (t: Theme) =>
   StyleSheet.create({
-    topbar: { height: TOP_BAR, flexDirection: "row", alignItems: "center", gap: 6 },
-    iconBtn: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
-    title: { fontSize: 16, fontWeight: "700", color: t.ink },
-    sub: { fontSize: 12, color: t.ink2 },
-    chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: "center" },
-    chipText: { fontSize: 13, fontWeight: "600", color: t.ink },
+    topbar: { height: TOP_BAR, flexDirection: "row", alignItems: "center", gap: space.xs },
+    title: { ...font.bodyL, lineHeight: 22, fontWeight: "700", color: t.ink },
+    sub: { ...font.caption, color: t.ink2 },
+    // Header chips: 36 visual, 44 with their hit slop.
+    chip: { height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, justifyContent: "center", alignItems: "center" },
+    chipText: { ...font.body, fontWeight: "600", color: t.ink },
+    timer: { flexDirection: "row", gap: 6, paddingHorizontal: 10, minWidth: 44 },
+    timerText: { ...font.body, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })

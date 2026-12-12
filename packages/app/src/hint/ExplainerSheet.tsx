@@ -12,6 +12,7 @@ import {
   type Example,
   type ExampleAnswer,
   exampleAnswer,
+  exampleLook,
   examplePuzzle,
   type Explainer,
   explainerFor,
@@ -21,15 +22,36 @@ import {
   type TechniqueId,
 } from "@variant-sudoku/core"
 import { Canvas } from "@shopify/react-native-skia"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Pressable, Text, useWindowDimensions, View } from "react-native"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { type BoardHint, BoardLayers, useBoardFonts } from "../Board"
-import type { Theme } from "../theme"
+import { font, radius, space, type Theme } from "../theme"
 import { Button } from "../ui/kit"
+import { dur, ease } from "../ui/motion"
 import { Sheet } from "../ui/Sheet"
 import { VideoLink } from "./VideoLink"
 
 const MAX_CELL = 52
+
+/**
+ * One status line under the board, in both modes: instructions in ink2,
+ * right / wrong in ink 600; always two lines tall, so the sheet never
+ * changes height as it talks.
+ */
+function Status({ theme, text, tone }: { theme: Theme; text: string; tone: "say" | "verdict" }) {
+  return (
+    <Text
+      style={{ ...font.body, color: tone === "verdict" ? theme.ink : theme.ink2, fontWeight: tone === "verdict" ? "600" : undefined, textAlign: "center", minHeight: 2 * font.body.lineHeight }}
+      accessibilityLiveRegion="polite"
+    >
+      {text}
+    </Text>
+  )
+}
+
+/** The copy above the board: one style in both modes, two lines held so the board doesn't move. */
+const lead = (theme: Theme) => ({ ...font.body, color: theme.ink2, minHeight: 2 * font.body.lineHeight }) as const
 
 export function ExplainerSheet({ technique, onClose, theme }: { technique: string | undefined; onClose: () => void; theme: Theme }) {
   const [shown, setShown] = useState(technique)
@@ -40,7 +62,7 @@ export function ExplainerSheet({ technique, onClose, theme }: { technique: strin
   const [mode, setMode] = useState<"example" | "try">("example")
   useEffect(() => setMode("example"), [shown, technique])
   return (
-    <Sheet open={!!technique} onClose={onClose} theme={theme} title={ex?.title ?? ""} headerRight={<Button theme={theme} label="Done" kind="text" height={40} onPress={onClose} />}>
+    <Sheet open={!!technique} onClose={onClose} theme={theme} title={ex?.title ?? ""} headerRight={<Button theme={theme} label="Done" kind="text" height={44} onPress={onClose} />}>
       {ex && shown && (mode === "example" ? <Worked ex={ex} technique={shown as TechniqueId} theme={theme} onTry={() => setMode("try")} /> : <TryOne ex={ex} technique={shown as TechniqueId} theme={theme} onBack={() => setMode("example")} />)}
     </Sheet>
   )
@@ -50,29 +72,46 @@ function Worked({ ex, technique, theme, onTry }: { ex: Explainer; technique: Tec
   const [step, setStep] = useState(0)
   useEffect(() => setStep(0), [ex])
   const answer = useMemo(() => exampleAnswer(ex.example, technique, ex.example.construct), [ex, technique])
+  const look = useMemo(() => exampleLook(ex.example), [ex])
   const hint: BoardHint = {
     spots: [],
     construct: step >= 1 ? ex.example.construct : [],
     struck: step >= 2 ? (answer?.eliminations ?? []) : [],
+    // step 1 draws what its copy points at ("look at this cell's row, column and box")
+    shade: step === 1 ? look : [],
   }
   const placed = step >= 2 ? answer?.placements : undefined
+  // the primary action follows the flow: Play / Next while there's more to see, then Try one
+  const seen = step === 2
+  // each step's copy fades in (opacity only, so nothing moves; quicker with reduced motion); the line stays
+  // mounted, so its live region still announces the new step
+  const reduced = useReducedMotion()
+  const copy = useSharedValue(1)
+  const shownStep = useRef(step)
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    copy.value = 0
+    copy.value = withTiming(1, { duration: reduced ? dur.fast : dur.base, easing: ease.out })
+  }, [step, copy, reduced])
+  const copyStyle = useAnimatedStyle(() => ({ opacity: copy.value }))
   return (
-    <View style={{ gap: 12, paddingBottom: 8 }}>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2 }}>{ex.body}</Text>
+    <View style={{ gap: space.md, paddingBottom: space.sm }}>
+      <Text style={lead(theme)}>{ex.body}</Text>
       <MiniBoard example={ex.example} hint={hint} placed={placed} theme={theme} />
-      <Text style={{ fontSize: 13, color: theme.ink2, textAlign: "center", minHeight: 18 }} accessibilityLiveRegion="polite">
-        {step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]}
-      </Text>
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <Animated.View style={copyStyle}>
+        <Status theme={theme} tone="say" text={step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]!} />
+      </Animated.View>
+      <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button
           theme={theme}
-          kind="secondary"
+          kind={seen ? "secondary" : "primary"}
           style={{ flex: 1 }}
-          label={step === 0 ? "▶ Play" : step === 1 ? "▶ Next" : "↺ Again"}
+          label={step === 0 ? "Play" : step === 1 ? "Next" : "Play again"}
           accessibilityLabel={step === 0 ? "Play" : step === 1 ? "Next step" : "Play again"}
           onPress={() => setStep((n) => (n + 1) % 3)}
         />
-        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="Try one" onPress={onTry} />
+        <Button theme={theme} kind={seen ? "primary" : "secondary"} style={{ flex: 1 }} label="Try one" onPress={onTry} />
       </View>
       <VideoLink technique={technique} theme={theme} />
     </View>
@@ -88,11 +127,14 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
   const cols = useMemo(() => examplePuzzle(t).puzzle.cols, [t])
   const [found, setFound] = useState<Array<PracticeTap>>([])
   const [selected, setSelected] = useState<CellIndex | undefined>()
-  const [said, setSaid] = useState<string>(t.prompt)
+  // nothing under the board until the first tap: the prompt above already says what to tap
+  const [said, setSaid] = useState<{ text: string; tone: "say" | "verdict" }>({ text: "", tone: "say" })
+  const say = (text: string) => setSaid({ text, tone: "say" })
+  const verdict = (text: string) => setSaid({ text, tone: "verdict" })
   const reset = () => {
     setFound([])
     setSelected(undefined)
-    setSaid(t.prompt)
+    say("")
   }
   useEffect(reset, [t])
   if (!answer) return null
@@ -103,29 +145,30 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
   const tap = (cell: CellIndex, digit?: string) => {
     if (done) return
     const c = view[cell]!
+    // every tap marks its cell, so what's said under the board points at something you can see
+    if (digit === undefined) setSelected(cell)
     if (kind === "strike" && digit === undefined) {
-      setSelected(cell)
-      setSaid(c.value !== null ? "That one’s already filled: no marks there." : c.centre.length === 0 ? "No marks in that cell to cross out." : `Marks in ${cellName(cell, cols)}: tap one to cross it out.`)
+      say(c.value !== null ? "That one’s already filled: no marks there." : c.centre.length === 0 ? "No marks in that cell to cross out." : `Marks in ${cellName(cell, cols)}: tap one to cross it out.`)
       return
     }
     if (kind === "place" && c.value !== null) {
-      setSaid("That one’s already filled.")
+      say("That one’s already filled.")
       return
     }
     const v = judgeTap(answer, found, digit === undefined ? { cell } : { cell, digit })
     if (v._tag === "Again") {
-      setSaid("You’ve already got that one.")
+      say("You’ve already got that one.")
       return
     }
     if (v._tag === "Wrong") {
-      setSaid(t.nudge)
+      verdict(t.nudge)
       return
     }
     setFound((f) => [...f, v.tap])
     if (kind === "place") {
-      setSaid(`Right: it’s a ${answer.placements.find((p) => p.cell === cell)?.digit ?? ""}. Nicely spotted.`)
+      verdict(`Right: it’s a ${answer.placements.find((p) => p.cell === cell)?.digit ?? ""}. Nicely spotted.`)
     } else {
-      setSaid(v.left === 0 ? `Right: the ${digit} goes. That’s all of them, nicely spotted.` : `Right: the ${digit} goes. ${v.left} more to find.`)
+      verdict(v.left === 0 ? `Right: the ${digit} goes. That’s all of them, nicely spotted.` : `Right: the ${digit} goes. ${v.left} more to find.`)
     }
   }
 
@@ -135,17 +178,12 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
   const chips = kind === "strike" && selected !== undefined ? view[selected]!.centre : []
 
   return (
-    <View style={{ gap: 12, paddingBottom: 8 }}>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink }}>{t.prompt}</Text>
+    <View style={{ gap: space.md, paddingBottom: space.sm }}>
+      <Text style={lead(theme)}>{t.prompt}</Text>
       <MiniBoard example={t} hint={hint} placed={placed} theme={theme} selection={selected === undefined ? [] : [selected]} onTap={(cell) => tap(cell)} describe={(cell, c) => describeCell(cell, c, cols, struck)} />
-      <Text
-        style={{ fontSize: 14, lineHeight: 20, color: theme.ink, textAlign: "center", minHeight: 40, fontWeight: said === t.prompt ? "400" : "600" }}
-        accessibilityLiveRegion="polite"
-      >
-        {said === t.prompt ? (kind === "place" ? "Tap a cell." : "Tap a cell to see its marks.") : said}
-      </Text>
+      <Status theme={theme} tone={said.tone} text={said.text} />
       {kind === "strike" && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", minHeight: 44 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, justifyContent: "center", minHeight: 44 }}>
           {chips.map((d) => {
             const gone = struck.some((s) => s.cell === selected && s.digit === d)
             return (
@@ -153,20 +191,23 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
                 key={d}
                 onPress={() => tap(selected!, d)}
                 disabled={gone || done}
-                style={{ minWidth: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 }}
+                style={({ pressed }) => [
+                  { minWidth: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: theme.lineStrong, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: space.md },
+                  pressed && { backgroundColor: theme.surface2 },
+                ]}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: gone || done }}
                 accessibilityLabel={gone ? `${d}, crossed out` : `Cross out ${d}`}
               >
-                <Text style={{ fontSize: 17, fontWeight: "600", color: gone ? theme.ink2 : theme.ink, textDecorationLine: gone ? "line-through" : "none" }}>{d}</Text>
+                <Text style={{ ...font.bodyL, fontWeight: "600", color: gone ? theme.ink2 : theme.ink, textDecorationLine: gone ? "line-through" : "none" }}>{d}</Text>
               </Pressable>
             )
           })}
         </View>
       )}
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="↺ Reset" accessibilityLabel="Reset the practice board" onPress={reset} />
-        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="‹ The example" accessibilityLabel="Back to the example" onPress={onBack} />
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="Reset" accessibilityLabel="Reset the practice board" onPress={reset} />
+        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="The example" accessibilityLabel="Back to the example" onPress={onBack} />
       </View>
     </View>
   )

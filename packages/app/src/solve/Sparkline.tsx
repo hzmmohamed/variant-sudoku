@@ -32,7 +32,7 @@ export function Sparkline({ arc, width, height, theme, animate = false, stroke =
         <Rect key={`b${i}`} x={x(sp.from)} y={0} width={Math.max(2, x(sp.to) - x(sp.from))} height={height} color={theme.me} opacity={0.16} />
       ))}
       <Rect x={0} y={height - 1} width={width} height={1} color={theme.line} />
-      <Path path={path} style="stroke" strokeWidth={stroke} color={theme.ink} strokeJoin="round" strokeCap="round" end={end} />
+      <Path path={path} style="stroke" strokeWidth={stroke} color={theme.accent} strokeJoin="round" strokeCap="round" end={end} />
     </Canvas>
   )
 }

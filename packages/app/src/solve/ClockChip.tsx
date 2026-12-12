@@ -5,11 +5,19 @@
  *   Tap pauses.
  * - Hidden: a small clock icon. A tap peeks: the pill with the exact time for
  *   4 s, and a tap on that pauses.
- * - Paused and solved always show the exact time, as a pill.
+ * - Paused shows the exact time, as a pill. Solved shows a check and
+ *   "Solved" while the Solved panel carries the big time (one time on screen),
+ *   else the exact time.
+ *
+ * One object in every state: the same 36 px box with the same least width
+ * (64, or 52 on small phones). Quiet states draw its border transparent, so a
+ * peek fills the box in place and the header never shifts. The peek is the
+ * time alone; a tap on it pauses, like the quiet clock.
  */
 import { useEffect, useRef, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
-import type { Theme } from "../theme"
+import { Pressable, StyleSheet, Text } from "react-native"
+import { font, radius, space, type Theme } from "../theme"
+import { Icon } from "../ui/Icon"
 import { formatClock } from "./PauseCover"
 
 const PEEK_MS = 4000
@@ -34,12 +42,16 @@ interface Props {
   readonly paused: boolean
   readonly solved: boolean
   readonly showClock: boolean
+  /** Solved, and the Solved panel shows the time: the chip says "Solved" instead of repeating it. */
+  readonly timeShown?: boolean
+  /** Small phones: a narrower least width. */
+  readonly compact?: boolean
   readonly onPause: () => void
   readonly onResume: () => void
 }
 
-export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock, onPause, onResume }: Props) {
-  const s = styles(theme)
+export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock, timeShown = false, compact = false, onPause, onResume }: Props) {
+  const s = styles(theme, compact)
   const [peek, setPeek] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -57,11 +69,13 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
       <Pressable
         onPress={solved ? undefined : onResume}
         disabled={solved}
-        style={[s.pill, paused && { backgroundColor: theme.ink, borderColor: theme.ink }]}
+        hitSlop={{ top: 4, bottom: 4 }}
+        style={({ pressed }) => [s.pill, paused && { backgroundColor: theme.ink, borderColor: theme.ink }, pressed && (paused ? { opacity: 0.86 } : { backgroundColor: theme.surface2 })]}
         accessibilityRole="button"
         accessibilityLabel={solved ? `Solved in ${exact}` : `Resume, ${exact}`}
       >
-        <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.me, fontWeight: "700" }]}>{solved ? `✓ ${exact}` : `▶ ${exact}`}</Text>
+        <Icon name={solved ? "check" : "play"} size={16} color={paused ? theme.bg : theme.ink2} />
+        <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.ink2, fontWeight: "600" }]} maxFontSizeMultiplier={1.3}>{solved && timeShown ? "Solved" : exact}</Text>
       </Pressable>
     )
   }
@@ -74,19 +88,20 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
           clearTimeout(timer.current)
           timer.current = setTimeout(() => setPeek(false), PEEK_MS)
         }}
-        style={s.quiet}
+        hitSlop={{ top: 4, bottom: 4 }}
+        style={({ pressed }) => [s.pill, s.quiet, pressed && { backgroundColor: theme.surface2 }]}
         accessibilityRole="button"
         accessibilityLabel="Show the time"
       >
-        <ClockIcon color={theme.ink2} />
+        <Icon name="clock" size={20} color={theme.ink2} />
       </Pressable>
     )
   }
 
   if (peek) {
     return (
-      <Pressable onPress={onPause} style={s.pill} accessibilityRole="button" accessibilityLabel={`${exact}, pause`} accessibilityLiveRegion="polite">
-        <Text style={s.text}>⏸ {exact}</Text>
+      <Pressable onPress={onPause} hitSlop={{ top: 4, bottom: 4 }} style={({ pressed }) => [s.pill, pressed && { backgroundColor: theme.surface2 }]} accessibilityRole="button" accessibilityLabel={`${exact}, pause`} accessibilityLiveRegion="polite">
+        <Text style={s.text} maxFontSizeMultiplier={1.3}>{exact}</Text>
       </Pressable>
     )
   }
@@ -95,29 +110,21 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
     <Pressable
       onPress={running ? onPause : undefined}
       disabled={!running}
-      style={s.quiet}
+      hitSlop={{ top: 4, bottom: 4 }}
+      style={({ pressed }) => [s.pill, s.quiet, pressed && { backgroundColor: theme.surface2 }]}
       accessibilityRole="button"
       accessibilityLabel={running ? `Pause, ${spokenMinutes(elapsedMs)}` : "Clock, not started"}
     >
-      <Text style={[s.text, { color: theme.ink2 }]}>{formatMinutes(elapsedMs)}</Text>
+      <Text style={[s.text, { color: theme.ink2 }]} maxFontSizeMultiplier={1.3}>{formatMinutes(elapsedMs)}</Text>
     </Pressable>
   )
 }
 
-/** A 16 px clock face, drawn with views (no icon set on main yet). */
-function ClockIcon({ color }: { color: string }) {
-  return (
-    <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 1.6, borderColor: color }}>
-      <View style={{ position: "absolute", left: 5.6, top: 2.4, width: 1.6, height: 4.8, borderRadius: 1, backgroundColor: color }} />
-      <View style={{ position: "absolute", left: 5.6, top: 5.6, width: 3.6, height: 1.6, borderRadius: 1, backgroundColor: color }} />
-    </View>
-  )
-}
-
-const styles = (t: Theme) =>
+const styles = (t: Theme, compact: boolean) =>
   StyleSheet.create({
-    pill: { height: 32, paddingHorizontal: 10, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: "center" },
-    // Plain text, but a full 44 px target.
-    quiet: { minWidth: 44, height: 44, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
-    text: { fontSize: 14, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
+    // The header chip: 36 visual, 44 with its hit slop; one least width for every state.
+    pill: { height: 36, minWidth: compact ? 52 : 64, flexDirection: "row", gap: 6, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
+    // Quiet: the same box with no edge and no fill.
+    quiet: { borderColor: "transparent", backgroundColor: "transparent" },
+    text: { ...font.body, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })

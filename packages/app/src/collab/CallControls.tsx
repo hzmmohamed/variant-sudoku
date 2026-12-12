@@ -10,18 +10,39 @@
  * - VideoTile: draggable, springs to the nearest corner; tap swaps views.
  */
 import type { AudioRoute, PeerView } from "@variant-sudoku/core"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated"
+import Animated, { cancelAnimation, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated"
 import { VideoView } from "../call/rtc"
 import type { Call } from "../call/useCall"
 import type { RoomStatus } from "../room/useRoom"
-import type { Theme } from "../theme"
+import { font, mix, radius, space, type Theme } from "../theme"
+import { Icon } from "../ui/Icon"
+import { ICONS, type IconName } from "../ui/icons"
 import { Sheet } from "../ui/Sheet"
 import { Button, Row } from "../ui/kit"
+import { ease } from "../ui/motion"
 
-export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
+/** An empty seat: a dashed ring that breathes (1.6 s) while the room waits for someone; still under reduced motion. */
+function WaitingSeat({ theme }: { theme: Theme }) {
+  const reduced = useReducedMotion()
+  const t = useSharedValue(0)
+  useEffect(() => {
+    if (reduced) return
+    t.value = withRepeat(withSequence(withTiming(1, { duration: 800, easing: ease.inOut }), withTiming(0, { duration: 800, easing: ease.inOut })), -1)
+    return () => cancelAnimation(t)
+  }, [reduced, t])
+  const faint = mix(theme.lineStrong, theme.surface, 0.5)
+  const ring = useAnimatedStyle(() => ({ borderColor: interpolateColor(t.value, [0, 1], [theme.lineStrong, faint]) }))
+  return (
+    <Animated.View style={[styles.avatar, { borderWidth: 1.5, borderStyle: "dashed", borderColor: theme.lineStrong }, ring]}>
+      <Icon name="personPlus" color={theme.ink2} size={16} />
+    </Animated.View>
+  )
+}
+
+export function CallPill({ theme, compact = false, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; compact?: boolean; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
   const peer = peers[0]
   const connecting = status !== "connected"
   const who = peer?.name || "your partner"
@@ -39,16 +60,25 @@ export function CallPill({ theme, peers, call, status, inCall, onPress, onToggle
     <Pressable
       onPress={onPress}
       onLongPress={inCall && peer ? onToggleMute : undefined}
-      style={[styles.pill, { borderColor: theme.line, backgroundColor: theme.surface }]}
+      style={({ pressed }) => [styles.pill, compact && !peer && { paddingRight: 4 }, { borderColor: theme.lineStrong, backgroundColor: pressed ? theme.surface2 : theme.surface }]}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint="Opens call controls. Hold to mute."
     >
-      <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3, opacity: absent ? 0.45 : 1 }]}>
-        <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 19 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
-      </View>
-      {peer && inCall && <Text style={{ fontSize: 14, color: call.muted ? theme.partner : theme.ink, textDecorationLine: call.muted ? "line-through" : "none" }}>🎙</Text>}
-      {peer && !inCall && call.peerInCall && <Text style={{ fontSize: 13, color: theme.ink2 }}>📞</Text>}
+      {peer ? (
+        <View style={[styles.avatar, { backgroundColor: theme.partner, opacity: absent ? 0.45 : 1 }]}>
+          <Text style={{ ...font.footnote, color: theme.surface, fontWeight: "700" }} maxFontSizeMultiplier={1.3}>
+            {(peer.name || "?").slice(0, 1).toUpperCase()}
+          </Text>
+        </View>
+      ) : (
+        // Waiting (or connecting): an empty seat, not a spinner.
+        <WaitingSeat theme={theme} />
+      )}
+      {/* small phones: the seat alone (the state stays in accessibilityLabel) */}
+      {!peer && !compact && <Text style={{ ...font.footnote, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
+      {peer && inCall && <Icon name={call.muted ? "micOff" : "mic"} color={call.muted ? theme.danger : theme.ink} size={20} />}
+      {peer && !inCall && call.peerInCall && <Icon name="phone" color={theme.ink2} size={20} />}
     </Pressable>
   )
 }
@@ -66,6 +96,8 @@ interface SheetProps {
   readonly onLeave: () => void
 }
 
+/** Emoji standing in for the camera and audio-route icons (not drawn yet): sized like a 24 px icon. */
+const GLYPH = 22
 const ROUTE_GLYPH: Record<AudioRoute["kind"], string> = { bluetooth: "🎧", headset: "🎧", speaker: "🔊", earpiece: "📱", other: "🔈" }
 
 export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCall, onLeaveCall, onInvite, onLeave }: SheetProps) {
@@ -96,24 +128,32 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
     const next = call.routes.find((r) => r.id !== current?.id)
     if (next) call.chooseRoute(next.id)
   }
-  const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false, a11y?: string) => (
+  const toggle = (label: string, glyph: string | IconName, on: boolean, onPress: () => void, struck = false, a11y?: string) => (
     <Pressable
       onPress={onPress}
       style={{ alignItems: "center", gap: 6, flex: 1 }}
       {...(a11y ? { accessibilityRole: "button" as const, accessibilityLabel: a11y } : { accessibilityRole: "switch" as const, accessibilityState: { checked: on }, accessibilityLabel: label })}
     >
-      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.ink3, backgroundColor: theme.surface }]}>
-        <Text style={{ fontSize: 22, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
+      {({ pressed }) => (
+      <>
+      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.ink3, backgroundColor: pressed ? theme.surface2 : theme.surface }, on && pressed && { opacity: 0.86 }]}>
+        {glyph in ICONS ? (
+          <Icon name={glyph as IconName} color={on ? theme.bg : theme.ink2} size={24} />
+        ) : (
+          <Text style={{ fontSize: GLYPH, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
+        )}
       </View>
-      <Text style={{ fontSize: 12, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
+      <Text style={{ ...font.caption, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
+      </>
+      )}
     </Pressable>
   )
   return (
     <Sheet open={open} onClose={onClose} theme={theme} title={title}>
-      <Text style={{ fontSize: 14, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
+      <Text style={{ ...font.body, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
       {inCall ? (
         <View style={{ flexDirection: "row", marginBottom: 12 }}>
-          {toggle(call.muted ? "Muted" : "Mic on", "🎙", !call.muted, call.toggleMute, call.muted)}
+          {toggle(call.muted ? "Muted" : "Mic on", call.muted ? "micOff" : "mic", !call.muted, call.toggleMute)}
           {current && toggle(current.label, ROUTE_GLYPH[current.kind], call.routes.length > 1, pressRoute, false, `Sound through ${current.label}. ${call.routes.length > 1 ? "Change output" : "No other output"}`)}
           {toggle(call.videoOn ? "Camera on" : "Camera off", "📷", call.videoOn, () => void call.toggleVideo())}
         </View>
@@ -128,16 +168,16 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
               theme={theme}
               label={`${ROUTE_GLYPH[r.kind]}  ${r.label}`}
               onPress={() => (call.chooseRoute(r.id), setRoutesOpen(false))}
-              right={r.id === current?.id ? <Text style={{ color: theme.ink, fontWeight: "700" }}>✓</Text> : undefined}
+              right={r.id === current?.id ? <Icon name="check" color={theme.ink} size={20} /> : undefined}
             />
           ))}
         </View>
       )}
       {inCall && <Button theme={theme} kind="secondary" label="Leave the call" onPress={() => (setRoutesOpen(false), onLeaveCall())} style={{ marginBottom: 12 }} accessibilityLabel="Leave the call; you stay on the board" />}
-      <Row theme={theme} label="Invite link" onPress={onInvite} right={<Text style={{ color: theme.ink3 }}>›</Text>} />
-      <View style={{ marginTop: 16 }}>
-        <Row theme={theme} label="Leave the room" danger confirm="Tap again to leave" onPress={onLeave} />
-        <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
+      <Row theme={theme} label="Invite link" onPress={onInvite} right={<Icon name="chevronRight" color={theme.ink2} size={20} />} />
+      {/* a section break before the destructive row */}
+      <View style={{ marginTop: space.xxl }}>
+        <Row theme={theme} label="Leave the room" sub="The puzzle and everything on it stay in your library." danger confirm="Tap again to leave" onPress={onLeave} />
       </View>
     </Sheet>
   )
@@ -187,7 +227,7 @@ export function VideoTile({ theme, call, hidden, top }: { theme: Theme; call: Ca
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.tile, { width: W, height: H, borderColor: theme.line, backgroundColor: theme.surface2 }, style]}>
-        <Pressable style={{ flex: 1 }} onPress={() => setSelf(!self)} accessibilityLabel="Swap video">
+        <Pressable style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.86 }]} onPress={() => setSelf(!self)} accessibilityRole="button" accessibilityLabel="Swap video">
           {stream && <VideoView stream={stream} mirror={showSelf} style={{ flex: 1 }} />}
         </Pressable>
       </Animated.View>
@@ -196,8 +236,8 @@ export function VideoTile({ theme, call, hidden, top }: { theme: Theme; call: Ca
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingLeft: 4, paddingRight: 8, borderRadius: 99, borderWidth: 1, minWidth: 44 },
-  avatar: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  round: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  tile: { position: "absolute", left: 0, top: 0, borderRadius: 12, overflow: "hidden", borderWidth: 1 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingLeft: 4, paddingRight: 8, borderRadius: radius.pill, borderWidth: 1, minWidth: 44 },
+  avatar: { width: 28, height: 28, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  round: { width: 64, height: 64, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  tile: { position: "absolute", left: 0, top: 0, borderRadius: radius.md, overflow: "hidden", borderWidth: 1 },
 })
