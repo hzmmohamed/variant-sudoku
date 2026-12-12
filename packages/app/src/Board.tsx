@@ -501,7 +501,7 @@ function Construct({ cells, view, cols, cell, font, theme }: { cells: ReadonlyAr
 
 /**
  * Hint spots (design/hints 9A): each place dashed and numbered, easiest
- * first. The open spot (or its `focus`) is drawn solid; the others fade.
+ * first. The open spot (or its `focus`) is drawn solid; the others fade to 60 %, which keeps them at 3:1 on the surface in both themes (WCAG 1.4.11).
  */
 function HintSpots({ hint, cols, cell, font, theme }: { hint: BoardHint; cols: number; cell: number; font: SkFont; theme: Theme }) {
   const open = hint.open
@@ -536,7 +536,7 @@ function HintSpots({ hint, cols, cell, font, theme }: { hint: BoardHint; cols: n
     <Group>
       {hint.spots.map((cells, k) =>
         k === open ? null : (
-          <Group key={`spot${k}`} opacity={open === undefined ? 1 : 0.35}>
+          <Group key={`spot${k}`} opacity={open === undefined ? 1 : 0.6}>
             {outline(cells, dash, true)}
             {badge(cells, k + 1)}
           </Group>

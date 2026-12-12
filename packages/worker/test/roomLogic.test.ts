@@ -102,6 +102,10 @@ describe("room logic (Durable Object)", () => {
     await a.say({ _tag: "Presence", selection: [4], ping: 4 })
     assert.deepStrictEqual(b.last("Presence"), { _tag: "Presence", actor: "alice", selection: [4], ping: 4 })
     assert.isUndefined(a.last("Presence"))
+    const hint = { asker: "alice", spots: [], rung: 0, watch: [4], key: "x" }
+    await a.say({ _tag: "Hint", hint })
+    assert.deepStrictEqual(b.last("Hint"), { _tag: "Hint", actor: "alice", hint })
+    assert.isUndefined(a.last("Hint"))
     await a.say({ _tag: "Signal", to: "bob", data: { candidate: "x" } })
     assert.deepStrictEqual(b.last("Signal"), { _tag: "Signal", from: "alice", data: { candidate: "x" } })
 
