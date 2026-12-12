@@ -314,6 +314,7 @@ export function BoardLayers(props: BoardLayersProps) {
   const inner = cell * puzzle.cols
   const staticLayer = useMemo(() => buildStatic(puzzle, cell, theme), [puzzle, cell, theme])
   const at = (i: CellIndex) => ({ x: PAD + (i % puzzle.cols) * cell, y: PAD + Math.floor(i / puzzle.cols) * cell })
+  const selectedSet = useMemo(() => new Set(selection), [selection])
   const selectionEdges = useMemo(() => edgesPath(selection, puzzle.cols, cell), [selection, puzzle.cols, cell])
   const partnerEdges = useMemo(() => edgesPath(partnerSelection, puzzle.cols, cell), [partnerSelection, puzzle.cols, cell])
   const gridRect = { x: 0, y: 0, width: puzzle.cols * cell, height: puzzle.rows * cell }
@@ -417,13 +418,13 @@ export function BoardLayers(props: BoardLayersProps) {
           return <CenteredText key={`o${i}`} text={String(n + 1)} x={x + cell - cell * 0.18} y={y + cell * 0.18} font={fonts.order} color={theme.ink2} halo={halo} />
         })}
       {/* Our annotations sit under the puzzle's own clues: hints first, clipped to the grid, then the
-          cage totals on their surface boxes, so a ring or outline never overprints a total. */}
+          cage totals on their halos, so a ring or outline never overprints a total. */}
       {fonts && props.hint && (
         <Group clip={gridClip}>
-          <HintSpots hint={props.hint} cols={puzzle.cols} cell={cell} font={fonts.order} theme={theme} labelled={labelled} />
+          <HintSpots hint={props.hint} view={view} cols={puzzle.cols} cell={cell} font={fonts.order} theme={theme} labelled={labelled} />
         </Group>
       )}
-      {fonts && <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>{cageLabels(puzzle, cell, theme, fonts.cage)}</Group>}
+      {fonts && <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>{cageLabels(puzzle, view, selectedSet, cell, theme, fonts.cage)}</Group>}
       {partnerSelection.length > 0 && (
         <Group transform={[{ translateX: PAD }, { translateY: PAD }]} clip={gridRect}>
           <Path path={partnerEdges} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07) + CASE * 2} strokeCap="round" color={theme.surface} />
@@ -519,17 +520,22 @@ function Construct({ cells, view, cols, cell, font, theme }: { cells: ReadonlyAr
  * Hint spots (design/hints 9A): each place dashed and numbered, easiest
  * first. The open spot (or its `focus`) is drawn solid; the others fade to 60 %, which keeps them at 3:1 on the surface in both themes (WCAG 1.4.11).
  */
-function HintSpots({ hint, cols, cell, font, theme, labelled }: { hint: BoardHint; cols: number; cell: number; font: SkFont; theme: Theme; labelled: ReadonlySet<CellIndex> }) {
+function HintSpots({ hint, view, cols, cell, font, theme, labelled }: { hint: BoardHint; view: ReadonlyArray<CellView>; cols: number; cell: number; font: SkFont; theme: Theme; labelled: ReadonlySet<CellIndex> }) {
   const open = hint.open
   const solid = Math.max(2.5, cell * 0.085)
   const dash = Math.max(2, cell * 0.06)
-  const r = Math.max(7, cell * 0.17)
+  const r = Math.max(6, cell * 0.13)
+  // the badge sits inside the outline's inner edge, never on it
+  const inset = r + Math.max(solid, dash) / 2 + 2
   const badge = (cells: ReadonlyArray<CellIndex>, n: number) => {
     const top = Math.min(...cells.map((i) => Math.floor(i / cols)))
-    const left = Math.min(...cells.filter((i) => Math.floor(i / cols) === top).map((i) => i % cols))
-    // a cage total holds the top-left corner: the badge takes the top-right one
-    const cx = labelled.has(top * cols + left) ? PAD + (left + 1) * cell - r - 1 : PAD + left * cell + r + 1
-    const cy = PAD + top * cell + r + 1
+    const row = cells.filter((i) => Math.floor(i / cols) === top).map((i) => i % cols)
+    const left = Math.min(...row)
+    const right = Math.max(...row)
+    const corner = top * cols + left
+    // a digit or a cage total in the top-left cell: the badge takes the top-right corner of the spot's top row
+    const cx = labelled.has(corner) || view[corner]?.value != null ? PAD + (right + 1) * cell - inset : PAD + left * cell + inset
+    const cy = PAD + top * cell + inset
     return (
       <Group>
         <Circle cx={cx} cy={cy} r={r + 1.5} color={theme.surface} />
@@ -721,17 +727,28 @@ function buildStatic(puzzle: Puzzle, cell: number, theme: Theme) {
   return { under, over, grid, cages }
 }
 
-function cageLabels(puzzle: Puzzle, cell: number, theme: Theme, font: SkFont) {
+/**
+ * Cage totals on a halo, not a box: the glyphs are first stroked in the cell's
+ * own fill (paper, then its colour, then the selection tint, as the cell itself
+ * is painted), so a total cuts the cage line and any ring under it without
+ * notching the fill around it.
+ */
+function cageLabels(puzzle: Puzzle, view: ReadonlyArray<CellView>, selected: ReadonlySet<CellIndex>, cell: number, theme: Theme, font: SkFont) {
+  const sw = Math.max(3, font.getSize() * 0.3)
   return puzzle.drawing.flatMap((s, i) => {
     if (s._tag !== "Cage" || s.label === undefined) return []
     const first = Math.min(...s.cells)
-    const x = (first % puzzle.cols) * cell + cell * 0.06
-    const y = Math.floor(first / puzzle.cols) * cell + cell * 0.06
     const b = font.measureText(s.label)
+    const tx = (first % puzzle.cols) * cell + cell * 0.06 + 2 - b.x
+    const ty = Math.floor(first / puzzle.cols) * cell + cell * 0.06 + 1.5 - b.y
+    const fill = view[first]?.colours[0]
+    const halo = (color: string, opacity = 1) => <Text text={s.label!} font={font} color={color} opacity={opacity} x={tx} y={ty} style="stroke" strokeWidth={sw} strokeJoin="round" />
     return [
       <Group key={`kl${i}`}>
-        <Rect x={x} y={y} width={b.width + 4} height={b.height + 3} color={theme.surface} />
-        <Text text={s.label} font={font} color={theme.ink} x={x + 2 - b.x} y={y + 1.5 - b.y} />
+        {halo(theme.surface)}
+        {fill !== undefined && halo(theme.colours[fill] ?? theme.ink3)}
+        {selected.has(first) && halo(theme.select, FIXED_RENDER.selectAlpha)}
+        <Text text={s.label} font={font} color={theme.ink} x={tx} y={ty} />
       </Group>,
     ]
   })
