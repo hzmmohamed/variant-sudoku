@@ -72,7 +72,7 @@ interface ToolsProps {
   readonly bulb?: {
     readonly on: boolean
     readonly dot: boolean
-    /** The stuck glow: a quiet ring round the key, drawn outside it so nothing moves. */
+    /** The stuck glow: a quiet hint-coloured ring inside the bulb's segment, faded in; nothing moves. */
     readonly glow?: boolean
     readonly label: string
     readonly onPress: () => void
@@ -81,9 +81,19 @@ interface ToolsProps {
   readonly panel?: ReactNode
   /** A mode tab was tapped (the panel flips back to the pad). */
   readonly onMode?: () => void
+  /**
+   * Where a new mode's name shows for a moment: "above" the bar (only when the
+   * gap under the board holds it clear of every cell), "inside" the active tab
+   * (short gaps, small phones), or "none" (a sheet is open over the tools).
+   */
+  readonly caption?: Caption
 }
 
-export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, letterKey = true, lens, bulb, panel, onMode }: ToolsProps) {
+export type Caption = "above" | "inside" | "none"
+/** The room the caption needs above the bar: its 20 px pill and a space.xs gap each side. */
+export const CAPTION_ROOM = 20 + 2 * space.xs
+
+export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, letterKey = true, lens, bulb, panel, onMode, caption = "above" }: ToolsProps) {
   const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const
   const reduced = useReducedMotion()
   // What the pad shows; every swap is the same short cross-fade, never on first show.
@@ -103,7 +113,7 @@ export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = 
     <View style={{ gap: MODE_GAP }}>
       <View style={{ flexDirection: "row", gap: GAP }}>
         <View style={{ flex: 1 }}>
-          <ModeBar solve={solve} theme={theme} height={modeH} onMode={onMode} reduced={reduced} />
+          <ModeBar solve={solve} theme={theme} height={modeH} onMode={onMode} reduced={reduced} caption={caption} />
         </View>
         {aids.length > 0 && <Aids theme={theme} aids={aids} height={modeH} />}
       </View>
@@ -132,9 +142,10 @@ const NAME_W = 80
 /**
  * Five equal icon tabs (design/solve-layout 2A, revised: no tab grows, so no
  * name is ever cut off). The active one is an outlined pill that slides; on a
- * change its name shows above it for a moment.
+ * change its name shows for a moment, above the bar when the gap under the
+ * board holds it, else under the icon inside the active tab.
  */
-function ModeBar({ solve, theme, height, onMode, reduced }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined; reduced: boolean }) {
+function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined; reduced: boolean; caption: Caption }) {
   const s = styles(theme)
   const [w, setW] = useState(0)
   const index = MODES.findIndex(([m]) => m === solve.mode)
@@ -167,9 +178,23 @@ function ModeBar({ solve, theme, height, onMode, reduced }: { solve: Solve; them
           accessibilityState={{ selected: solve.mode === mode }}
         >
           <ModeIcon mode={mode} color={solve.mode === mode ? theme.ink : theme.ink2} theme={theme} />
+          {caption === "inside" && named !== undefined && MODES[named]![0] === mode && (
+            <Animated.Text
+              key={named}
+              entering={fadeIn(reduced, dur.fast)}
+              exiting={fadeOut(reduced)}
+              style={s.modeNameInside}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1}
+              importantForAccessibility="no"
+              accessibilityElementsHidden
+            >
+              {label}
+            </Animated.Text>
+          )}
         </Pressable>
       ))}
-      {named !== undefined && w > 0 && (
+      {caption === "above" && named !== undefined && w > 0 && (
         <Animated.View
           key={named}
           entering={riseIn(reduced, 4)}
@@ -196,7 +221,7 @@ interface Aid {
   readonly icon?: IconName
   readonly text?: string
   readonly dot?: boolean
-  /** The stuck glow: a quiet hint-coloured ring round this segment, drawn outside the control so nothing moves. */
+  /** The stuck glow: a quiet hint-coloured ring inside this segment (and its icon in the hint colour); it fades in. */
   readonly glow?: boolean
   readonly disabled?: boolean
 }
@@ -204,23 +229,17 @@ interface Aid {
 /**
  * The aids, one bordered control (radius.md, lineStrong, hairline dividers):
  * ABC, the pairs-and-triples lens, the hint bulb. A segment fills with ink
- * while on; the bulb carries a partner-coloured dot when a partner asked.
+ * while on; the bulb carries a partner-coloured dot when a partner asked, and
+ * the stuck glow as a hint-coloured ring inside its segment.
  */
 function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>; height: number }) {
+  const reduced = useReducedMotion()
   return (
     <View>
-      {aids.map((a, i) =>
-        a.glow && !a.on ? (
-          <View
-            key={`glow-${a.key}`}
-            pointerEvents="none"
-            style={{ position: "absolute", top: -4, bottom: -4, left: i * AID_W - 3, width: AID_W + 9, borderRadius: radius.md + 4, borderWidth: 2.5, borderColor: theme.hint }}
-          />
-        ) : null,
-      )}
       <View style={{ flexDirection: "row", height, borderRadius: radius.md, borderWidth: 1, borderColor: theme.lineStrong, backgroundColor: theme.surface, overflow: "hidden" }}>
         {aids.map((a, i) => {
-          const fg = a.on ? theme.bg : theme.ink
+          const glow = !!a.glow && !a.on
+          const fg = a.on ? theme.bg : glow ? theme.hint : theme.ink
           return (
             <Pressable
               key={a.key}
@@ -240,10 +259,11 @@ function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>;
               {a.icon ? (
                 <Icon name={a.icon} color={fg} size={24} />
               ) : (
-                <Text style={{ ...labelText(theme), fontWeight: "700", color: fg }} maxFontSizeMultiplier={1.15}>
+                <Text style={{ ...labelText(theme), color: fg }} maxFontSizeMultiplier={1.15}>
                   {a.text}
                 </Text>
               )}
+              {glow && <Animated.View entering={fadeIn(reduced, dur.sheet)} exiting={fadeOut(reduced)} pointerEvents="none" style={styles(theme).glow} />}
               {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
             </Pressable>
           )
@@ -495,6 +515,8 @@ const styles = (t: Theme) =>
     // the new mode's name, for a moment: a small ink label over the bar (the snackbar's look)
     modeName: { position: "absolute", width: NAME_W, alignItems: "center" },
     modeNameText: { ...font.caption, fontWeight: "600", color: t.bg, backgroundColor: t.ink, borderRadius: radius.sm, overflow: "hidden", paddingHorizontal: space.sm, paddingVertical: 2 },
+    // the same name inside the active tab, under its icon (no room above the bar)
+    modeNameInside: { ...font.caption, fontWeight: "600", color: t.ink, marginTop: 1 },
     key: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: radius.md },
     keyPressed: { backgroundColor: t.surface2, borderColor: t.ink3 },
     keyText: { fontWeight: "500", color: t.ink },
@@ -504,5 +526,7 @@ const styles = (t: Theme) =>
     chip: { height: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, flexDirection: "row", alignItems: "center", gap: 6 },
     chipOn: { backgroundColor: t.ink, borderColor: t.ink },
     chipText: { ...font.footnote, fontWeight: "500", color: t.ink2 },
+    // the stuck glow: a full ring inset in the bulb's segment, clear of the control's edge and dividers
+    glow: { position: "absolute", top: 3, bottom: 3, left: 3, right: 3, borderRadius: radius.md - 3, borderWidth: 2, borderColor: t.hint },
     chipSwatch: { width: 16, height: 16, borderRadius: radius.xs },
   })

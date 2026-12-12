@@ -57,7 +57,7 @@ import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
 import { font, radius, space, type Theme } from "./theme"
-import { MODE_GAP, MODE_H, MODE_H_TALL, padHeight, Tools } from "./Tools"
+import { CAPTION_ROOM, MODE_GAP, MODE_H, MODE_H_TALL, padHeight, Tools } from "./Tools"
 import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
@@ -608,6 +608,9 @@ export function SolveScreen(props: Props) {
   const slotPad = rulesOpen && !tablet ? RULES_OVER - 4 : 8
   const toastRoom = gapUnderBoard - slotPad - 2
   const toastFit: "full" | "compact" | "over" = toastRoom >= 44 ? "full" : toastRoom >= 36 ? "compact" : "over"
+  // A new mode's name: above the bar only when the gap under the board holds it (and the lens line
+  // isn't there); otherwise inside the active tab. Never while a sheet covers the tools.
+  const caption = rulesOpen || sheet !== undefined || explain !== undefined ? "none" : gapUnderBoard >= CAPTION_ROOM && !lensOn ? "above" : "inside"
   const { meta } = initial.puzzle
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
   const rulesBody = (
@@ -711,6 +714,7 @@ export function SolveScreen(props: Props) {
           },
         }}
         onMode={hint.later}
+        caption={caption}
         panel={
           hint.panel && !solved ? (
             <HintPanel
