@@ -347,6 +347,8 @@ export const failures = (pairs: ReadonlyArray<Pair>) => pairs.filter((x) => !x.p
 export interface UiPalette extends BoardPalette {
   readonly bg: string
   readonly surface2: string
+  /** Sheets and layers over the page. */
+  readonly raised: string
   readonly line: string
   /** Boundaries that identify a control (inputs, switch tracks). */
   readonly lineStrong: string
@@ -360,7 +362,7 @@ export interface UiPalette extends BoardPalette {
 /** Tokens used as text on the app's surfaces (labels, hints, links, badges). */
 export const UI_TEXT = ["ink", "ink2", "ink3", "accent", "danger", "me", "partner", "entered", "conflict"] as const
 /** The surfaces text sits on: page, cards and sheets, keys and chips. */
-export const UI_SURFACES = ["bg", "surface", "surface2"] as const
+export const UI_SURFACES = ["bg", "surface", "surface2", "raised"] as const
 
 /**
  * Every UI colour pair: each text token on each surface (4.5:1, so it holds

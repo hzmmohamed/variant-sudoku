@@ -1,13 +1,16 @@
 /**
- * Palette picker (design/palettes): one tile per palette, each a tiny board
- * drawn in that palette's colours for the scheme on screen now: paper,
- * thin and thick grid, a given digit, and a selected cell holding one of
- * your digits. The chosen tile has an ink ring and a check. Announced as a
- * radio group.
+ * Palette picker (design/palettes): one tile per palette, drawn in that
+ * palette's colours for the scheme on screen now. The top of the tile is a
+ * 2×2 corner of its board (surface, grid, a given 5, your 3 in a selected
+ * cell); the bottom is its page colour with three dots (your colour, your
+ * partner's, the selection). The chosen tile has an ink ring and a check.
+ * Announced as a radio group.
  */
 import { Pressable, Text, View } from "react-native"
-import { mix, palettes, radius, space, type Theme } from "../theme"
+import { font, mix, palettes, radius, space, type Theme } from "../theme"
 import { Icon } from "./Icon"
+
+const TILE_H = 80
 
 export function PalettePicker({ theme, value, onChange }: { theme: Theme; value: string; onChange: (id: string) => void }) {
   return (
@@ -29,24 +32,28 @@ export function PalettePicker({ theme, value, onChange }: { theme: Theme; value:
                 <View style={{ alignSelf: "stretch", padding: 2, borderRadius: radius.md + 3, borderWidth: 2, borderColor: on ? theme.ink : "transparent" }}>
                   <View
                     style={{
-                      aspectRatio: 1,
+                      height: TILE_H,
                       borderRadius: radius.md,
                       borderWidth: 1,
                       borderColor: on ? t.lineStrong : theme.lineStrong,
-                      backgroundColor: t.bg,
-                      padding: 7,
+                      overflow: "hidden",
                       opacity: pressed ? 0.8 : 1,
                     }}
                   >
                     <MiniBoard t={t} />
+                    <View style={{ flex: 2, backgroundColor: t.bg, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 }}>
+                      {[t.accent, t.partner, t.selectEdge].map((c, i) => (
+                        <View key={i} style={{ width: 10, height: 10, borderRadius: radius.pill, backgroundColor: c }} />
+                      ))}
+                    </View>
                   </View>
                   {on && (
-                    <View style={{ position: "absolute", right: -6, top: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: theme.ink, alignItems: "center", justifyContent: "center" }}>
+                    <View style={{ position: "absolute", right: -6, top: -6, width: 20, height: 20, borderRadius: radius.pill, backgroundColor: theme.ink, alignItems: "center", justifyContent: "center" }}>
                       <Icon name="check" color={theme.bg} size={14} />
                     </View>
                   )}
                 </View>
-                <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontSize: 12, lineHeight: 16, fontWeight: on ? "700" : "500", color: on ? theme.ink : theme.ink2 }}>
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ ...font.footnote, fontWeight: "600", color: on ? theme.ink : theme.ink2 }}>
                   {p.short ?? p.name}
                 </Text>
               </>
@@ -58,22 +65,28 @@ export function PalettePicker({ theme, value, onChange }: { theme: Theme; value:
   )
 }
 
-/** 3×3 cells: a given 5 top-left, your 3 in the selected centre cell. */
+/** A 2×2 corner of the board: a given 5, your 3 in the selected cell, its outline in the selection edge. */
 function MiniBoard({ t }: { t: Theme }) {
   const tint = mix(t.surface, t.select, 0.45)
   return (
-    <View style={{ flex: 1, borderWidth: 1.5, borderColor: t.gridThick, borderRadius: 2, backgroundColor: t.surface, overflow: "hidden" }}>
-      {[0, 1, 2].map((r) => (
+    <View style={{ flex: 3, backgroundColor: t.surface, borderBottomWidth: 1.5, borderColor: t.gridThick }}>
+      {[0, 1].map((r) => (
         <View key={r} style={{ flex: 1, flexDirection: "row", borderTopWidth: r ? 1 : 0, borderColor: t.gridThin }}>
-          {[0, 1, 2].map((c) => (
-            <View
-              key={c}
-              style={{ flex: 1, borderLeftWidth: c ? 1 : 0, borderColor: t.gridThin, alignItems: "center", justifyContent: "center", backgroundColor: r === 1 && c === 1 ? tint : undefined }}
-            >
-              {r === 0 && c === 0 && <Text style={{ fontSize: 10, lineHeight: 12, fontWeight: "600", color: t.given }} maxFontSizeMultiplier={1}>5</Text>}
-              {r === 1 && c === 1 && <Text style={{ fontSize: 10, lineHeight: 12, fontWeight: "500", color: t.entered }} maxFontSizeMultiplier={1}>3</Text>}
-            </View>
-          ))}
+          {[0, 1].map((c) => {
+            const selected = r === 0 && c === 1
+            return (
+              <View
+                key={c}
+                style={[
+                  { flex: 1, borderLeftWidth: c ? 1 : 0, borderColor: t.gridThin, alignItems: "center", justifyContent: "center" },
+                  selected && { backgroundColor: tint, borderWidth: 1.5, borderColor: t.selectEdge },
+                ]}
+              >
+                {r === 0 && c === 0 && <Text style={{ fontSize: 14, lineHeight: 16, fontWeight: "600", color: t.given }} maxFontSizeMultiplier={1}>5</Text>}
+                {selected && <Text style={{ fontSize: 14, lineHeight: 16, fontWeight: "500", color: t.entered }} maxFontSizeMultiplier={1}>3</Text>}
+              </View>
+            )
+          })}
         </View>
       ))}
     </View>

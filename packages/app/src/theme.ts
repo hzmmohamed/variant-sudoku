@@ -16,6 +16,8 @@ export interface Theme {
   readonly bg: string
   readonly surface: string
   readonly surface2: string
+  /** Sheets and other layers over the page: the surface in light, a step up from it in dark. */
+  readonly raised: string
   /** Dividers and hairlines (decorative). */
   readonly line: string
   /** Boundaries that identify a control: input fields, switch tracks (3:1). */
@@ -77,9 +79,11 @@ export const alpha = (hex: string, a: number) => {
   return `rgba(${r},${g},${b},${a})`
 }
 
-// Solver colours keep SudokuPad's index meaning; shared by every palette.
-const LIGHT_COLOURS = ["", "#E8E8E8", "#C59080", "#F0CD6F", "#B9FAAE", "#6CD5FF", "#A598B1", "#EB9ED1", "#B7D6CD", "#C9B78F"]
-const DARK_COLOURS = ["", "#6F6D67", "#4F3E35", "#805F00", "#7E8467", "#087BA6", "#654590", "#6F2B62", "#366049", "#9B7C1E"]
+// Solver colours keep SudokuPad's index meaning (1 grey, 2 red, 3 yellow,
+// 4 green, 5 blue, 6 purple, 7 pink, 8 teal, 9 tan), harmonised for paper
+// and ink rather than SudokuPad's cold set; shared by every palette.
+const LIGHT_COLOURS = ["", "#E3E1DC", "#DF967C", "#F2CF6B", "#A9E8A6", "#8DC7E9", "#AE9FD4", "#CBA1AD", "#AFCBBD", "#CDC08B"]
+const DARK_COLOURS = ["", "#6A6F60", "#75482D", "#79620E", "#6E865B", "#087BA6", "#624297", "#91437D", "#305F54", "#9B7C1E"]
 
 interface Spec {
   readonly bg: string
@@ -106,6 +110,7 @@ const make = (scheme: Scheme, s: Spec): Theme => ({
   bg: s.bg,
   surface: s.surface,
   surface2: s.surface2,
+  raised: scheme === "dark" ? mix(s.surface, s.surface2, 0.5) : s.surface,
   line: mix(s.surface2, s.lineStrong, 0.35),
   lineStrong: s.lineStrong,
   ink: s.ink,
@@ -151,15 +156,15 @@ export const palettes: ReadonlyArray<Palette> = [
     id: "slate",
     name: "Slate",
     light: make("light", {
-      bg: "#F2F4F7", surface: "#FFFFFF", surface2: "#E6EAF0", lineStrong: "#7B8391",
-      ink: "#151A22", ink2: "#4F5866", ink3: "#5F6876", gridThin: "#8A92A0",
-      accent: "#2F5FB3", select: "#F5D36A", selectEdge: "#9A7500", danger: "#B42318",
+      bg: "#E9EEF5", surface: "#FFFFFF", surface2: "#DCE3EE", lineStrong: "#6F7887",
+      ink: "#151A22", ink2: "#4A5361", ink3: "#525B69", gridThin: "#8A92A0",
+      accent: "#2F5FB3", select: "#9EC3F0", selectEdge: "#3A6CB5", danger: "#B42318",
       partner: "#A64826", sameDigit: "#A9C4EE", hint: "#5B2C9E",
     }),
     dark: make("dark", {
       bg: "#11151B", surface: "#1A1F27", surface2: "#242A33", lineStrong: "#6B7483",
       ink: "#E6EAF0", ink2: "#AAB2BF", ink3: "#8C95A3", gridThin: "#646D7B",
-      accent: "#8EB4F5", select: "#7D6A1E", selectEdge: "#CDAE45", danger: "#F59A8F",
+      accent: "#8EB4F5", select: "#2E5383", selectEdge: "#7FAAE8", danger: "#F59A8F",
       partner: "#E38B67", sameDigit: "#36598F", hint: "#D2B8FF",
     }),
   },
@@ -167,15 +172,15 @@ export const palettes: ReadonlyArray<Palette> = [
     id: "sage",
     name: "Sage",
     light: make("light", {
-      bg: "#F1F4EE", surface: "#FFFFFF", surface2: "#E4EADF", lineStrong: "#7A8474",
-      ink: "#18201A", ink2: "#4E5A50", ink3: "#5E6A5F", gridThin: "#8C9787",
-      accent: "#2D6B4F", select: "#F0CF5A", selectEdge: "#9C7700", danger: "#B3261E",
+      bg: "#E9F0E6", surface: "#FFFFFF", surface2: "#DAE5D5", lineStrong: "#6D7867",
+      ink: "#18201A", ink2: "#48544A", ink3: "#505C51", gridThin: "#8C9787",
+      accent: "#2D6B4F", select: "#B9DDA0", selectEdge: "#4E7F2E", danger: "#B3261E",
       partner: "#A64826", sameDigit: "#A8D5BD", hint: "#5B2C9E",
     }),
     dark: make("dark", {
       bg: "#121613", surface: "#1B211C", surface2: "#252C26", lineStrong: "#6C7869",
       ink: "#E5EBE3", ink2: "#AAB5A8", ink3: "#8D9A8B", gridThin: "#657163",
-      accent: "#8CCBA8", select: "#806C1E", selectEdge: "#C9AA40", danger: "#F08A7E",
+      accent: "#8CCBA8", select: "#3F6A2E", selectEdge: "#9CCB7A", danger: "#F08A7E",
       partner: "#E38B67", sameDigit: "#2F6048", hint: "#D2B8FF",
     }),
   },
@@ -183,15 +188,15 @@ export const palettes: ReadonlyArray<Palette> = [
     id: "dusk",
     name: "Dusk",
     light: make("light", {
-      bg: "#F5F2F6", surface: "#FFFFFF", surface2: "#ECE6EE", lineStrong: "#857C8B",
-      ink: "#1E1724", ink2: "#5A5062", ink3: "#6A6072", gridThin: "#988F9E",
-      accent: "#6A3FA0", select: "#F4D060", selectEdge: "#9E7600", danger: "#B3261E",
-      partner: "#A64826", sameDigit: "#CDB8EA", hint: "#00696B",
+      bg: "#F1EAF3", surface: "#FFFFFF", surface2: "#E4D9E9", lineStrong: "#776E7D",
+      ink: "#1E1724", ink2: "#52485A", ink3: "#5A5062", gridThin: "#988F9E",
+      accent: "#6A3FA0", select: "#E7B8E0", selectEdge: "#9A4D8E", danger: "#B3261E",
+      partner: "#9E4323", sameDigit: "#CDB8EA", hint: "#00696B",
     }),
     dark: make("dark", {
       bg: "#16121A", surface: "#201A25", surface2: "#2A2330", lineStrong: "#776D80",
       ink: "#ECE6F0", ink2: "#B6ABBE", ink3: "#988DA1", gridThin: "#6E6577",
-      accent: "#C3A6F2", select: "#83701F", selectEdge: "#CBAA3E", danger: "#F49A8E",
+      accent: "#C3A6F2", select: "#6A3A64", selectEdge: "#D69ACB", danger: "#F49A8E",
       partner: "#E38B67", sameDigit: "#57407A", hint: "#7FD3D0",
     }),
   },

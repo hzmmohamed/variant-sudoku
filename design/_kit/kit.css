@@ -7,7 +7,7 @@
 .app {
   /* BEGIN paper-light (generated from theme.ts) */
   /* surfaces */
-  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #EEEBE4; --line: #CAC6BD; --line-strong: #878175;
+  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #EEEBE4; --raised: #FFFFFF; --line: #CAC6BD; --line-strong: #878175;
   /* ink, links, errors */
   --ink: #1C1A17; --ink-2: #5D5850; --ink-3: #6F6A62; --accent: #2E5C8A; --danger: #B3261E;
   /* board */
@@ -20,8 +20,8 @@
   --ov-thermo: #CFCAC0; --ov-whisper: #62B455; --ov-cage: #1C1A17;
   /* solver colour palette (9, like the digit keys): design/board-contrast 1A,
      stepped lightness, apart for colour-blind eyes */
-  --c1: #E8E8E8; --c2: #C59080; --c3: #F0CD6F; --c4: #B9FAAE; --c5: #6CD5FF;
-  --c6: #A598B1; --c7: #EB9ED1; --c8: #B7D6CD; --c9: #C9B78F;
+  --c1: #E3E1DC; --c2: #DF967C; --c3: #F2CF6B; --c4: #A9E8A6; --c5: #8DC7E9;
+  --c6: #AE9FD4; --c7: #CBA1AD; --c8: #AFCBBD; --c9: #CDC08B;
   /* type and shape */
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* scale (theme.ts space / radius / font) */
@@ -36,40 +36,40 @@
 /* BEGIN palettes-light (generated from theme.ts) */
 .app[data-palette="slate"] {
   /* surfaces */
-  --bg: #F2F4F7; --surface: #FFFFFF; --surface-2: #E6EAF0; --line: #C1C6CF; --line-strong: #7B8391;
+  --bg: #E9EEF5; --surface: #FFFFFF; --surface-2: #DCE3EE; --raised: #FFFFFF; --line: #B6BECA; --line-strong: #6F7887;
   /* ink, links, errors */
-  --ink: #151A22; --ink-2: #4F5866; --ink-3: #5F6876; --accent: #2F5FB3; --danger: #B42318;
+  --ink: #151A22; --ink-2: #4A5361; --ink-3: #525B69; --accent: #2F5FB3; --danger: #B42318;
   /* board */
   --grid-thin: #8A92A0; --grid-thick: #151A22; --given: #151A22; --entered: #2F5FB3;
-  --pencil: #2F5FB3; --select: #F5D36A; --select-edge: #9A7500; --conflict: #B42318; --same-digit: #A9C4EE; --hint: #5B2C9E;
+  --pencil: #2F5FB3; --select: #9EC3F0; --select-edge: #3A6CB5; --conflict: #B42318; --same-digit: #A9C4EE; --hint: #5B2C9E;
   /* players: me and partner */
   --me: #2F5FB3; --partner: #A64826;
 }
 .app[data-palette="sage"] {
   /* surfaces */
-  --bg: #F1F4EE; --surface: #FFFFFF; --surface-2: #E4EADF; --line: #BFC6BA; --line-strong: #7A8474;
+  --bg: #E9F0E6; --surface: #FFFFFF; --surface-2: #DAE5D5; --raised: #FFFFFF; --line: #B4BFAF; --line-strong: #6D7867;
   /* ink, links, errors */
-  --ink: #18201A; --ink-2: #4E5A50; --ink-3: #5E6A5F; --accent: #2D6B4F; --danger: #B3261E;
+  --ink: #18201A; --ink-2: #48544A; --ink-3: #505C51; --accent: #2D6B4F; --danger: #B3261E;
   /* board */
   --grid-thin: #8C9787; --grid-thick: #18201A; --given: #18201A; --entered: #2D6B4F;
-  --pencil: #2D6B4F; --select: #F0CF5A; --select-edge: #9C7700; --conflict: #B3261E; --same-digit: #A8D5BD; --hint: #5B2C9E;
+  --pencil: #2D6B4F; --select: #B9DDA0; --select-edge: #4E7F2E; --conflict: #B3261E; --same-digit: #A8D5BD; --hint: #5B2C9E;
   /* players: me and partner */
   --me: #2D6B4F; --partner: #A64826;
 }
 .app[data-palette="dusk"] {
   /* surfaces */
-  --bg: #F5F2F6; --surface: #FFFFFF; --surface-2: #ECE6EE; --line: #C8C1CB; --line-strong: #857C8B;
+  --bg: #F1EAF3; --surface: #FFFFFF; --surface-2: #E4D9E9; --raised: #FFFFFF; --line: #BEB4C3; --line-strong: #776E7D;
   /* ink, links, errors */
-  --ink: #1E1724; --ink-2: #5A5062; --ink-3: #6A6072; --accent: #6A3FA0; --danger: #B3261E;
+  --ink: #1E1724; --ink-2: #52485A; --ink-3: #5A5062; --accent: #6A3FA0; --danger: #B3261E;
   /* board */
   --grid-thin: #988F9E; --grid-thick: #1E1724; --given: #1E1724; --entered: #6A3FA0;
-  --pencil: #6A3FA0; --select: #F4D060; --select-edge: #9E7600; --conflict: #B3261E; --same-digit: #CDB8EA; --hint: #00696B;
+  --pencil: #6A3FA0; --select: #E7B8E0; --select-edge: #9A4D8E; --conflict: #B3261E; --same-digit: #CDB8EA; --hint: #00696B;
   /* players: me and partner */
-  --me: #6A3FA0; --partner: #A64826;
+  --me: #6A3FA0; --partner: #9E4323;
 }
 .app[data-palette="contrast"] {
   /* surfaces */
-  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #EDEDED; --line: #B9B9B9; --line-strong: #595959;
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #EDEDED; --raised: #FFFFFF; --line: #B9B9B9; --line-strong: #595959;
   /* ink, links, errors */
   --ink: #000000; --ink-2: #2B2B2B; --ink-3: #404040; --accent: #0040A8; --danger: #A00000;
   /* board */
@@ -83,7 +83,7 @@
   .app {
     /* BEGIN paper-dark (generated from theme.ts) */
     /* surfaces */
-    --bg: #171614; --surface: #211F1C; --surface-2: #2B2925; --line: #46433D; --line-strong: #77726A;
+    --bg: #171614; --surface: #211F1C; --surface-2: #2B2925; --raised: #262421; --line: #46433D; --line-strong: #77726A;
     /* ink, links, errors */
     --ink: #ECE8E0; --ink-2: #B3ADA2; --ink-3: #948F86; --accent: #8DB7E2; --danger: #F08A7E;
     /* board */
@@ -93,46 +93,46 @@
     --me: #8DB7E2; --partner: #E38B67;
     /* END paper-dark */
     --ov-thermo: #4B4741; --ov-whisper: #4E9443; --ov-cage: #ECE8E0;
-    --c1: #6F6D67; --c2: #4F3E35; --c3: #805F00; --c4: #7E8467; --c5: #087BA6;
-    --c6: #654590; --c7: #6F2B62; --c8: #366049; --c9: #9B7C1E;
+    --c1: #6A6F60; --c2: #75482D; --c3: #79620E; --c4: #6E865B; --c5: #087BA6;
+    --c6: #624297; --c7: #91437D; --c8: #305F54; --c9: #9B7C1E;
   }
   /* BEGIN palettes-dark (generated from theme.ts) */
   .app[data-palette="slate"] {
     /* surfaces */
-    --bg: #11151B; --surface: #1A1F27; --surface-2: #242A33; --line: #3D444F; --line-strong: #6B7483;
+    --bg: #11151B; --surface: #1A1F27; --surface-2: #242A33; --raised: #1F252D; --line: #3D444F; --line-strong: #6B7483;
     /* ink, links, errors */
     --ink: #E6EAF0; --ink-2: #AAB2BF; --ink-3: #8C95A3; --accent: #8EB4F5; --danger: #F59A8F;
     /* board */
     --grid-thin: #646D7B; --grid-thick: #E6EAF0; --given: #E6EAF0; --entered: #8EB4F5;
-    --pencil: #8EB4F5; --select: #7D6A1E; --select-edge: #CDAE45; --conflict: #F59A8F; --same-digit: #36598F; --hint: #D2B8FF;
+    --pencil: #8EB4F5; --select: #2E5383; --select-edge: #7FAAE8; --conflict: #F59A8F; --same-digit: #36598F; --hint: #D2B8FF;
     /* players: me and partner */
     --me: #8EB4F5; --partner: #E38B67;
   }
   .app[data-palette="sage"] {
     /* surfaces */
-    --bg: #121613; --surface: #1B211C; --surface-2: #252C26; --line: #3E473D; --line-strong: #6C7869;
+    --bg: #121613; --surface: #1B211C; --surface-2: #252C26; --raised: #202721; --line: #3E473D; --line-strong: #6C7869;
     /* ink, links, errors */
     --ink: #E5EBE3; --ink-2: #AAB5A8; --ink-3: #8D9A8B; --accent: #8CCBA8; --danger: #F08A7E;
     /* board */
     --grid-thin: #657163; --grid-thick: #E5EBE3; --given: #E5EBE3; --entered: #8CCBA8;
-    --pencil: #8CCBA8; --select: #806C1E; --select-edge: #C9AA40; --conflict: #F08A7E; --same-digit: #2F6048; --hint: #D2B8FF;
+    --pencil: #8CCBA8; --select: #3F6A2E; --select-edge: #9CCB7A; --conflict: #F08A7E; --same-digit: #2F6048; --hint: #D2B8FF;
     /* players: me and partner */
     --me: #8CCBA8; --partner: #E38B67;
   }
   .app[data-palette="dusk"] {
     /* surfaces */
-    --bg: #16121A; --surface: #201A25; --surface-2: #2A2330; --line: #453D4C; --line-strong: #776D80;
+    --bg: #16121A; --surface: #201A25; --surface-2: #2A2330; --raised: #251F2B; --line: #453D4C; --line-strong: #776D80;
     /* ink, links, errors */
     --ink: #ECE6F0; --ink-2: #B6ABBE; --ink-3: #988DA1; --accent: #C3A6F2; --danger: #F49A8E;
     /* board */
     --grid-thin: #6E6577; --grid-thick: #ECE6F0; --given: #ECE6F0; --entered: #C3A6F2;
-    --pencil: #C3A6F2; --select: #83701F; --select-edge: #CBAA3E; --conflict: #F49A8E; --same-digit: #57407A; --hint: #7FD3D0;
+    --pencil: #C3A6F2; --select: #6A3A64; --select-edge: #D69ACB; --conflict: #F49A8E; --same-digit: #57407A; --hint: #7FD3D0;
     /* players: me and partner */
     --me: #C3A6F2; --partner: #E38B67;
   }
   .app[data-palette="contrast"] {
     /* surfaces */
-    --bg: #000000; --surface: #0D0D0D; --surface-2: #1F1F1F; --line: #4E4E4E; --line-strong: #A6A6A6;
+    --bg: #000000; --surface: #0D0D0D; --surface-2: #1F1F1F; --raised: #161616; --line: #4E4E4E; --line-strong: #A6A6A6;
     /* ink, links, errors */
     --ink: #FFFFFF; --ink-2: #E0E0E0; --ink-3: #C7C7C7; --accent: #8FC3FF; --danger: #FF8A80;
     /* board */

@@ -76,7 +76,7 @@ describe("contrast", () => {
     assert.isAbove(kit.length, 1000, `kit.css read as ${JSON.stringify(kit).slice(0, 80)}`)
     const blocks = { light: kit.slice(0, kit.indexOf("@media (prefers-color-scheme: dark)")), dark: kit.slice(kit.indexOf("@media (prefers-color-scheme: dark)")) }
     const names: Record<string, string> = {
-      bg: "bg", surface: "surface", "surface-2": "surface2", line: "line", "line-strong": "lineStrong", ink: "ink", "ink-2": "ink2", "ink-3": "ink3",
+      bg: "bg", surface: "surface", "surface-2": "surface2", raised: "raised", line: "line", "line-strong": "lineStrong", ink: "ink", "ink-2": "ink2", "ink-3": "ink3",
       accent: "accent", danger: "danger", "grid-thin": "gridThin", "grid-thick": "gridThick", given: "given", entered: "entered", pencil: "pencil",
       select: "select", "select-edge": "selectEdge", conflict: "conflict", "same-digit": "sameDigit", hint: "hint", me: "me", partner: "partner",
     }

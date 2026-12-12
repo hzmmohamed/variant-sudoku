@@ -249,7 +249,8 @@ const styles = (t: Theme, bottomInset: number) =>
       position: "absolute",
       left: 0,
       right: 0,
-      backgroundColor: t.surface,
+      // a layer over the page: one step up from the surface in dark
+      backgroundColor: t.raised,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
       borderWidth: 1,
