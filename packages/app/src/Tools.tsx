@@ -186,10 +186,10 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: So
           accessibilityState={{ selected: solve.mode === mode }}
         >
           {inside === mode ? (
-            // the name takes the tab's place for a moment: the pill turns ink (the above caption's look) and the
-            // icon cross-fades with it in the same box, so nothing in the row moves
+            // the name takes the tab's place for a moment: the pill, outlined in ink, holds the name, and the icon
+            // cross-fades with it in the same box, so nothing in the row moves (on/off ink stays the lens's language)
             <Animated.View key="name" entering={fadeIn(reduced, dur.fast)} exiting={fadeOut(reduced)} pointerEvents="none" style={s.modeNameInside}>
-              <Text style={s.modeNameInsideText} numberOfLines={1} maxFontSizeMultiplier={1} importantForAccessibility="no" accessibilityElementsHidden>
+              <Text style={s.modeNameInsideText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1} importantForAccessibility="no" accessibilityElementsHidden>
                 {label}
               </Text>
             </Animated.View>
@@ -524,9 +524,11 @@ const styles = (t: Theme) =>
     // the new mode's name, for a moment: a small ink label over the bar (the snackbar's look)
     modeName: { position: "absolute", width: NAME_W, alignItems: "center" },
     modeNameText: { ...font.caption, fontWeight: "600", color: t.bg, backgroundColor: t.ink, borderRadius: radius.sm, overflow: "hidden", paddingHorizontal: space.sm, paddingVertical: 2 },
-    // the same name inside the active tab, in its place (no room above the bar): the pill's own box, in ink
-    modeNameInside: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.ink, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: 2 },
-    modeNameInsideText: { ...font.caption, fontWeight: "600", color: t.bg },
+    // the same name inside the active tab, in its place (no room above the bar): the pill's own box with an ink
+    // outline, not an ink fill, so it reads as a label and never as a second "on" block beside the lens
+    modeNameInside: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.surface, borderWidth: 1.5, borderColor: t.ink, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: 1 },
+    // adjustsFontSizeToFit (min 0.85) on the Text: Android's Roboto 600 sets wider than web, and the tab is 42 wide
+    modeNameInsideText: { ...font.caption, fontWeight: "600", color: t.ink, letterSpacing: -0.2 },
     key: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: radius.md },
     keyPressed: { backgroundColor: t.surface2, borderColor: t.ink3 },
     keyText: { fontWeight: "500", color: t.ink },
