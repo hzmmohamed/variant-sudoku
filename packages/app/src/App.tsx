@@ -355,6 +355,7 @@ function Shell() {
           onTipsSeen={() => update({ tipsSeen: true })}
           onBoardLayout={flight?.dir === "in" && !flight.to ? flyTo("in", route.saved.id) : undefined}
           onPairs={(pairs) => update({ pairs })}
+          onShowClock={(showClock) => update({ showClock })}
         />
         </Animated.View>
         </View>
