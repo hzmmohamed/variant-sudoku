@@ -7,7 +7,7 @@
 import type { CellView } from "@variant-sudoku/core"
 import { applyHintOps, clearMistakeOps, explainerFor } from "@variant-sudoku/core"
 import { Pressable, ScrollView, Text, View } from "react-native"
-import type { Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { Button } from "../ui/kit"
 import { coverageLine, type Line, mistakeCellLine, mistakeWhereLine, nothingLine, plain, showLine, solvedLine, spotsLine, whatLine } from "./copy"
@@ -100,13 +100,13 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
 
   return (
     <View
-      style={{ height, borderRadius: 12, borderWidth: 1.5, borderColor: theme.hint, backgroundColor: theme.surface, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 10 }}
+      style={{ height, borderRadius: radius.md, borderWidth: 1.5, borderColor: theme.hint, backgroundColor: theme.surface, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 10 }}
       accessibilityLabel="Hint"
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 28 }}>
         <View style={{ flex: 1, flexDirection: "row", gap: 4 }} accessible accessibilityLabel={rung === 0 ? "Hint spots" : `Hint, step ${rung} of 3`}>
           {[1, 2, 3].map((k) => (
-            <View key={k} style={{ flex: 1, height: 4, borderRadius: 99, backgroundColor: k <= rung ? theme.hint : theme.surface2 }} />
+            <View key={k} style={{ flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: k <= rung ? theme.hint : theme.surface2 }} />
           ))}
         </View>
         <Pressable
@@ -120,7 +120,7 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
         </Pressable>
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 4, paddingBottom: 4 }}>
-        <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink }} accessibilityLiveRegion="polite" accessibilityLabel={plain(line)}>
+        <Text style={{ ...font.body, color: theme.ink }} accessibilityLiveRegion="polite" accessibilityLabel={plain(line)}>
           {line.map((r, i) =>
             typeof r === "string" ? (
               r
@@ -132,10 +132,10 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
           )}
         </Text>
         {spot && spot.technique !== "mistake" && hint && hint.rung === 2 && <VideoLink technique={spot.technique} theme={theme} />}
-        {coverage && <Text style={{ fontSize: 12.5, lineHeight: 17, color: theme.ink2 }}>{coverage}</Text>}
+        {coverage && <Text style={{ ...font.footnote, color: theme.ink2 }}>{coverage}</Text>}
         {asker && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: askerColour }} />
+            <View style={{ width: 8, height: 8, borderRadius: radius.pill, backgroundColor: askerColour }} />
             <Text style={{ fontSize: 12, color: theme.ink2 }}>{asker}</Text>
           </View>
         )}

@@ -7,7 +7,7 @@ import { foldBranches, OTHERS, type PathsMap, type PathsTree, type Puzzle, regio
 import { Canvas, Path, RoundedRect, Skia } from "@shopify/react-native-skia"
 import { useMemo } from "react"
 import { ActivityIndicator, Pressable, Text, View } from "react-native"
-import type { Theme } from "../theme"
+import { font, space, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { GlyphShapes, RouteStrip } from "./RouteGlyph"
 import type { MapState } from "./routes"
@@ -100,9 +100,9 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
             style={{ position: "absolute", left: n.x - 30, top: n.y - CARD / 2, width: 60, alignItems: "center" }}
           >
             <View style={{ width: CARD, height: CARD, alignItems: "center", justifyContent: "center" }}>
-              {n.region === OTHERS && <Text style={{ fontSize: 16, fontWeight: "700", color: theme.ink2 }}>+</Text>}
+              {n.region === OTHERS && <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink2 }}>+</Text>}
             </View>
-            <Text style={{ fontSize: 11, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
+            <Text style={{ ...font.caption, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
           </Pressable>
         )
       })}
@@ -124,7 +124,7 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   onRetry: () => void
 }) {
   const name = (r: number) => regionName(puzzle, r)
-  const note = (text: string) => <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginTop: 16 }}>{text}</Text>
+  const note = (text: string) => <Text style={{ ...font.body, color: theme.ink2, marginTop: space.lg }}>{text}</Text>
   if (route.length === 0) return note("This puzzle has no regions, so there's no route to map.")
   if (state._tag === "NoServer") return note("Routes come from the room server. Set one in Settings to see how others played this puzzle.")
   if (state._tag === "Loading") return <ActivityIndicator style={{ marginTop: 32 }} color={theme.ink2} accessibilityLabel="Loading routes" />
@@ -141,7 +141,7 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   return (
     <View style={{ marginTop: 14 }}>
       <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink }} accessibilityRole="header">{head.title}</Text>
-      {head.detail !== "" && <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginTop: 4 }}>{head.detail}</Text>}
+      {head.detail !== "" && <Text style={{ ...font.body, color: theme.ink2, marginTop: space.xs }}>{head.detail}</Text>}
       {!shared && (
         <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: 12 }} />
       )}

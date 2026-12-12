@@ -19,7 +19,7 @@ import { letterKeys } from "@variant-sudoku/core"
 import { Platform, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native"
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
 import { Swatch } from "./patterns"
-import { radius, type Theme } from "./theme"
+import { font, radius, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
 import type { IconName } from "./ui/icons"
 import { ModeIcon } from "./ui/ModeIcon"
@@ -201,7 +201,7 @@ function BulbKey({ theme, on, dot, glow = false, label, onPress, size }: { theme
       accessibilityLabel={label}
     >
       <Icon name="bulb" color={fg} size={24} />
-      {dot && <View style={{ position: "absolute", top: 5, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: on ? theme.ink : theme.surface }} />}
+      {dot && <View style={{ position: "absolute", top: 5, right: 6, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: on ? theme.ink : theme.surface }} />}
     </Pressable>
     </View>
   )
@@ -221,7 +221,7 @@ function LetterKey({ theme, on, onToggle, size }: { theme: Theme; on: boolean; o
       accessibilityState={{ checked: on }}
       accessibilityLabel="Letters instead of digits"
     >
-      <Text style={{ fontSize: 12.5, fontWeight: "700", letterSpacing: 0.5, color: on ? theme.bg : theme.ink }}>ABC</Text>
+      <Text style={{ fontSize: 13, fontWeight: "700", letterSpacing: 0.5, color: on ? theme.bg : theme.ink }}>ABC</Text>
     </Pressable>
   )
 }
@@ -347,11 +347,11 @@ function ResolvePad({ solve, theme, keyH, size }: { solve: Solve; theme: Theme; 
             </View>
           ) : r === 1 ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 11.5, lineHeight: 15, color: theme.ink3, textAlign: "center" }}>replaces every {letter}</Text>
+              <Text style={{ ...font.caption, color: theme.ink3, textAlign: "center" }}>replaces every {letter}</Text>
             </View>
           ) : (
             <Key onPress={solve.cancelResolve} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, pressed && s.keyPressed]} accessibilityLabel="Cancel">
-              <Text style={[s.keyFnText, { fontSize: 14 }]}>Cancel</Text>
+              <Text style={[s.keyFnText, { fontSize: 15 }]}>Cancel</Text>
             </Key>
           )}
         </View>

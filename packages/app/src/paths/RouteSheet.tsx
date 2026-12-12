@@ -5,7 +5,7 @@
 import type { Puzzle } from "@variant-sudoku/core"
 import { useState } from "react"
 import { Text, View } from "react-native"
-import type { Theme } from "../theme"
+import { font, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button, ToggleRow } from "../ui/kit"
 import { RouteStrip } from "./RouteGlyph"
@@ -24,7 +24,7 @@ export function RouteSheet({ open, theme, puzzle, route, together, adding, onAdd
   const [always, setAlways] = useState(false)
   return (
     <Sheet open={open} onClose={onClose} theme={theme} title="Add your route to the map?" snapPoints={["content"]}>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2 }}>
+      <Text style={{ ...font.body, color: theme.ink2 }}>
         Only the order you finished the boxes in is shared{together ? ", once for the whole room" : ""}. No names, times or digits.
       </Text>
       <View style={{ alignItems: "center", marginVertical: 14 }}>
