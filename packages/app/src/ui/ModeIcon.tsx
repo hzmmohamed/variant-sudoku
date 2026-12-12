@@ -1,7 +1,7 @@
 /**
  * Mode icons (design/solve-layout, 2A): each mode is a small cell that draws
- * what the mode writes: a big digit, corner digits, centre digits, a
- * two-colour cell, a pen line. 20 px, drawn in `color` so they follow the
+ * what the mode writes: a big digit, a big letter, corner digits, centre
+ * digits, a two-colour cell, a pen line. 20 px, drawn in `color` so they follow the
  * tab's ink. No icon font: Views and Text, plus a Skia path for the pen.
  *
  * Contrast (WCAG 1.4.11): every shape is drawn in `color` (ink / ink2, ≥ 5.9:1
@@ -44,6 +44,7 @@ export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; th
         )}
       </View>
       {mode === "digit" && <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: "700", color }}>5</Text>}
+      {mode === "letters" && <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: "700", color }}>A</Text>}
       {mode === "centre" && <Text style={{ fontSize: 6.5, lineHeight: 8, fontWeight: "700", color }}>127</Text>}
       {mode === "corner" && (
         <>

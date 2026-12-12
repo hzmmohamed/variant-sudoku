@@ -235,3 +235,27 @@
 .app .sheet-head b { flex: 1; font-size: 18px; }
 .app .sheet-head span { font: 600 14px var(--font-ui); color: var(--ink-2); padding: 0 8px; }
 .app .card-prev { background: var(--bg); border: 1px solid var(--line); }
+
+/* Forced dark theme (design/letters, letters-tab round). The same values as
+   the prefers-color-scheme block above and packages/app/src/theme.ts `dark`,
+   as a class, so a page can show light and dark frames side by side. */
+.app.theme-dark {
+  --bg: #171614; --surface: #211F1C; --surface-2: #2B2925; --line: #3A3732;
+  --ink: #ECE8E0; --ink-2: #B3ADA2; --ink-3: #948F86;
+  --grid-thin: #6C6963; --grid-thick: #ECE8E0; --given: #ECE8E0; --entered: #8DB7E2;
+  --pencil: #8DB7E2; --select: #8A7420; --select-edge: #C9A93A; --conflict: #F08A7E; --same-digit: #3A5F86;
+  --me: #8DB7E2; --partner: #E38B67; --hint: #D2B8FF;
+  --ov-thermo: #4B4741; --ov-whisper: #4E9443; --ov-cage: #ECE8E0;
+  --c1: #6F6D67; --c2: #4F3E35; --c3: #805F00; --c4: #7E8467; --c5: #087BA6;
+  --c6: #654590; --c7: #6F2B62; --c8: #366049; --c9: #9B7C1E;
+}
+.app.theme-light {
+  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #EEEBE4; --line: #DAD5CB;
+  --ink: #1C1A17; --ink-2: #5D5850; --ink-3: #6F6A62;
+  --grid-thin: #9A9489; --grid-thick: #1C1A17; --given: #1C1A17; --entered: #2E5C8A;
+  --pencil: #2E5C8A; --select: #F3CF55; --select-edge: #A87A00; --conflict: #B3261E; --same-digit: #A9C8E8;
+  --me: #2E5C8A; --partner: #AF4D2A; --hint: #5B2C9E;
+  --ov-thermo: #CFCAC0; --ov-whisper: #62B455; --ov-cage: #1C1A17;
+  --c1: #E8E8E8; --c2: #C59080; --c3: #F0CD6F; --c4: #B9FAAE; --c5: #6CD5FF;
+  --c6: #A598B1; --c7: #EB9ED1; --c8: #B7D6CD; --c9: #C9B78F;
+}

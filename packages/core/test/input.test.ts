@@ -88,20 +88,25 @@ describe("letter placeholders", () => {
     assert.isFalse(isLetter("3"))
   })
 
-  it("letters go in like digits and marks", () => {
+  it("letters go in as values only, never as corner or centre marks", () => {
     const { s, run } = session()
     run(opsForKey(s.view(), [1, 2], "digit", "A"))
-    run(opsForKey(s.view(), [3], "centre", "A"))
-    assert.deepStrictEqual([s.cell(1).value, s.cell(2).value, s.view()[3]!.centre], ["A", "A", ["A"]])
+    assert.deepStrictEqual([s.cell(1).value, s.cell(2).value], ["A", "A"])
+    assert.deepStrictEqual(opsForKey(s.view(), [3], "centre", "A"), [])
+    assert.deepStrictEqual(opsForKey(s.view(), [3], "corner", "B"), [])
+    run(opsForKey(s.view(), [3], "centre", "4"))
+    assert.deepStrictEqual(s.view()[3]!.centre, ["4"])
   })
 
   it("resolving a letter turns every A, digit or mark, into the digit, as one undoable step", () => {
     const { s, run } = session()
     run(opsForKey(s.view(), [1, 2], "digit", "A"))
     run(opsForKey(s.view(), [3], "digit", "B"))
-    run(opsForKey(s.view(), [4, 5], "centre", "A"))
+    // Letter marks can no longer be typed, but marks written before letters
+    // became values-only (or by an older client) still resolve.
+    run([{ _tag: "SetMark", cells: [4, 5], mode: "centre", digit: "A", on: true }])
     run(opsForKey(s.view(), [5], "centre", "4"))
-    run(opsForKey(s.view(), [6], "corner", "A"))
+    run([{ _tag: "SetMark", cells: [6], mode: "corner", digit: "A", on: true }])
     const before = s.view()
     const ops = opsForResolveLetter(before, "A", "4")
     run(ops)

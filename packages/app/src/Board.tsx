@@ -59,7 +59,7 @@ export interface BoardProps {
   /** Board width and height in px. */
   readonly size: number
   readonly selection?: ReadonlyArray<CellIndex>
-  readonly mode?: InputMode | "pen"
+  readonly mode?: InputMode | "pen" | "letters"
   readonly chain?: Chain
   readonly pen?: ReadonlyArray<PenStroke>
   /** This device's actor id: other actors' pen strokes draw in the partner colour. */
