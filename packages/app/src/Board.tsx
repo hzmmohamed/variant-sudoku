@@ -314,6 +314,7 @@ export function BoardLayers(props: BoardLayersProps) {
   const at = (i: CellIndex) => ({ x: PAD + (i % puzzle.cols) * cell, y: PAD + Math.floor(i / puzzle.cols) * cell })
   const selectionEdges = useMemo(() => edgesPath(selection, puzzle.cols, cell), [selection, puzzle.cols, cell])
   const partnerEdges = useMemo(() => edgesPath(partnerSelection, puzzle.cols, cell), [partnerSelection, puzzle.cols, cell])
+  const gridRect = { x: 0, y: 0, width: puzzle.cols * cell, height: puzzle.rows * cell }
   const chainOrder = mode === "colour" && chain?.on ? chain.cells : []
   // Cells whose top-left corner holds a cage sum: corner marks skip that slot.
   const labelled = useMemo(() => new Set(puzzle.drawing.flatMap((s) => (s._tag === "Cage" && s.label !== undefined ? [Math.min(...s.cells)] : []))), [puzzle])
@@ -409,15 +410,16 @@ export function BoardLayers(props: BoardLayersProps) {
           return <CenteredText key={`o${i}`} text={String(n + 1)} x={x + cell - cell * 0.18} y={y + cell * 0.18} font={fonts.order} color={theme.ink2} halo={halo} />
         })}
       {partnerSelection.length > 0 && (
-        <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>
+        <Group transform={[{ translateX: PAD }, { translateY: PAD }]} clip={gridRect}>
           <Path path={partnerEdges} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07) + CASE * 2} strokeCap="round" color={theme.surface} />
           <Path path={partnerEdges} style="stroke" strokeWidth={Math.max(2.5, cell * 0.07)} strokeCap="round" color={theme.partner}>
             <DashPathEffect intervals={[cell * 0.15, cell * 0.1]} />
           </Path>
         </Group>
       )}
+      {/* clipped to the grid: an outline on the board's edge never overhangs its border */}
       {selection.length > 0 && (
-        <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>
+        <Group transform={[{ translateX: PAD }, { translateY: PAD }]} clip={gridRect}>
           <Path path={selectionEdges} style="stroke" strokeWidth={Math.max(3, cell * 0.09) + CASE * 2} strokeCap="round" color={theme.surface} />
           <Path path={selectionEdges} style="stroke" strokeWidth={Math.max(3, cell * 0.09)} strokeCap="round" color={theme.selectEdge} />
         </Group>

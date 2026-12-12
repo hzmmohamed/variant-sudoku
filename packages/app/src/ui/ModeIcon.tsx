@@ -1,38 +1,46 @@
 /**
  * Mode icons (design/solve-layout, 2A): each mode is a small cell that draws
- * what the mode writes: a big digit, corner digits, centre digits, a
- * two-colour cell, a pen line. 20 px, drawn in `color` so they follow the
- * tab's ink. No icon font: Views and Text, plus a Skia path for the pen.
+ * what the mode writes: a big digit, marks in the corners, marks across the
+ * middle, a two-colour cell, a pen line. 22 px, drawn in `color` so they
+ * follow the tab's ink. Marks are dots, not text: nothing under 9 px.
  *
  * Contrast (WCAG 1.4.11): every shape is drawn in `color` (ink / ink2, ≥ 5.9:1
- * on the tab in both themes); the colour icon's fills are decoration, so its
+ * on the tab in every palette); the colour icon's fills are decoration, so its
  * split is also drawn as a line in `color`. Tabs carry the mode's name as
  * their accessibility label.
  */
 import { Canvas, Path } from "@shopify/react-native-skia"
 import { Text, View } from "react-native"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 import type { Mode } from "../useSolve"
 
-const S = 20
-const CELL = 15
+const S = 22
+const CELL = 18
 const OFF = (S - CELL) / 2
-const INNER = CELL - 3 // inside the 1.5 px border
+const BORDER = 1.5
+const INNER = CELL - 2 * BORDER
 const DIAG = INNER * Math.SQRT2
+const DOT = 3.5
 
 export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; theme: Theme }) {
   if (mode === "pen") {
     return (
       <Canvas style={{ width: S, height: S }} pointerEvents="none">
-        <Path path="M3 16.5c2.5-4 4.5-1 6.5-4.5s2-6 6.5-8" color={color} style="stroke" strokeWidth={1.6} strokeCap="round" />
-        <Path path="M17.4 4a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0z" color={color} />
+        <Path path="M3.3 18.2c2.8-4.4 5-1.1 7.2-5s2.2-6.6 7.2-8.8" color={color} style="stroke" strokeWidth={1.8} strokeCap="round" />
+        <Path path="M19.2 4.4a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0z" color={color} />
       </Canvas>
     )
   }
-  const tiny = { position: "absolute" as const, fontSize: 6, lineHeight: 7, fontWeight: "700" as const, color }
+  const dot = (left: number, top: number) => (
+    <View key={`${left},${top}`} style={{ position: "absolute", left, top, width: DOT, height: DOT, borderRadius: radius.pill, backgroundColor: color }} />
+  )
+  // Mark positions inside the cell's border.
+  const near = 2
+  const far = INNER - DOT - 2
+  const mid = (INNER - DOT) / 2
   return (
-    <View style={{ width: S, height: S, alignItems: "center", justifyContent: "center" }} pointerEvents="none">
-      <View style={{ position: "absolute", left: OFF, top: OFF, width: CELL, height: CELL, borderRadius: 3, borderWidth: 1.5, borderColor: color, overflow: "hidden" }}>
+    <View style={{ width: S, height: S }} pointerEvents="none">
+      <View style={{ position: "absolute", left: OFF, top: OFF, width: CELL, height: CELL, borderRadius: radius.xs, borderWidth: BORDER, borderColor: color, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
         {mode === "colour" && (
           <>
             <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: theme.colours[5] }} />
@@ -42,16 +50,14 @@ export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; th
             <View style={{ position: "absolute", left: (INNER - DIAG) / 2, top: INNER / 2 - 0.75, width: DIAG, height: 1.5, backgroundColor: color, transform: [{ rotate: "-45deg" }] }} />
           </>
         )}
+        {mode === "digit" && (
+          <Text style={{ fontSize: 12, lineHeight: 14, fontWeight: "700", color }} maxFontSizeMultiplier={1}>
+            5
+          </Text>
+        )}
+        {mode === "corner" && [dot(near, near), dot(far, near), dot(near, far)]}
+        {mode === "centre" && [dot(mid - DOT - 1, mid), dot(mid, mid), dot(mid + DOT + 1, mid)]}
       </View>
-      {mode === "digit" && <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: "700", color }}>5</Text>}
-      {mode === "centre" && <Text style={{ fontSize: 6.5, lineHeight: 8, fontWeight: "700", color }}>127</Text>}
-      {mode === "corner" && (
-        <>
-          <Text style={[tiny, { left: 4.5, top: 4 }]}>1</Text>
-          <Text style={[tiny, { right: 4.5, top: 4 }]}>2</Text>
-          <Text style={[tiny, { left: 4.5, bottom: 4 }]}>7</Text>
-        </>
-      )}
     </View>
   )
 }
