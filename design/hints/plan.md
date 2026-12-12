@@ -300,3 +300,25 @@ No UI yet; the ladder's look is still in mockups.
 - How long "stuck" must last before the hint button glows (start from
   `solveArc`'s `stuckMs`, 90 s, and the player's median gap).
 - Whether a technique log lives in the library or the solve story.
+
+## Step 2, the hint ladder, as built
+
+- **Core** (`hintSpots.ts`, tests in `test/hintSpots.test.ts`): `hintSpots`
+  (up to 5 places, each a unit, easiest first; mistakes replace them),
+  `SharedHint` and the `Hint` room message (relayed by the Node server and the
+  Worker, never logged), `hintHolds` (a hint watches the cells of its spots and
+  is dropped on every device when they change), `applyHintOps` ("Cross them
+  out" / "Write it in" as one batch) and `clearMistakeOps`.
+- **App** (`src/hint/`): the bulb after the lens, the panel in the pad's place
+  (`HintPanel`), the board's spots, outline, construct and grey strikes
+  (`Board.tsx`, `BoardHint`), the room wiring (`useHint`), and the 6A
+  explainer sheet with naked pair, naked triple and hidden single as data
+  (`explainers.ts`).
+- Choices the mockups left open: ✕ in the panel closes the hint for both; the
+  bulb only flips back to the pad (the outline stays). A hint closed by the
+  partner while the panel is up leaves a note ("Ben closed the hint") with
+  Look again / Back to the pad, rather than flipping on its own. A single's
+  cell is ringed only on "show" (ringing it on "what" gives the answer away).
+  Faded spots draw at 60 % (3:1 on the surface), not the mockup's 35 %.
+- Not yet: the stuck glow on the bulb, "Try one" in the explainer, 6B video
+  moments, more explainers.

@@ -11,9 +11,10 @@
  * - Hold Undo to repeat (120 ms after a 400 ms delay).
  */
 import * as Haptics from "expo-haptics"
-import { useEffect, useRef, useState } from "react"
+import { Canvas, Path } from "@shopify/react-native-skia"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { Platform, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native"
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
 import { Swatch } from "./patterns"
 import type { Theme } from "./theme"
 import { ModeIcon } from "./ui/ModeIcon"
@@ -39,24 +40,50 @@ interface ToolsProps {
   readonly patterns?: boolean
   /** The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs, not a mode. */
   readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
+  /**
+   * The hint bulb (design/hints 8B), after the lens. `dot`: a partner asked
+   * and this device hasn't looked yet (10A).
+   */
+  readonly bulb?: { readonly on: boolean; readonly dot: boolean; readonly label: string; readonly onPress: () => void }
+  /** The hint panel: while set, it stands in the pad's place at the pad's height. */
+  readonly panel?: ReactNode
+  /** A mode tab was tapped (the panel flips back to the pad). */
+  readonly onMode?: () => void
 }
 
-export function Tools({ solve, theme, keyH, haptics, patterns = false, lens }: ToolsProps) {
+/** The pad / panel flip: a short cross-fade, only ever on the player's own tap. */
+const FLIP_IN = FadeIn.duration(140)
+const FLIP_OUT = FadeOut.duration(100)
+
+export function Tools({ solve, theme, keyH, haptics, patterns = false, lens, bulb, panel, onMode }: ToolsProps) {
+  const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const
+  // The pad fades back in only after the player flipped it away, never on first show.
+  const flipped = useRef(false)
+  if (panel) flipped.current = true
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: "row", gap: GAP }}>
         <View style={{ flex: 1 }}>
-          <ModeBar solve={solve} theme={theme} />
+          <ModeBar solve={solve} theme={theme} onMode={onMode} />
         </View>
         {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} />}
+        {bulb && <BulbKey theme={theme} {...bulb} />}
       </View>
       <View style={{ height: padHeight(keyH) }}>
-        {solve.mode === "colour" ? (
-          <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
-        ) : solve.mode === "pen" ? (
-          <PenPad solve={solve} theme={theme} keyH={keyH} />
+        {panel ? (
+          <Animated.View key="panel" entering={FLIP_IN} exiting={FLIP_OUT} style={fill}>
+            {panel}
+          </Animated.View>
         ) : (
-          <DigitPad solve={solve} theme={theme} keyH={keyH} haptics={haptics} />
+          <Animated.View key="pad" entering={flipped.current ? FLIP_IN : undefined} exiting={FLIP_OUT} style={fill}>
+            {solve.mode === "colour" ? (
+              <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
+            ) : solve.mode === "pen" ? (
+              <PenPad solve={solve} theme={theme} keyH={keyH} />
+            ) : (
+              <DigitPad solve={solve} theme={theme} keyH={keyH} haptics={haptics} />
+            )}
+          </Animated.View>
         )}
       </View>
     </View>
@@ -67,7 +94,7 @@ const ACTIVE = 1.7 // the active tab's width, in shares of an idle tab (2A)
 const SLIDE = { duration: 180, easing: Easing.out(Easing.cubic) }
 
 /** Icon tabs; the active one is wider and adds its name (design/solve-layout 2A). */
-function ModeBar({ solve, theme }: { solve: Solve; theme: Theme }) {
+function ModeBar({ solve, theme, onMode }: { solve: Solve; theme: Theme; onMode?: (() => void) | undefined }) {
   const s = styles(theme)
   const [w, setW] = useState(0)
   const index = MODES.findIndex(([m]) => m === solve.mode)
@@ -83,7 +110,7 @@ function ModeBar({ solve, theme }: { solve: Solve; theme: Theme }) {
     <View style={s.modebar} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
       {w > 0 && <Animated.View style={[s.modeOn, slide]} />}
       {MODES.map(([mode, label]) => (
-        <ModeTab key={mode} mode={mode} label={label} on={solve.mode === mode} theme={theme} onPress={() => solve.setMode(mode)} />
+        <ModeTab key={mode} mode={mode} label={label} on={solve.mode === mode} theme={theme} onPress={() => (solve.setMode(mode), onMode?.())} />
       ))}
     </View>
   )
@@ -129,6 +156,30 @@ function LensKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle:
     >
       <View style={capsule} />
       <View style={capsule} />
+    </Pressable>
+  )
+}
+
+/** A light bulb: the hint panel. Filled with ink while the panel is up; a partner-coloured dot when a partner asked. */
+function BulbKey({ theme, on, dot, label, onPress }: { theme: Theme; on: boolean; dot: boolean; label: string; onPress: () => void }) {
+  const fg = on ? theme.bg : theme.ink
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
+        pressed && { transform: [{ scale: 0.96 }] },
+      ]}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: on }}
+      accessibilityLabel={label}
+    >
+      <Canvas style={{ width: 20, height: 20 }} pointerEvents="none">
+        <Path path="M10 2.8a5 5 0 0 0-3 9v2.2h6v-2.2a5 5 0 0 0-3-9z" color={fg} style="stroke" strokeWidth={1.6} strokeJoin="round" />
+        <Path path="M8 16.8h4" color={fg} style="stroke" strokeWidth={1.6} strokeCap="round" />
+      </Canvas>
+      {dot && <View style={{ position: "absolute", top: 5, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: on ? theme.ink : theme.surface }} />}
     </Pressable>
   )
 }

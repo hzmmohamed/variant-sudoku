@@ -85,6 +85,23 @@ export interface BoardProps {
   readonly ring?: { readonly cell: CellIndex; readonly progress: SharedValue<number> }
   /** Draw a pattern on each solver colour (Settings → Colour patterns). */
   readonly patterns?: boolean
+  /** The hint ladder's marks (design/hints 9A): spots, the open one, the construct, struck marks. */
+  readonly hint?: BoardHint
+}
+
+/**
+ * What the hint ladder draws, all in `theme.hint`, cased by the surface like
+ * the capsules. Spots are dashed and numbered; the open spot is solid and the
+ * others fade. `focus` (a mistake's cell) replaces the open spot's outline.
+ */
+export interface BoardHint {
+  readonly spots: ReadonlyArray<ReadonlyArray<CellIndex>>
+  readonly open?: number
+  readonly focus?: ReadonlyArray<CellIndex>
+  /** The construct: capsules round its marks, rings round its other cells. */
+  readonly construct?: ReadonlyArray<CellIndex>
+  /** Marks struck out in grey ("Show me"): view only. */
+  readonly struck?: ReadonlyArray<{ readonly cell: CellIndex; readonly digit: string }>
 }
 
 const PAD = 2 // room for the outer thick line
@@ -300,6 +317,11 @@ export function BoardLayers(props: BoardLayersProps) {
   const chainOrder = mode === "colour" && chain?.on ? chain.cells : []
   // Cells whose top-left corner holds a cage sum: corner marks skip that slot.
   const labelled = useMemo(() => new Set(puzzle.drawing.flatMap((s) => (s._tag === "Cage" && s.label !== undefined ? [Math.min(...s.cells)] : []))), [puzzle])
+  const struck = useMemo(() => {
+    const m = new Map<CellIndex, Set<string>>()
+    for (const e of props.hint?.struck ?? []) m.set(e.cell, (m.get(e.cell) ?? new Set()).add(e.digit))
+    return m
+  }, [props.hint?.struck])
   const strokePath = (points: ReadonlyArray<readonly [number, number]>) => {
     const b = Skia.PathBuilder.Make()
     points.forEach(([r, c], i) => (i === 0 ? b.moveTo(PAD + c * cell, PAD + r * cell) : b.lineTo(PAD + c * cell, PAD + r * cell)))
@@ -333,6 +355,7 @@ export function BoardLayers(props: BoardLayersProps) {
         {fonts && boxTexts(puzzle, cell, fonts.centre, theme)}
       </Group>
       {fonts && props.subsets && <Capsules subsets={props.subsets} view={view} cols={puzzle.cols} cell={cell} font={fonts.centre} theme={theme} />}
+      {fonts && props.hint?.construct && <Construct cells={props.hint.construct} view={view} cols={puzzle.cols} cell={cell} font={fonts.centre} theme={theme} />}
       {fonts &&
         view.map((c, i) => {
           const { x, y } = at(i)
@@ -346,14 +369,25 @@ export function BoardLayers(props: BoardLayersProps) {
           const marks: Array<ReactElement> = []
           const all = [[0.22, 0.22], [0.78, 0.22], [0.22, 0.78], [0.78, 0.78], [0.5, 0.22], [0.5, 0.78], [0.22, 0.5], [0.78, 0.5]]
           const pos = labelled.has(i) ? all.slice(1) : all
+          const gone = struck.get(i)
           c.corner.slice(0, pos.length).forEach((d, j) => {
             const [px, py] = pos[j]!
             marks.push(
-              <CenteredText key={`c${i}-${d}`} text={d} x={x + px! * cell} y={y + py! * cell} font={fonts.corner} color={theme.pencil} halo={halo} />,
+              gone?.has(d) ? (
+                <StruckText key={`c${i}-${d}`} digits={[d]} struck={gone} x={x + px! * cell} y={y + py! * cell} font={fonts.corner} theme={theme} />
+              ) : (
+                <CenteredText key={`c${i}-${d}`} text={d} x={x + px! * cell} y={y + py! * cell} font={fonts.corner} color={theme.pencil} halo={halo} />
+              ),
             )
           })
           if (c.centre.length > 0) {
-            marks.push(<CenteredText key={`m${i}`} text={c.centre.join("")} x={cx} y={cy} font={fonts.centre} color={theme.pencil} halo={halo} />)
+            marks.push(
+              gone && c.centre.some((d) => gone.has(d)) ? (
+                <StruckText key={`m${i}`} digits={c.centre} struck={gone} x={cx} y={cy} font={fonts.centre} theme={theme} />
+              ) : (
+                <CenteredText key={`m${i}`} text={c.centre.join("")} x={cx} y={cy} font={fonts.centre} color={theme.pencil} halo={halo} />
+              ),
+            )
           }
           return marks
         })}
@@ -397,6 +431,7 @@ export function BoardLayers(props: BoardLayersProps) {
           </Group>
         ))
       })}
+      {fonts && props.hint && <HintSpots hint={props.hint} cols={puzzle.cols} cell={cell} font={fonts.order} theme={theme} />}
       {ring && <SolvedRing ring={ring} cols={puzzle.cols} cell={cell} color={theme.me} />}
     </Group>
   )
@@ -427,6 +462,117 @@ function Capsules({ subsets, view, cols, cell, font, theme }: { subsets: Readonl
         </Group>
       )
     }),
+  )
+}
+
+/** The construct of a hint step: a capsule round each cell's centre marks, a ring round cells without them. */
+function Construct({ cells, view, cols, cell, font, theme }: { cells: ReadonlyArray<CellIndex>; view: ReadonlyArray<CellView>; cols: number; cell: number; font: SkFont; theme: Theme }) {
+  const sw = Math.max(1.5, cell * 0.04)
+  const dashed = cells.length > 2
+  return cells.map((i) => {
+    const marks = view[i]?.value === null ? (view[i]?.centre.join("") ?? "") : ""
+    const x0 = PAD + (i % cols) * cell
+    const y0 = PAD + Math.floor(i / cols) * cell
+    if (marks) {
+      const h = cell * 0.38
+      const w = Math.min(cell - 4, font.measureText(marks).width + cell * 0.24)
+      const x = x0 + (cell - w) / 2
+      const y = y0 + (cell - h) / 2
+      return (
+        <Group key={`hc${i}`}>
+          <RoundedRect x={x} y={y} width={w} height={h} r={h / 2} style="stroke" strokeWidth={sw + 3} color={theme.surface} />
+          <RoundedRect x={x} y={y} width={w} height={h} r={h / 2} color={theme.surface} />
+          <RoundedRect x={x} y={y} width={w} height={h} r={h / 2} style="stroke" strokeWidth={sw} color={theme.hint}>
+            {dashed && <DashPathEffect intervals={[cell * 0.09, cell * 0.05]} />}
+          </RoundedRect>
+        </Group>
+      )
+    }
+    const inset = cell * 0.11
+    const r = cell * 0.2
+    return (
+      <Group key={`hc${i}`}>
+        <RoundedRect x={x0 + inset} y={y0 + inset} width={cell - inset * 2} height={cell - inset * 2} r={r} style="stroke" strokeWidth={sw + 3 + 1} color={theme.surface} />
+        <RoundedRect x={x0 + inset} y={y0 + inset} width={cell - inset * 2} height={cell - inset * 2} r={r} style="stroke" strokeWidth={sw + 1} color={theme.hint} />
+      </Group>
+    )
+  })
+}
+
+/**
+ * Hint spots (design/hints 9A): each place dashed and numbered, easiest
+ * first. The open spot (or its `focus`) is drawn solid; the others fade to 60 %, which keeps them at 3:1 on the surface in both themes (WCAG 1.4.11).
+ */
+function HintSpots({ hint, cols, cell, font, theme }: { hint: BoardHint; cols: number; cell: number; font: SkFont; theme: Theme }) {
+  const open = hint.open
+  const solid = Math.max(2.5, cell * 0.085)
+  const dash = Math.max(2, cell * 0.06)
+  const r = Math.max(7, cell * 0.17)
+  const badge = (cells: ReadonlyArray<CellIndex>, n: number) => {
+    const top = Math.min(...cells.map((i) => Math.floor(i / cols)))
+    const left = Math.min(...cells.filter((i) => Math.floor(i / cols) === top).map((i) => i % cols))
+    const cx = PAD + left * cell + r + 1
+    const cy = PAD + top * cell + r + 1
+    return (
+      <Group>
+        <Circle cx={cx} cy={cy} r={r + 1.5} color={theme.surface} />
+        <Circle cx={cx} cy={cy} r={r} style="stroke" strokeWidth={2} color={theme.hint} />
+        <CenteredText text={String(n)} x={cx} y={cy} font={font} color={theme.hint} />
+      </Group>
+    )
+  }
+  const outline = (cells: ReadonlyArray<CellIndex>, w: number, dashed: boolean) => {
+    const path = edgesPath(cells, cols, cell)
+    return (
+      <Group transform={[{ translateX: PAD }, { translateY: PAD }]}>
+        <Path path={path} style="stroke" strokeWidth={w + CASE * 2 + 1} strokeCap="round" color={theme.surface} />
+        <Path path={path} style="stroke" strokeWidth={w} strokeCap="round" color={theme.hint}>
+          {dashed && <DashPathEffect intervals={[cell * 0.16, cell * 0.1]} />}
+        </Path>
+      </Group>
+    )
+  }
+  return (
+    <Group>
+      {hint.spots.map((cells, k) =>
+        k === open ? null : (
+          <Group key={`spot${k}`} opacity={open === undefined ? 1 : 0.6}>
+            {outline(cells, dash, true)}
+            {badge(cells, k + 1)}
+          </Group>
+        ),
+      )}
+      {open !== undefined && hint.spots[open] && (
+        <Group>
+          {outline(hint.focus ?? hint.spots[open], solid, false)}
+          {!hint.focus && badge(hint.spots[open], open + 1)}
+        </Group>
+      )}
+    </Group>
+  )
+}
+
+/** Marks with some digits struck out in grey ("Show me"): each digit placed in turn, a line through the struck ones. */
+function StruckText({ digits, struck, x, y, font, theme }: { digits: ReadonlyArray<string>; struck: ReadonlySet<string>; x: number; y: number; font: SkFont; theme: Theme }) {
+  const widths = digits.map((d) => font.measureText(d).width)
+  const total = widths.reduce((a, b) => a + b, 0)
+  const h = font.measureText("8")
+  let left = x - total / 2
+  return (
+    <Group>
+      {digits.map((d, k) => {
+        const w = widths[k]!
+        const cx = left + w / 2
+        left += w
+        const gone = struck.has(d)
+        return (
+          <Group key={d}>
+            <CenteredText text={d} x={cx} y={y} font={font} color={gone ? theme.ink3 : theme.pencil} halo={theme.surface} />
+            {gone && <Path path={Skia.PathBuilder.Make().moveTo(cx - w / 2 - 0.5, y - h.height * 0.05).lineTo(cx + w / 2 + 0.5, y - h.height * 0.05).detach()} style="stroke" strokeWidth={Math.max(1.5, font.getSize() * 0.12)} color={theme.ink3} />}
+          </Group>
+        )
+      })}
+    </Group>
   )
 }
 

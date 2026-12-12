@@ -8,6 +8,7 @@
  */
 import { Schema } from "effect"
 import { SolveEvent } from "./board"
+import { SharedHint } from "./hintSpots"
 import { TimerEvent, TimerOp, TimerSeed } from "./timer"
 
 /** How a member who is not connected right now shows to the others (see presence.ts). */
@@ -39,6 +40,11 @@ export const ClientMessage = Schema.Union([
   Schema.TaggedStruct("Presence", { selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   /** WebRTC signalling for the call, relayed as-is to one member. */
   Schema.TaggedStruct("Signal", { to: Schema.String, data: Schema.Unknown }),
+  /**
+   * The room's hint (design/hints 10A), replacing the last one; null closes it.
+   * Relayed to the others, never logged: it isn't an edit.
+   */
+  Schema.TaggedStruct("Hint", { hint: Schema.NullOr(SharedHint) }),
   /** Start, pause, resume or reset the shared clock; the server stamps the time. */
   Schema.TaggedStruct("Timer", { id: Schema.String, op: TimerOp }),
   /** The app went to the background or quiet ("away" / "idle"), or came back. */
@@ -69,6 +75,8 @@ export const ServerMessage = Schema.Union([
   Schema.TaggedStruct("PeerAway", { actor: Schema.String, status: PeerAbsence }),
   Schema.TaggedStruct("Presence", { actor: Schema.String, selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   Schema.TaggedStruct("Signal", { from: Schema.String, data: Schema.Unknown }),
+  /** A member set or closed the room's hint. */
+  Schema.TaggedStruct("Hint", { actor: Schema.String, hint: Schema.NullOr(SharedHint) }),
   Schema.TaggedStruct("Error", { reason: Schema.String }),
   /**
    * New clock events, sent to every member. The member who asked also gets
