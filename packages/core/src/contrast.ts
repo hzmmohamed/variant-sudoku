@@ -397,6 +397,13 @@ export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
   // The stuck glow (design/hints round 3): a hint-coloured ring round the bulb key,
   // on whatever the tool row sits on, and the key's own face.
   if (p.hint) for (const bg of UI_SURFACES) add("hint (stuck glow ring)", p.hint, bg, p[bg], "graphic")
+  // The hint panel (a surface card): its "Hint" label and border, the step bar on its track.
+  if (p.hint) {
+    add("hint", p.hint, "surface", p.surface, "text")
+    add("hint", p.hint, "surface2", p.surface2, "graphic")
+  }
+  // The tool row's aids control: its edge on the page; the mode name label (bg on ink) is covered above.
+  add("lineStrong", p.lineStrong, "bg", p.bg, "graphic")
   return pairs
 }
 
