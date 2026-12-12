@@ -137,7 +137,7 @@
     --ink: #FFFFFF; --ink-2: #E0E0E0; --ink-3: #C7C7C7; --accent: #8FC3FF; --danger: #FF8A80;
     /* board */
     --grid-thin: #8C8C8C; --grid-thick: #FFFFFF; --given: #FFFFFF; --entered: #8FC3FF;
-    --pencil: #8FC3FF; --select: #7A6400; --select-edge: #FFD84D; --conflict: #FF8A80; --same-digit: #3A5F86; --hint: #D2B8FF;
+    --pencil: #8FC3FF; --select: #00546B; --select-edge: #6FDCFA; --conflict: #FF8A80; --same-digit: #3A5F86; --hint: #D2B8FF;
     /* players: me and partner */
     --me: #8FC3FF; --partner: #FF9A6E;
   }

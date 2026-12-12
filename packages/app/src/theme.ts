@@ -214,7 +214,7 @@ export const palettes: ReadonlyArray<Palette> = [
     dark: make("dark", {
       bg: "#000000", surface: "#0D0D0D", surface2: "#1F1F1F", lineStrong: "#A6A6A6",
       ink: "#FFFFFF", ink2: "#E0E0E0", ink3: "#C7C7C7", gridThin: "#8C8C8C",
-      accent: "#8FC3FF", select: "#7A6400", selectEdge: "#FFD84D", danger: "#FF8A80",
+      accent: "#8FC3FF", select: "#00546B", selectEdge: "#6FDCFA", danger: "#FF8A80",
       partner: "#FF9A6E", sameDigit: "#3A5F86", hint: "#D2B8FF",
     }),
   },

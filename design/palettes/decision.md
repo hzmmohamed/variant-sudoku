@@ -50,7 +50,7 @@ looked the same. Now each palette owns its page and its **selection**:
 | Slate | #E9EEF5 / #DCE3EE | blue #9EC3F0 / #3A6CB5 | #2E5383 / #7FAAE8 |
 | Sage | #E9F0E6 / #DAE5D5 | green #B9DDA0 / #4E7F2E | #3F6A2E / #9CCB7A |
 | Dusk | #F1EAF3 / #E4D9E9 | mauve #E7B8E0 / #9A4D8E | #6A3A64 / #D69ACB |
-| Contrast | #FFFFFF / #EDEDED | yellow #FFD84D / #7A5600 | #7A6400 / #FFD84D |
+| Contrast | #F2F2F2 / #E4E4E4 | cyan #5CD0F0 / #006A85 | #00546B / #6FDCFA |
 
 ink2 / ink3 / lineStrong are a step darker in Slate, Sage and Dusk light to
 keep AA on the deeper `surface2`; Dusk light's partner is `#9E4323`.
