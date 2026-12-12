@@ -1,10 +1,10 @@
 <header class="rv-top"><div class="rv-wrap">
-  <div class="rv-title"><h1>Hints: pairs and triples</h1><span>Round 1 · all 3 decided (see decision.md) · design system: design/_kit/kit.css · plan: design/hints/plan.md</span></div>
+  <div class="rv-title"><h1>Hints: the hint ladder</h1><span>Round 3 · all decided: 8B 9A 10A (see decision.md) · design system: design/_kit/kit.css · plan: design/hints/plan.md</span></div>
   <nav class="rv-nav">
     <a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#Now">Now</a>
-    <a href="#1A" class="rec">1A Capsules</a><a href="#1B">1B Rings</a><a href="#1C">1C Spotlight</a>
-    <a href="#2A" class="rec">2A Lens key</a><a href="#2B">2B Top bar</a><a href="#2C">2C Menu</a>
-    <a href="#3">3 Hint ladder</a>
+    <a href="#8A" class="rec">8A Hint tab</a><a href="#8B">8B Bulb flips the pad</a>
+    <a href="#9A" class="rec">9A Spots first</a><a href="#9B">9B One at a time</a>
+    <a href="#1&#48;A" class="rec">10A Board + badge</a><a href="#1&#48;B">10B Opens on both</a>
     <a href="#appendix">Appendix</a>
   </nav>
 </div></header>
@@ -12,99 +12,233 @@
 <main class="rv-wrap">
 
 <section class="rv-view" id="decide">
-  <p class="rv-lede">Step 1 of the hints plan: a switch that highlights every pair and triple in your own centre marks, so you don't have to hold them in your head. It never adds or removes a mark. Step 2 (nudges) is sketched for a direction only.</p>
+  <p class="rv-lede">Round 3. The hint panel now takes the number pad's exact place, at the same height, so nothing on the screen moves. It appears only when you tap, and the pad comes back when you leave it. Hints are shared in a room: both players see the same hint.</p>
 
-  <article class="rv-q" data-q="1" data-status="decided">
-    <h3><b>1</b>How do pairs and triples look on the board?</h3>
+  <article class="rv-q" data-q="8" data-status="decided">
+    <h3><b>8</b>How do you open the hint panel in the pad's place?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q1" value="A" checked><span><b>1A</b> Capsules <small>· 2 days</small></span><span class="rv-tag">Recommended</span></label>
-      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Rings <small>· 2 days</small></span></label>
-      <label><input type="radio" name="q1" value="C"><span><b>1C</b> Spotlight <small>· 3 days</small></span></label>
+      <label class="rec"><input type="radio" name="q8" value="A"><span><b>8A</b> Hint tab <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q8" value="B" checked><span><b>8B</b> Bulb flips the pad <small>· 3 days</small></span></label>
     </div>
-    <p class="rv-why" data-why><b>Why 1A:</b> the highlight wraps the marks themselves, so the pair's digits are what you see, and cell edges stay free for cages and selection.
-      <span class="rv-principle">Proximity</span><span class="rv-principle">Recognition over recall</span></p>
-    <details><summary>What 1A gives up, and why not 1B or 1C</summary>
+    <p class="rv-why" data-why><b>Why 8A:</b> Hint becomes a mode like Centre or Colour: pick it to see hints, pick Digit to get the pad back.
+      <span class="rv-principle">Consistency</span><span class="rv-principle">Visibility of system status</span></p>
+    <details><summary>What 8A gives up, and why not 8B</summary>
       <ul class="rv-notes">
-        <li><b>1A gives up:</b> with two triples close together you can't see which cells belong to which; tapping a capsule names its group.</li>
-        <li><b>Not 1B:</b> rings sit on the cell edge, next to cage outlines, the selection and corner marks; on a busy variant board they read as one more line.</li>
-        <li><b>Not 1C:</b> one group at a time is clear, but you have to step through them, so it stops being an at-a-glance tool.</li>
-        <li><b>Same in every option:</b> pairs solid, triples dashed; a line above the tools says how many there are (also read out by screen readers); the switch is yours only, never your partner's.</li>
+        <li><b>8A gives up:</b> a sixth tab, so each idle tab gets a little narrower (still 44 px or more).</li>
+        <li><b>Not 8B:</b> the same panel behind a key; you have to remember a second way out (tap the bulb again) besides the tabs.</li>
+        <li><b>Same in both:</b> the panel and the pad are the same height, so the board never moves; the switch is a quick cross-fade, only on your tap; the mode row stays visible.</li>
       </ul>
     </details>
   </article>
 
-  <article class="rv-q" data-q="2" data-status="decided">
-    <h3><b>2</b>Where does the switch live?</h3>
+  <article class="rv-q" data-q="9" data-status="decided">
+    <h3><b>9</b>What does the first look at hints show?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q2" value="A" checked><span><b>2A</b> Lens key beside the tabs <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
-      <label><input type="radio" name="q2" value="B"><span><b>2B</b> Top bar <small>· ½ day</small></span></label>
-      <label><input type="radio" name="q2" value="C"><span><b>2C</b> Menu <small>· ½ day</small></span></label>
+      <label class="rec"><input type="radio" name="q9" value="A" checked><span><b>9A</b> Spots first <small>· +1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q9" value="B"><span><b>9B</b> One at a time <small>· as round 2</small></span></label>
     </div>
-    <p class="rv-why" data-why><b>Why 2A:</b> it sits under your thumb next to Centre, where you write the marks it reads, and shows whether it's on.
-      <span class="rv-principle">Fitts's law</span><span class="rv-principle">Visibility of system status</span></p>
-    <details><summary>What 2A gives up, and why not 2B or 2C</summary>
+    <p class="rv-why" data-why><b>Why 9A:</b> marking every place with progress, without saying what, is the smallest nudge; you choose which to hear about.
+      <span class="rv-principle">Progressive disclosure</span><span class="rv-principle">Direct manipulation</span></p>
+    <details><summary>What 9A gives up, and why not 9B</summary>
       <ul class="rv-notes">
-        <li><b>2A gives up:</b> the mode tabs lose 54 px of width (each idle tab is still 44 px).</li>
-        <li><b>Not 2B:</b> the top bar already holds the title, timer and menu (plus the call pill in a room); it's the far end of the phone.</li>
-        <li><b>Not 2C:</b> two taps each way, and nothing on the solve screen says the tool exists.</li>
+        <li><b>9A gives up:</b> with many spots the board gets busy; we cap it at the 5 easiest.</li>
+        <li><b>Not 9B:</b> the app picks one place for you, so the first nudge already steers you.</li>
+        <li>Either way: a mistake comes first and hides the spots until it's fixed; then the rungs are what, then show.</li>
       </ul>
     </details>
   </article>
 
-  <article class="rv-q" data-q="3" data-status="decided">
-    <h3><b>3</b>Step 2 direction: a three-rung hint ladder in a card? (confirm)</h3>
+  <article class="rv-q" data-q="10" data-status="decided">
+    <h3><b>10</b>When your partner asks for a hint, what changes on your screen?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q3" value="yes" checked><span>Yes, plan step 2 this way</span><span class="rv-tag">Recommended</span></label>
-      <label><input type="radio" name="q3" value="no"><span>No, rethink it</span></label>
+      <label class="rec"><input type="radio" name="q10" value="A" checked><span><b>10A</b> Board + badge <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q10" value="B"><span><b>10B</b> Panel opens on both <small>· 1 day</small></span></label>
     </div>
-    <p class="rv-why" data-why><b>Why yes:</b> each tap reveals one rung, where, then what, then the deduction, so you stop the moment you see it.
-      <span class="rv-principle">Progressive disclosure</span></p>
-    <details><summary>More</summary>
+    <p class="rv-why" data-why><b>Why 10A:</b> the spots appear on your board too, but your pad stays until you tap Hint. Your layout only changes when you ask.
+      <span class="rv-principle">User control</span></p>
+    <details><summary>What 10A gives up, and why not 10B</summary>
       <ul class="rv-notes">
-        <li>Not built in this round. The sketch shows the rungs, not final copy or layout.</li>
-        <li>Hints are private: "Show Sara" sends your current rung to your partner as a ping-like "look here", never more.</li>
-        <li>"Cross them out" is the only thing that edits the board, and only when you tap it.</li>
+        <li><b>10A gives up:</b> one extra tap to read the words your partner is reading.</li>
+        <li><b>Not 10B:</b> your number pad vanishes mid-entry because someone else tapped, which breaks the rule that only you change your layout.</li>
+        <li><b>Same in both:</b> the hint is one shared state; either player can climb a rung or close it, and both see it change. "Cross them out" is a shared edit.</li>
       </ul>
     </details>
   </article>
 
-  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+  <details><summary>Already decided (7)</summary><ul class="rv-notes">
+    <li><b>4 replaced:</b> the round-2 card sat between board and pad and pushed things around; replaced by 8 and 9 (<a href="#4A">4A</a>, <a href="#4B">4B</a>, <a href="#4C">4C</a>).</li>
+    <li><b>5 yes:</b> mistakes first, the row, then the cell, never the right digit (<a href="#5">see 5</a>).</li>
+    <li><b>6 both:</b> the mini board explainer first (<a href="#6A">6A</a>), video moments later (<a href="#6B">6B</a>).</li>
+    <li><b>7 replaced:</b> hints are shared room state, so there's no separate "Show Sara" (<a href="#7">round 2</a>); see 10.</li>
+    <li><b>1A, 2A, 3 yes:</b> pairs and triples as capsules, a lens key, a three-rung ladder (<a href="#1A">1A</a>, <a href="#2A">2A</a>, <a href="#3">3</a>).</li>
+  </ul></details>
 
   <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
 </section>
 
 <section class="rv-view" id="compare">
-  <h2>1 · How pairs and triples look</h2>
-  <div class="rv-strip" data-strip="1"></div>
+  <h2>8 · Opening the panel (rung 2 shown)</h2>
+  <div class="rv-strip" data-strip="8"></div>
   <div class="rv-scroll"><table class="rv-matrix">
-    <thead><tr><th></th><th>Now</th><th class="rec">1A Capsules ★</th><th>1B Rings</th><th>1C Spotlight</th></tr></thead>
+    <thead><tr><th></th><th>Now</th><th class="rec">8A Hint tab ★</th><th>8B Bulb flips the pad</th></tr></thead>
     <tbody>
-      <tr><th>All groups at a glance</th><td class="worst">Nothing shown</td><td class="best">Yes</td><td class="best">Yes</td><td class="worst">One at a time</td></tr>
-      <tr><th>Clashes with cages, selection</th><td>—</td><td class="best">No, sits on the marks</td><td class="worst">Shares the cell edge</td><td>Dims the board</td></tr>
-      <tr><th>Which cells go together</th><td>—</td><td>Same digits; tap to name</td><td>Same digits; tap to name</td><td class="best">Named in the bar</td></tr>
-      <tr><th>On coloured cells</th><td>—</td><td class="best">Paper behind the marks</td><td>Cased ring, fill stays</td><td>Cased ring, rest dimmed</td></tr>
-      <tr><th>Cost</th><td>—</td><td class="best">2 days</td><td class="best">2 days</td><td class="worst">3 days</td></tr>
+      <tr><th>Board moves</th><td class="best">No</td><td class="best">No</td><td class="best">No</td></tr>
+      <tr><th>Way back to the pad</th><td>—</td><td class="best">Any other tab</td><td>Bulb again, or a tab</td></tr>
+      <tr><th>Tab width</th><td class="best">5 tabs</td><td class="worst">6 tabs</td><td>5 tabs + key</td></tr>
+      <tr><th>Cost</th><td>—</td><td>3 days</td><td>3 days</td></tr>
     </tbody>
   </table></div>
 
-  <h2>2 · Where the switch lives</h2>
-  <div class="rv-strip" data-strip="2"></div>
+  <h2>9 · The first look</h2>
+  <div class="rv-strip" data-strip="9"></div>
   <div class="rv-scroll"><table class="rv-matrix">
-    <thead><tr><th></th><th class="rec">2A Lens key ★</th><th>2B Top bar</th><th>2C Menu</th></tr></thead>
+    <thead><tr><th></th><th class="rec">9A Spots first ★</th><th>9B One at a time</th></tr></thead>
     <tbody>
-      <tr><th>Taps to turn on</th><td class="best">1</td><td class="best">1</td><td class="worst">2, plus close</td></tr>
-      <tr><th>Reach</th><td class="best">Thumb zone</td><td class="worst">Top of the phone</td><td>Bottom sheet</td></tr>
-      <tr><th>Shows it's on</th><td class="best">Filled key</td><td>Filled icon</td><td class="worst">Only in the menu</td></tr>
-      <tr><th>Costs space</th><td>Tabs 54 px narrower</td><td class="worst">Title shorter</td><td class="best">None</td></tr>
+      <tr><th>How much it gives away</th><td class="best">Only where</td><td>Where, chosen for you</td></tr>
+      <tr><th>You choose what to explore</th><td class="best">Yes, tap a spot</td><td class="worst">No</td></tr>
+      <tr><th>Busy board</th><td class="worst">Up to 5 outlines</td><td class="best">One outline</td></tr>
     </tbody>
   </table></div>
 
-  <h2>3 · Step 2 direction</h2>
-  <p class="rv-notes">Yes: see <a href="#3">3 Hint ladder</a>. No: nothing is drawn.</p>
+  <h2>10 · Your partner's screen</h2>
+  <div class="rv-strip" data-strip="10"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">10A Board + badge ★</th><th>10B Opens on both</th></tr></thead>
+    <tbody>
+      <tr><th>Partner's layout changes unasked</th><td class="best">Never</td><td class="worst">Pad replaced</td></tr>
+      <tr><th>Sees the spots</th><td class="best">At once</td><td class="best">At once</td></tr>
+      <tr><th>Reads the words</th><td>One tap</td><td class="best">At once</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
-<section class="rv-view" id="Now" data-decision="1">
-  <p class="rv-lede">Now · centre marks show as written; spotting a pair is up to you.</p>
+<section class="rv-view" id="Now" data-decision="8">
+  <p class="rv-lede">Now · the pairs lens is built; when you're stuck there's no help in the app.</p>
+  <div class="rv-state on" data-state="board">{{r2_now}}</div>
+</section>
+
+<section class="rv-view" id="8A" data-decision="8">
+  <p class="rv-lede"><b>8A Hint tab</b> · Hint is a sixth mode; choosing it puts the hint panel where the pad was · 3 days</p>
+  <div class="rv-states"><button data-state="off">Tab, pad showing</button><button data-state="spots">Spots</button><button data-state="what">2 What</button><button data-state="show">3 Show</button><button data-state="mistake">Mistake</button><button data-state="none">Nothing found</button></div>
+  <div class="rv-state" data-state="off">{{h_off}}</div>
+  <div class="rv-state" data-state="spots">{{h_spots}}</div>
+  <div class="rv-state" data-state="what">{{h_what}}</div>
+  <div class="rv-state" data-state="show">{{h_show}}</div>
+  <div class="rv-state" data-state="mistake">{{h_mistake}}</div>
+  <div class="rv-state" data-state="none">{{h_none}}</div>
+  <details><summary>Notes (5)</summary><ul class="rv-notes">
+    <li>Tapping a spot on the board in Hint mode opens that hint; outside Hint mode the spots stay drawn but taps select cells as usual.</li>
+    <li>"Show me" strikes the marks out in grey; "Cross them out" removes them as one undoable shared edit; "I'll do it" switches you back to the mode you were in.</li>
+    <li>Variant rules get hints for what the app understands (f-puzzles links today). Puzzles whose rules are only text: one line says hints use the sudoku rules only.</li>
+    <li>After a long stuck stretch the Hint tab may glow once; a setting turns that off. Nothing else happens unasked.</li>
+    <li>"Nothing found" is honest: the engine never invents a step.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="8B" data-decision="8">
+  <p class="rv-lede"><b>8B Bulb flips the pad</b> · the key after the lens turns the pad over to the panel; again to flip back · 3 days</p>
+  <div class="rv-states"><button data-state="off">Key, pad showing</button><button data-state="what">2 What</button></div>
+  <div class="rv-state" data-state="off">{{f_off}}</div>
+  <div class="rv-state" data-state="what">{{f_what}}</div>
+  <p class="rv-notes">Spots, Show, Mistake, Nothing found: same panel as 8A.</p>
+</section>
+
+<section class="rv-view" id="9A" data-decision="9">
+  <p class="rv-lede"><b>9A Spots first</b> · the board marks every place with a next step, numbered, without saying what · +1 day</p>
+  <div class="rv-states"><button data-state="spots">Spots</button><button data-state="picked">Tapped spot 1</button></div>
+  <div class="rv-state" data-state="spots">{{s9a}}</div>
+  <div class="rv-state" data-state="picked">{{s9a_picked}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>Spots are numbered easiest first, at most 5. "Pick the easiest" opens spot 1.</li>
+    <li>A spot is a box, row, column or line, never a single cell, so it doesn't give a digit away.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="9B" data-decision="9">
+  <p class="rv-lede"><b>9B One at a time</b> · the app picks the easiest place and outlines only that · as round 2</p>
+  <div class="rv-states"><button data-state="where">1 Where</button></div>
+  <div class="rv-state" data-state="where">{{s9b}}</div>
+</section>
+
+<section class="rv-view" id="10A" data-decision="10">
+  <p class="rv-lede"><b>10A Board + badge</b> · Sara's screen: the spots appear, her pad stays, the Hint tab gets a dot · 1 day</p>
+  <div class="rv-states"><button data-state="sara">Sara</button></div>
+  <div class="rv-state" data-state="sara">{{p10a}}</div>
+</section>
+
+<section class="rv-view" id="10B" data-decision="10">
+  <p class="rv-lede"><b>10B Opens on both</b> · Sara's screen switches to the hint panel too · 1 day</p>
+  <div class="rv-states"><button data-state="sara">Sara</button></div>
+  <div class="rv-state" data-state="sara">{{p10b}}</div>
+</section>
+
+<section class="rv-view" id="4A" data-decision="4">
+  <p class="rv-lede"><b>4A Card</b> · a card over the mode tabs; the board and pad stay usable · 3 days</p>
+  <div class="rv-states"><button data-state="stuck">Stuck</button><button data-state="where">1 Where</button><button data-state="what">2 What</button><button data-state="show">3 Show</button><button data-state="variant">Variant rule</button><button data-state="unknown">Rules I can't read</button></div>
+  <div class="rv-state" data-state="stuck">{{a_stuck}}</div>
+  <div class="rv-state" data-state="where">{{a_where}}</div>
+  <div class="rv-state" data-state="what">{{a_what}}</div>
+  <div class="rv-state" data-state="show">{{a_show}}</div>
+  <div class="rv-state" data-state="variant">{{a_variant}}</div>
+  <div class="rv-state" data-state="unknown">{{a_unknown}}</div>
+  <details><summary>Notes (5)</summary><ul class="rv-notes">
+    <li>Each rung is one tap; the bar at the top of the card shows how far you've climbed.</li>
+    <li>"Show me" strikes the marks out on your board, in grey, without removing them. "Cross them out" removes them as one undoable edit; "I'll do it" closes the card with your board untouched.</li>
+    <li>Variant rules get hints too, for the rules the app understands (f-puzzles links today: thermos, whispers, renban, cages, arrows, dots and more).</li>
+    <li>Puzzles whose rules are only text (most SudokuPad links): the card says so once and hints use the sudoku rules only. It never invents a deduction.</li>
+    <li>The stuck glow uses the solve story's stuck detection; it shows once per stretch.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="4B" data-decision="4">
+  <p class="rv-lede"><b>4B Sheet</b> · a bottom sheet over the tools, larger text and buttons · 3 days</p>
+  <div class="rv-states"><button data-state="what">2 What</button><button data-state="show">3 Show</button></div>
+  <div class="rv-state" data-state="what">{{b_what}}</div>
+  <div class="rv-state" data-state="show">{{b_show}}</div>
+  <p class="rv-notes">Stuck, Where, Variant rule, Rules I can't read: same words as 4A, in the sheet.</p>
+</section>
+
+<section class="rv-view" id="4C" data-decision="4">
+  <p class="rv-lede"><b>4C Strip</b> · the hint replaces the top bar; › climbs a rung · 2 days</p>
+  <div class="rv-states"><button data-state="what">2 What</button><button data-state="show">3 Show</button></div>
+  <div class="rv-state" data-state="what">{{c_what}}</div>
+  <div class="rv-state" data-state="show">{{c_show}}</div>
+  <p class="rv-notes">The words are cut to fit two lines; "what's that?" and "Show Sara" move behind a long press on the strip.</p>
+</section>
+
+<section class="rv-view" id="5" data-decision="5">
+  <p class="rv-lede"><b>5 Mistakes first</b> · if something on the board is wrong, the ladder starts there · ½ day on top of 4</p>
+  <div class="rv-states"><button data-state="row">1 Which row</button><button data-state="cell">2 Which cell</button></div>
+  <div class="rv-state" data-state="row">{{m1}}</div>
+  <div class="rv-state" data-state="cell">{{m2}}</div>
+</section>
+
+<section class="rv-view" id="6A" data-decision="6">
+  <p class="rv-lede"><b>6A Mini board</b> · "What's that?" opens a short explainer you can play and try · about a day per technique</p>
+  <div class="rv-states"><button data-state="open">Explainer</button></div>
+  <div class="rv-state" data-state="open">{{e6a}}</div>
+</section>
+
+<section class="rv-view" id="6B" data-decision="6">
+  <p class="rv-lede"><b>6B Video link</b> · rung 2 links to the moment a video explains the idea · 1 day, plus curating timestamps</p>
+  <div class="rv-states"><button data-state="card">Rung 2</button></div>
+  <div class="rv-state" data-state="card">{{e6b}}</div>
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>One curated moment per technique, kept in the app's technique list; the link opens the video at that time.</li>
+    <li>Credit stays with the channel: we name it and link out, never copy or embed the video.</li>
+    <li>Techniques with no good moment yet show no link.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="7" data-decision="7">
+  <p class="rv-lede"><b>7 Show Sara</b> · sends the rung you're on, nothing more, as a ping · 1 day</p>
+  <div class="rv-states"><button data-state="me">You</button><button data-state="sara">Sara</button></div>
+  <div class="rv-state" data-state="me">{{p_me}}</div>
+  <div class="rv-state" data-state="sara">{{p_sara}}</div>
+</section>
+
+<section class="rv-view" id="R1-Now" data-decision="1">
+  <p class="rv-lede">Round 1, before step 1 · centre marks show as written; spotting a pair is up to you.</p>
   <div class="rv-state on" data-state="board">{{now}}</div>
 </section>
 
@@ -185,6 +319,19 @@
     <li>Core: <code>houses(puzzle)</code> lists every all-different group (rows, columns, regions, diagonals, disjoint groups, cages, thermos, renbans); <code>markSubsets(puzzle, view)</code> finds naked pairs and triples in centre marks. Corner marks are ignored: in Snyder notation they mean "the digit is in one of these cells", not a cell's candidates.</li>
     <li>App: the switch is local state per puzzle, not a SolveOp; nothing goes over the wire.</li>
     <li>Board.tsx draws the capsules after setter lines and before the marks, like the selection fill.</li>
+  </ul></details>
+  <details><summary>Round 2 for engineering</summary><ul class="rv-notes">
+    <li>Engine: <code>nextHint(puzzle, view)</code> in core returns mistakes first, then the cheapest technique step against the player's marks, plus a flag for rules it can't check (being built in a separate branch).</li>
+    <li>"Show me" is view state (struck marks drawn grey); "Cross them out" is one undoable SolveOp batch, shared in a room.</li>
+    <li>"Show Sara": one new ephemeral room message, <code>Look { cells, label }</code>, drawn like the existing ping (partner colour, dashed, cased). Not in the event log.</li>
+    <li>6B: a curated table technique → video id + start time, shipped with the app; links open externally.</li>
+    <li>No new tokens this round: the card, outline and glow use <code>--hint</code> from round 1.</li>
+  </ul></details>
+  <details><summary>Round 3 for engineering</summary><ul class="rv-notes">
+    <li>The panel replaces the pad in place at the same height (204 px at 390 wide). Cross-fade 150 ms on the user's tap only; never animate height.</li>
+    <li>Hints are room state: a shared <code>Hint { asker, rung, spot? }</code> that both clients render; climbing or closing is a message either player can send. Not part of the solve's event log; "Cross them out" is a normal SolveOp batch.</li>
+    <li>9A needs the engine to list several steps (one per spot, easiest first, at most 5), not just <code>nextHint</code>'s one: a small addition to PR #26's <code>nextHint.ts</code>.</li>
+    <li>6A first: the explainer reuses <code>MiniBoard</code>; one scripted example per technique.</li>
   </ul></details>
 </section>
 
