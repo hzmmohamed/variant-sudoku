@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest"
 import type { CellView, Constraint, Puzzle } from "../src"
 import {
   applyHintOps,
+  clearMistakeOps,
   defaultRegions,
   hintHolds,
   hintSpots,
@@ -94,6 +95,7 @@ describe("hintSpots", () => {
     assert.include(r.spots[0]!.place.cells, wrong)
     // never the right digit
     assert.deepStrictEqual(r.spots[0]!.digits, [])
+    assert.deepStrictEqual(clearMistakeOps(r.spots[0]!, board({ values })), [{ _tag: "SetValue", cells: [wrong], digit: null }])
   })
 
   it("says when nothing is found, and when the board is solved", () => {

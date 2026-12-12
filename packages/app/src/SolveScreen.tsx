@@ -26,7 +26,7 @@
  *   a dashed outline, a two-finger tap pings a cell, their digits flash (4A), and a
  *   P2P call runs alongside.
  */
-import { type CellIndex, type Feedback, houses, type Invite, isSolved, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
+import { type CellIndex, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
@@ -39,6 +39,9 @@ import { CallPill, CallSheet, VideoTile } from "./collab/CallControls"
 import { baseContext } from "./feedback"
 import { useRoom } from "./room/useRoom"
 import type { CardData } from "./share/ShareCard"
+import { ExplainerSheet } from "./hint/ExplainerSheet"
+import { HintPanel } from "./hint/HintPanel"
+import { useHint } from "./hint/useHint"
 import { FeedbackSheet } from "./sheets/FeedbackSheet"
 import { InviteSheet } from "./sheets/InviteSheet"
 import { type Rect, Tips } from "./onboarding/Tips"
@@ -192,6 +195,7 @@ export function SolveScreen(props: Props) {
   }, [])
 
   const callSignal = useRef<(from: string, data: unknown) => void>(() => undefined)
+  const hintRemote = useRef<(actor: string, hint: SharedHint | null) => void>(() => undefined)
   const callLive = useRef(false)
   const room = useRoom({
     invite,
@@ -212,12 +216,33 @@ export function SolveScreen(props: Props) {
       if (ping !== null) showPing(ping)
     },
     onSignal: (from, data) => callSignal.current(from, data),
+    onHint: (actor, h) => hintRemote.current(actor, h),
     // Backgrounding mid-call keeps the room (the call needs its signalling).
     stayInBackground: () => callLive.current,
   })
   roomRef.current = room
   const peer = room.peers[0]
   const nameOf = (actor: string) => room.peers.find((p) => p.actor === actor)?.name || savedRef.current.partnerNames?.[actor] || "Your partner"
+  // --- hints (design/hints 8B 9A 10A): shared with the room; the panel is this device's ----------
+  const [explain, setExplain] = useState<string | undefined>()
+  const hint = useHint({
+    puzzle: initial.puzzle,
+    view: solve.view,
+    me: settings.actor,
+    send: (h) => void room.sendHint(h),
+    applyOps: solve.applyOps,
+    nameOf,
+    onPartnerAsked: (name) => snack.show({ text: `${name} asked for a hint · tap the bulb to follow` }),
+    onApplied: (text) => snack.show({ text, action: { label: "Undo", onPress: solve.pressUndo } }),
+  })
+  hintRemote.current = hint.remote
+  const selectCells = useCallback(
+    (cells: Array<CellIndex>) => {
+      if (cells.length === 1 && hint.tapCell(cells[0]!)) return
+      solve.setSelection(cells)
+    },
+    [hint.tapCell, solve.setSelection],
+  )
   // Someone else resumed the room's clock (their pause shows on the cover).
   timerNotice.current = (e) => {
     if (e.actor !== ROOM_ACTOR && e.op._tag === "Run") snack.show({ text: `${nameOf(e.actor)} resumed.` })
@@ -239,6 +264,8 @@ export function SolveScreen(props: Props) {
   const prevPeers = useRef<ReadonlyMap<string, string>>(new Map())
   useEffect(() => {
     const now = new Map(room.peers.map((p) => [p.actor, p.status]))
+    // Someone new sees the room's hint too.
+    if (hint.hint && room.peers.some((p) => !prevPeers.current.has(p.actor))) room.sendHint(hint.hint)
     for (const p of room.peers) {
       const was = prevPeers.current.get(p.actor)
       const who = p.name || "Your partner"
@@ -415,14 +442,16 @@ export function SolveScreen(props: Props) {
     if (Platform.OS === "web") return
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (sheet) setSheet(undefined)
+      else if (explain) setExplain(undefined)
       else if (rulesOpen) closeRules()
+      else if (hint.panel) hint.later()
       else onBack()
       return true
     })
     return () => sub.remove()
     // closeRules reads current state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, rulesOpen, onBack])
+  }, [sheet, rulesOpen, onBack, explain, hint.panel])
 
   // --- actions --------------------------------------------------------------------------
   const touch = () => {
@@ -541,13 +570,14 @@ export function SolveScreen(props: Props) {
         pings={pings}
         flash={solve.flash}
         subsets={subsets}
+        {...(solved || !hint.board ? {} : { hint: hint.board })}
         settled={settled}
         patterns={settings.colourPatterns ?? false}
         {...(justSolved ? { ring: { cell: lastPlaced.current, progress: ring } } : {})}
         {...(solved
           ? {}
           : {
-              onSelect: solve.setSelection,
+              onSelect: selectCells,
               onPaint: solve.paintChain,
               onLongPress: longPress,
               ...(peer ? { onPing: ping } : {}),
@@ -579,7 +609,36 @@ export function SolveScreen(props: Props) {
     />
   ) : (
     <Animated.View exiting={FadeOut.duration(160)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
-      <Tools solve={solve} theme={theme} keyH={keyH} haptics={settings.haptics} patterns={settings.colourPatterns ?? false} lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }} />
+      <Tools
+        solve={solve}
+        theme={theme}
+        keyH={keyH}
+        haptics={settings.haptics}
+        patterns={settings.colourPatterns ?? false}
+        lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
+        bulb={{
+          on: hint.panel && !solved,
+          dot: hint.unseen,
+          label: hint.unseen && hint.hint ? `Hint. ${nameOf(hint.hint.asker)} asked for a hint` : hint.panel ? "Hint, showing. Tap for the number pad" : "Hint",
+          onPress: hint.toggle,
+        }}
+        onMode={hint.later}
+        panel={
+          hint.panel && !solved ? (
+            <HintPanel
+              theme={theme}
+              state={hint}
+              view={solve.view}
+              cols={initial.puzzle.cols}
+              height={padHeight(keyH)}
+              me={settings.actor}
+              room={invite && peer ? { nameOf, partner: partnerName ?? "your partner" } : undefined}
+              onReadRules={() => setRulesOpen(true)}
+              onExplain={setExplain}
+            />
+          ) : undefined
+        }
+      />
     </Animated.View>
   )
 
@@ -746,6 +805,7 @@ export function SolveScreen(props: Props) {
         board={() => ({ view: solve.view.map((c) => ({ v: c.value, g: c.given, k: c.corner, m: c.centre })) })}
         queue={queueFeedback}
       />
+      <ExplainerSheet technique={explain} onClose={() => setExplain(undefined)} theme={theme} />
       <ShareSheet open={sheet === "share"} onClose={() => setSheet(undefined)} theme={theme} server={settings.server} data={sheet === "share" ? shareData() : undefined} />
     </View>
   )

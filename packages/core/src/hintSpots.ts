@@ -221,6 +221,19 @@ export const applyHintOps = (spot: HintSpot, view: ReadonlyArray<CellView>): Arr
   return ops
 }
 
+/**
+ * A mistake's "Clear it", as one batch: the wrong digit (never a given), or
+ * the centre marks that leave out the cell's digit. A conflict names cells
+ * without saying which is wrong, so it clears nothing.
+ */
+export const clearMistakeOps = (spot: HintSpot, view: ReadonlyArray<CellView>): Array<SolveOp> => {
+  const cells = spot.cells.filter((c) => view[c] !== undefined && !view[c]!.given)
+  if (cells.length === 0) return []
+  if (spot.mistake === "wrong-digit") return [{ _tag: "SetValue", cells, digit: null }]
+  if (spot.mistake === "wrong-marks") return [{ _tag: "ClearMarks", cells, mode: "centre" }]
+  return []
+}
+
 /** The eliminations a player would see struck out: digits they actually wrote. */
 export const visibleEliminations = (spot: HintSpot, view: ReadonlyArray<CellView>): Array<{ cell: CellIndex; digit: string }> =>
   spot.eliminations.filter((e) => {

@@ -36,6 +36,7 @@ import {
   type Puzzle,
   roomSocketUrl,
   type ServerMessage,
+  type SharedHint,
   SILENT_MS,
   type SolveEvent,
   type TimerEvent,
@@ -61,6 +62,8 @@ export interface RoomHandlers {
   readonly onEvents?: (events: ReadonlyArray<SolveEvent>) => void
   readonly onPresence?: (actor: string, selection: ReadonlyArray<number>, ping: number | null) => void
   readonly onSignal?: (from: string, data: unknown) => void
+  /** A member set or closed the room's hint (design/hints 10A). */
+  readonly onHint?: (actor: string, hint: SharedHint | null) => void
 }
 
 export interface RoomOptions extends RoomHandlers {
@@ -211,6 +214,9 @@ export const useRoom = (options: RoomOptions) => {
           case "Signal":
             o.onSignal?.(msg.from, msg.data)
             break
+          case "Hint":
+            o.onHint?.(msg.actor, msg.hint)
+            break
           case "Timer":
             o.onTimer?.(msg.events, msg.now, msg.ack)
             break
@@ -291,6 +297,7 @@ export const useRoom = (options: RoomOptions) => {
       (selection: ReadonlyArray<number>, ping: number | null) => send({ _tag: "Presence", selection: [...selection], ping }),
       [send],
     ),
+    sendHint: useCallback((hint: SharedHint | null) => send({ _tag: "Hint", hint }), [send]),
     sendSignal: useCallback((to: string, data: unknown) => send({ _tag: "Signal", to, data }), [send]),
     sendTimer: useCallback((id: string, op: TimerOp) => send({ _tag: "Timer", id, op }), [send]),
     sendActive: useCallback(
