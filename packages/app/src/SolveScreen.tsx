@@ -47,6 +47,8 @@ import { InviteSheet } from "./sheets/InviteSheet"
 import { type Rect, Tips } from "./onboarding/Tips"
 import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
+import { mineOf, pathsServer, postRoute } from "./paths/routes"
+import { RouteSheet } from "./paths/RouteSheet"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock, PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
@@ -69,7 +71,9 @@ interface Props {
   readonly onBack: (board?: BoardRect) => void
   /** Where the board sits, in window coordinates, once laid out (a board flying in from the library lands there). */
   readonly onBoardLayout?: ((board: BoardRect) => void) | undefined
-  readonly onStory: (saved: SavedPuzzle) => void
+  readonly onStory: (saved: SavedPuzzle, tab?: "solve" | "routes") => void
+  /** "Always add my routes" from the solved moment's sheet. */
+  readonly onShareRoutes: (on: boolean) => void
   readonly onOpenSettings: () => void
   readonly onName: (name: string) => void
   readonly queueFeedback: (body: string) => void
@@ -84,10 +88,10 @@ const IDLE_MS = 5 * 60_000
 const TOP_BAR = 48
 const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
 
-type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | undefined
+type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | "route" | undefined
 
 export function SolveScreen(props: Props) {
-  const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onOpenSettings, onName, queueFeedback, onTipsSeen, onPairs } = props
+  const { saved: initial, theme, settings, onSave, onBack: leaveTo, onBoardLayout, onStory, onShareRoutes, onOpenSettings, onName, queueFeedback, onTipsSeen, onPairs } = props
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
@@ -524,6 +528,32 @@ export function SolveScreen(props: Props) {
   })
   const openStory = () => onStory({ ...savedRef.current, events: solve.history() })
 
+  // --- the route, offered to the puzzle's map once the panel is up (design/solve-paths 3A) ---
+  const routeTarget = pathsServer({ ...savedRef.current, ...(invite ? { invite } : {}) }, settings.server)
+  const mine = useMemo(
+    () => (solved ? mineOf({ ...savedRef.current, ...(invite ? { invite } : {}), events: solve.history() }, settings.actor) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [solved, invite, settings.actor],
+  )
+  const [addingRoute, setAddingRoute] = useState(false)
+  const addRoute = useCallback(async (): Promise<boolean> => {
+    if (!mine || !routeTarget) return false
+    try {
+      await postRoute(routeTarget, mine)
+      persist({ routeShared: true })
+      return true
+    } catch {
+      return false
+    }
+  }, [mine, routeTarget, persist])
+  useEffect(() => {
+    if (!justSolved || !panelShown || !mine || !routeTarget || savedRef.current.routeShared || mine.summary.route.length === 0) return
+    if (settings.shareRoutes) void addRoute()
+    else setSheet("route")
+    // once, when the Solved panel appears after the solved moment
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [justSolved, panelShown])
+
   // --- layout ------------------------------------------------------------------------------
   // Board first (3A): size the board against the smallest tools (48 px keys),
   // then let the keys grow, up to 64 px, into whatever height is left.
@@ -806,6 +836,27 @@ export function SolveScreen(props: Props) {
         queue={queueFeedback}
       />
       <ExplainerSheet technique={explain} onClose={() => setExplain(undefined)} theme={theme} />
+      {mine && (
+        <RouteSheet
+          open={sheet === "route"}
+          theme={theme}
+          puzzle={initial.puzzle}
+          route={mine.summary.route}
+          together={!!invite}
+          adding={addingRoute}
+          onClose={() => setSheet(undefined)}
+          onAdd={(always) => {
+            setAddingRoute(true)
+            void addRoute().then((ok) => {
+              setAddingRoute(false)
+              setSheet(undefined)
+              if (always) onShareRoutes(true)
+              if (ok) onStory({ ...savedRef.current, events: solve.history() }, "routes")
+              else snack.show({ text: "Couldn't add your route. Try again from the story's Routes tab." })
+            })
+          }}
+        />
+      )}
       <ShareSheet open={sheet === "share"} onClose={() => setSheet(undefined)} theme={theme} server={settings.server} data={sheet === "share" ? shareData() : undefined} />
     </View>
   )

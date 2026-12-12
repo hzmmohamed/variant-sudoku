@@ -53,6 +53,7 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
         <ToggleRow theme={theme} label="Offer a share card after a screenshot" value={settings.screenshotNudge} onChange={(v) => onSave({ screenshotNudge: v })} />
         <ToggleRow theme={theme} label="Vibrate on input" value={settings.haptics} onChange={(v) => onSave({ haptics: v })} />
         <ToggleRow theme={theme} label="Patterns on colours" value={settings.colourPatterns ?? false} onChange={(v) => onSave({ colourPatterns: v })} />
+        <ToggleRow theme={theme} label="Add my routes to puzzle maps" value={settings.shareRoutes ?? false} onChange={(v) => onSave({ shareRoutes: v })} />
       </View>
       {onReplayGuide && (
         <Pressable onPress={onReplayGuide} style={{ minHeight: 52, flexDirection: "row", alignItems: "center" }} accessibilityRole="button">

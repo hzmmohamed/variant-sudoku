@@ -27,6 +27,8 @@ export interface SavedPuzzle {
   readonly label?: string
   /** Partner names seen in the room, for the solved panel and story. */
   readonly partnerNames?: Readonly<Record<string, string>>
+  /** This solve's route was added to the puzzle's map (design/solve-paths). */
+  readonly routeShared?: boolean
 }
 
 export interface Settings {
@@ -54,6 +56,8 @@ export interface Settings {
   readonly openPuzzle?: string | undefined
   /** Feedback that couldn't be sent yet (retried on start). */
   readonly pendingFeedback?: ReadonlyArray<string>
+  /** Add each solve's route to the puzzle's map without asking (design/solve-paths 3A). */
+  readonly shareRoutes?: boolean
 }
 
 export interface Store {

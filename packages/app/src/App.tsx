@@ -53,7 +53,7 @@ import { isShareLink, openShareFile, openShareLink } from "./share/links"
 import { SolveScreen } from "./SolveScreen"
 import { store } from "./storage/store"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
-import { StoryScreen } from "./StoryScreen"
+import { StoryScreen, type StoryTab } from "./StoryScreen"
 import { dark, light } from "./theme"
 import { SnackbarProvider, useSnackbar } from "./ui/Snackbar"
 import { useIncomingLinks } from "./useIncomingLinks"
@@ -65,7 +65,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => undefined)
 type Route =
   | { readonly _tag: "Library" }
   | { readonly _tag: "Solve"; readonly saved: SavedPuzzle }
-  | { readonly _tag: "Story"; readonly saved: SavedPuzzle; readonly back: Route }
+  | { readonly _tag: "Story"; readonly saved: SavedPuzzle; readonly back: Route; readonly tab?: StoryTab }
   | { readonly _tag: "Join"; readonly invite: Invite }
 
 /** A board flying between the solve screen and its library thumbnail. */
@@ -348,7 +348,8 @@ function Shell() {
           settings={settings}
           onSave={save}
           onBack={back}
-          onStory={(saved) => setRoute({ _tag: "Story", saved, back: { _tag: "Solve", saved } })}
+          onStory={(saved, tab) => setRoute({ _tag: "Story", saved, back: { _tag: "Solve", saved }, ...(tab ? { tab } : {}) })}
+          onShareRoutes={(shareRoutes) => update({ shareRoutes })}
           onOpenSettings={() => setSettingsOpen(true)}
           onName={(name) => update({ name })}
           queueFeedback={queueFeedback}
@@ -359,7 +360,19 @@ function Shell() {
         </Animated.View>
         </View>
       ) : route._tag === "Story" ? (
-        <StoryScreen saved={route.saved} theme={theme} me={settings.actor} server={settings.server} onBack={() => setRoute(route.back)} />
+        <StoryScreen
+          saved={route.saved}
+          theme={theme}
+          me={settings.actor}
+          server={settings.server}
+          {...(route.tab ? { tab: route.tab } : {})}
+          onSaved={(saved) => {
+            save(saved)
+            // going back to the solve screen should not offer the route again
+            setRoute({ ...route, saved, back: route.back._tag === "Solve" ? { _tag: "Solve", saved } : route.back })
+          }}
+          onBack={() => setRoute(route.back)}
+        />
       ) : route._tag === "Join" ? (
         <JoinScreen
           theme={theme}

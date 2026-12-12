@@ -1,0 +1,170 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Solve paths</h1><span>Round 1 · decided 1A 2A 3A 4:yes (decision.md) · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a>
+    <a href="#Now">Now</a><a href="#1A" class="rec">1A Opening tree</a><a href="#1B">1B Fill-order map</a><a href="#1C">1C Route list</a>
+    <a href="#2A" class="rec">2A Tab</a><a href="#2B">2B Section</a>
+    <a href="#3A" class="rec">3A Ask at finish</a><a href="#3B">3B Setting</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">After you finish, see the route you took through the puzzle beside everyone else's: where each solver broke in, where routes split, where they meet. A route is the order the boxes were finished. It must read well with one solve and with hundreds.</p>
+
+  <article class="rv-q" data-q="1" data-status="decided">
+    <h3><b>1</b>How do we draw your route against everyone else's?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q1" value="A" checked><span><b>1A</b> Opening tree <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Fill-order map <small>· 2 days</small></span></label>
+      <label><input type="radio" name="q1" value="C"><span><b>1C</b> Route list <small>· 1 day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1A:</b> it shows where routes split and how many took each branch, which is the whole story, and stays readable from one solve to hundreds.
+      <span class="rv-principle">Visibility of structure</span><span class="rv-principle">Chunking</span></p>
+    <details><summary>What 1A gives up, and why not 1B or 1C</summary>
+      <ul class="rv-notes">
+        <li><b>1A gives up:</b> only the first three steps; the rest of your route is a strip below it.</li>
+        <li><b>Not 1B:</b> averaging blurs routes. If half start top-left and half bottom-right, the map shows neither.</li>
+        <li><b>Not 1C:</b> fine for three solves, but a list of nine-box rows gets long and hides where groups split.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="decided">
+    <h3><b>2</b>Where do routes appear after a solve?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A" checked><span><b>2A</b> A Routes tab on the solve story <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> A section under the progress curve <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> the story screen is already full (curve, replay, controls); a tab gives routes the whole screen without burying the replay.
+      <span class="rv-principle">Progressive disclosure</span></p>
+    <details><summary>What 2A gives up, and why not 2B</summary>
+      <ul class="rv-notes">
+        <li><b>2A gives up:</b> one tap; some people never open the second tab.</li>
+        <li><b>Not 2B:</b> the replay board scrolls away, and a 330 px tree below a chart is a long scroll on a phone.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="decided">
+    <h3><b>3</b>How does someone agree to share their route?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="A" checked><span><b>3A</b> Ask at the finish, with "always" <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="B"><span><b>3B</b> A setting, off by default <small>· ¼ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 3A:</b> the question comes when the route is on screen and the map is the reward, so people know what they share.
+      <span class="rv-principle">Informed consent at the moment of use</span></p>
+    <details><summary>What 3A gives up, and why not 3B</summary>
+      <ul class="rv-notes">
+        <li><b>3A gives up:</b> one more sheet at the finish, until "always" is on.</li>
+        <li><b>Not 3B:</b> almost nobody turns on a buried setting, so the map stays empty with few users.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="4" data-status="decided">
+    <h3><b>4</b>Confirm: a room's solve counts as one route, not one per player?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q4" value="yes" checked><span>Yes, one route per room</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q4" value="no"><span>No, one per player</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why yes:</b> players share one board, so splitting it gives each a broken half-route. Who did what stays in the solve story.
+      <span class="rv-principle">Match the model to the task</span></p>
+    <details><summary>Who decides for the room</summary>
+      <ul class="rv-notes"><li>Anyone in the room can add it; it carries no names. One room adds one route at most.</li></ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · Drawing routes (40 solves shown; each variant has 1 and 3 too)</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">1A Opening tree ★</th><th>1B Fill-order map</th><th>1C Route list</th></tr></thead>
+    <tbody>
+      <tr><th>Shows where routes split</th><td class="best">Yes, with counts</td><td class="worst">No, averaged away</td><td>Only by reading rows</td></tr>
+      <tr><th>With one solve</th><td>A single chain</td><td class="best">Your own map, full</td><td class="worst">One row, mostly empty</td></tr>
+      <tr><th>With hundreds</th><td class="best">Top branches, thin ones fold</td><td class="best">Smooth average</td><td class="worst">Long list, grouped</td></tr>
+      <tr><th>Feels like the puzzle</th><td>Mini grids per step</td><td class="best">It is the grid</td><td>Mini grids per row</td></tr>
+      <tr><th>Cost</th><td>3 days</td><td>2 days</td><td class="best">1 day</td></tr>
+    </tbody>
+  </table></div>
+  <h2>2 · Where routes appear</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <h2>3 · Agreeing to share</h2>
+  <div class="rv-strip" data-strip="3"></div>
+  <h2>4 · Rooms</h2>
+  <p class="rv-notes">Nothing drawn: the routes in 1A–1C say "You &amp; Sara" for a room solve.</p>
+</section>
+
+<section class="rv-view" id="Now" data-decision="2">
+  <p class="rv-lede"><b>Now</b> · the solve story (8A, picked while you were away): progress curve, replay board, scrubber. No routes.</p>
+  {{Now}}
+</section>
+
+<section class="rv-view" id="1A" data-decision="1">
+  <p class="rv-lede"><b>1A Opening tree</b> · like a chess opening explorer: first three boxes, branches sized by how many took them · 3 days</p>
+  {{1A}}
+  <details><summary>Notes (3)</summary><ul class="rv-notes">
+    <li>Each node is a mini grid: the step's box solid, earlier boxes of that route tinted. Your nodes and edges use your colour and a thick ring, so colour is never the only cue.</li>
+    <li>Over about 6 branches at a step, the thin ones fold into "+3 other starts".</li>
+    <li>Tapping a node of your route jumps the replay to when that box was finished.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1B" data-decision="1">
+  <p class="rv-lede"><b>1B Fill-order map</b> · the grid shaded by when each cell was finished, boxes numbered in order · 2 days</p>
+  {{1B}}
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>The numbered badges carry the order; the shading only adds texture, so it reads without colour.</li>
+    <li>"Everyone" is the average order. Two different popular starts average into a muddy middle; that is the cost of this option.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1C" data-decision="1">
+  <p class="rv-lede"><b>1C Route list</b> · your route on top, others below grouped by identical route, like shared game results · 1 day</p>
+  {{1C}}
+  <details><summary>Notes (1)</summary><ul class="rv-notes">
+    <li>Rows group only identical routes, so with many solves the list grows; we would show the top 5 and "37 other routes".</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2A" data-decision="2">
+  <p class="rv-lede"><b>2A Tab</b> · "Your solve" and "Routes" tabs at the top of the solve story · ½ day</p>
+  {{2A}}
+  <p class="rv-notes">The 1A–1C frames are all drawn inside this tab.</p>
+</section>
+
+<section class="rv-view" id="2B" data-decision="2">
+  <p class="rv-lede"><b>2B Section</b> · the story screen scrolls on into "How others played it" · ½ day</p>
+  {{2B}}
+</section>
+
+<section class="rv-view" id="3A" data-decision="3">
+  <p class="rv-lede"><b>3A Ask at finish</b> · a sheet when the puzzle is solved, showing exactly what would be shared · ½ day</p>
+  {{3A}}
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>"Not now" still shows the map if others have shared; it just doesn't add yours. You can add it later from the Routes tab.</li>
+    <li>In a room, whoever taps first adds the room's route; the others see "Sara added your route".</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="3B" data-decision="3">
+  <p class="rv-lede"><b>3B Setting</b> · one switch in Settings, off until turned on · ¼ day</p>
+  {{3B}}
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, mirroring packages/app/src/theme.ts and ui/kit.tsx. No new tokens: heat shading is color-mix of --me with --surface (6–46%); mini grids use --ink, --me, --ink-3 and --surface. Given digits on the darkest heat tint: light 9:1, dark 4.4:1 (large digits, needs 3:1).</p></details>
+  <details><summary>The model (what a step is)</summary><p class="rv-notes">A step is a box (or region) being finished: boxes are ordered by the median time their cells got their final digit. Cell order is too noisy to compare; logical deductions need a human-style solver for every variant rule. Stuck stretches and break-ins from the solve story can annotate the tree later. Full write-up: docs/research/2026-12-12-solve-paths.md; code: packages/core/src/paths.ts (settleOrder, solveRoute, routeTree, routeDistance, pathSummary).</p></details>
+  <details><summary>What the server keeps</summary><p class="rv-notes">Opt-in only. Per puzzle (by content hash) and per solve or room: the box order (9 numbers) and a fill rank per cell (81 bytes). No names, player ids, times, digits, marks or room ids. Others always appear as "another solver"; "most solvers" lines only from 5 solves.</p></details>
+  <details><summary>For engineering</summary><p class="rv-notes">Needs a room-server endpoint: POST a PathSummary for a puzzle hash, GET the aggregate (route tree to depth 3 with counts, mean rank per cell). Rebuild with python3 design/solve-paths/build.py.</p></details>
+</section>
+
+</main>

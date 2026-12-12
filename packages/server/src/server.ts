@@ -1,6 +1,6 @@
 /**
- * The room server: HTTP for invite and share links, health, feedback, ICE servers and
- * SudokuPad puzzles (`puzzleProxy.ts`), WebSocket (`/ws`) for
+ * The room server: HTTP for invite and share links, health, feedback, ICE servers,
+ * SudokuPad puzzles (`puzzleProxy.ts`) and solve paths (`paths.ts`), WebSocket (`/ws`) for
  * rooms. Small enough to run anywhere Node runs (a VPS, a home box behind
  * Tailscale Funnel); stores rooms as JSON files when given a data dir.
  */
@@ -25,6 +25,7 @@ import {
   SILENT_MS,
   STUN_ONLY,
 } from "@variant-sudoku/core"
+import { pathsHandler } from "./paths"
 import { puzzleProxy } from "./puzzleProxy"
 import { Rooms, type RoomsOptions } from "./rooms"
 
@@ -38,6 +39,7 @@ export interface ServerOptions extends RoomsOptions {
 export const startServer = (options: ServerOptions): Promise<{ server: Server; rooms: Rooms; port: number; close: () => Promise<void> }> => {
   const rooms = new Rooms(options)
   const puzzle = puzzleProxy(options.fetchPuzzle)
+  const paths = pathsHandler(options.dataDir)
   // Short share links: files under <dataDir>/shares, or memory without one.
   const shares = new Map<string, string>()
   const shareFile = (id: string) => (options.dataDir ? join(options.dataDir, "shares", `${id}.txt`) : undefined)
@@ -94,6 +96,7 @@ export const startServer = (options: ServerOptions): Promise<{ server: Server; r
       return
     }
     if (url.pathname.startsWith("/puzzle/")) return puzzle(req, res, url.pathname.slice("/puzzle/".length))
+    if (url.pathname.startsWith("/paths/")) return paths(req, res, url.pathname.slice("/paths/".length))
     if (url.pathname === "/feedback") {
       const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
       if (req.method === "OPTIONS") return void res.writeHead(204, cors).end()
