@@ -271,6 +271,29 @@ Feasibility:
   mode tabs (`Tools.tsx`), the count line above the tools. The switch is a
   local setting (remembered on the device, not synced).
 
+## Phase 2 engine (core), as built
+
+No UI yet; the ladder's look is still in mockups.
+
+- `candidates.ts`: `candidateGrid(puzzle, view)` (centre marks where a cell
+  has any, else every digit, minus what placed digits forbid through units,
+  antiknight, antiking and nonconsecutive; corner marks never feed it), and
+  `ruleCoverage(puzzle)` (`unknown` for `Unknown` constraints or SudokuPad
+  drawings, `unused` for recognised types without a propagator).
+- `propagators.ts`: `thermometer` and `killerSum` behind `Propagator`.
+- `techniques.ts`: the catalogue, in ladder order. Adds a level-1 "already
+  placed" step (marks a placed digit rules out) ahead of the classics, and
+  naked/hidden quads at level 3.
+- `mistakes.ts`: `checkMistakes`, graded `where` then `cells`, never the digit.
+- `nextHint.ts`: mistakes first, then the cheapest step that moves the
+  player's board (a placement, or a mark they wrote). Steps that only touch
+  unmarked cells are applied silently and returned as `via`.
+- One change from the plan above: with rules we can't check, hints still use
+  computed candidates rather than falling back to marks only. Every technique
+  is sound on a superset of the true candidates, so an ignored rule can only
+  hide a deduction, never fake one; `coverage.complete === false` tells the UI
+  to say "hints use only the sudoku rules here".
+
 ## Left to the builder
 
 - Exact copy for the hint ladder and the explainers.
