@@ -15,7 +15,9 @@ import { Text, View } from "react-native"
 import { font, radius, type Theme } from "../theme"
 import type { Mode } from "../useSolve"
 
-const S = 22
+/** The icon's size (the tabs lay their names out beside it). */
+export const MODE_ICON = 22
+const S = MODE_ICON
 const CELL = 18
 const OFF = (S - CELL) / 2
 const BORDER = 1.5
