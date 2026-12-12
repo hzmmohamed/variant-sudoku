@@ -11,6 +11,7 @@ import type { CellView } from "@variant-sudoku/core"
 import { applyHintOps, clearMistakeOps, explainerFor } from "@variant-sudoku/core"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import { font, radius, space, type Theme } from "../theme"
+import { padHeight } from "../Tools"
 import { Icon } from "../ui/Icon"
 import { Button, IconButton, labelText } from "../ui/kit"
 import { coverageLine, type Line, mistakeCellLine, mistakeWhereLine, nothingLine, plain, showLine, solvedLine, spotsLine, whatLine } from "./copy"
@@ -100,6 +101,9 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
   const coverage = showCoverage ? coverageLine(state.coverage) : undefined
   const asker = hint && room ? (hint.asker === me ? `You asked · ${room.partner} sees this too` : `${room.nameOf(hint.asker)} asked · you both see this`) : undefined
   const askerColour = hint?.asker === me ? theme.me : theme.partner
+  // A pad of 64 px keys or taller (most phones) has room to spare: the copy steps up to bodyL and sits
+  // centred between the header and the actions, so the card reads composed rather than half-empty.
+  const roomy = height >= padHeight(64)
 
   return (
     <View
@@ -121,8 +125,8 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
         {/* 44 × 44, overlapping the padding so the header row stays 28 */}
         <IconButton theme={theme} icon="close" label="Close the hint" color={theme.ink2} size={20} onPress={state.close} style={{ marginVertical: -8, marginRight: -10 }} />
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: space.xs, paddingBottom: space.xs }}>
-        <Text style={{ ...font.body, color: theme.ink }} accessibilityLiveRegion="polite" accessibilityLabel={plain(line)}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: space.xs, paddingBottom: space.xs }}>
+        <Text style={{ ...(roomy ? font.bodyL : font.body), color: theme.ink }} accessibilityLiveRegion="polite" accessibilityLabel={plain(line)}>
           {line.map((r, i) =>
             typeof r === "string" ? (
               r
