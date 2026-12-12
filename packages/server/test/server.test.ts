@@ -1,5 +1,5 @@
 import { afterEach, assert, describe, it } from "@effect/vitest"
-import { mkdtempSync } from "node:fs"
+import { mkdtempSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { type ClientMessage, foldTimer, parseServerMessage, type ServerMessage, type SolveEvent, timerElapsed } from "@variant-sudoku/core"
@@ -189,6 +189,26 @@ describe("room server", () => {
     b.send({ _tag: "Hello", room: "room00003", secret: "secret0003", actor: "bob", name: "B" })
     assert.deepStrictEqual((await b.next("Welcome")).events, [ev(5, "alice", 1, "9")])
     b.close()
+  })
+
+  it("keeps shared routes per puzzle, one per key, and returns the map", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "paths-"))
+    running = await startServer({ port: 0, host: "127.0.0.1", dataDir })
+    const url = `http://127.0.0.1:${running.port}/paths/0123456789abcdef`
+    const post = (key: string, route: Array<number>) =>
+      fetch(url, { method: "POST", body: JSON.stringify({ key, summary: { v: 1, route, ranks: [255, 0] } }) })
+    assert.deepStrictEqual(await (await fetch(url)).json(), { v: 1, count: 0, tree: { region: -1, count: 0, children: [] } })
+    assert.strictEqual((await post("aaaaaaaaaaaaaaaa", [4, 1])).status, 200)
+    assert.strictEqual((await post("bbbbbbbbbbbbbbbb", [4, 7])).status, 200)
+    // the same key again replaces its route (a room posting from a second device)
+    const map = await (await post("aaaaaaaaaaaaaaaa", [2, 4])).json() as { count: number; tree: { children: Array<{ region: number; count: number }> } }
+    assert.strictEqual(map.count, 2)
+    assert.deepStrictEqual(map.tree.children.map((c) => [c.region, c.count]), [[2, 1], [4, 1]])
+    assert.strictEqual((await post("not-a-key", [1])).status, 400)
+    assert.strictEqual((await fetch(url, { method: "POST", body: "{" })).status, 400)
+    assert.strictEqual((await fetch(`http://127.0.0.1:${running.port}/paths/nope`)).status, 404)
+    // kept on disk, one file per puzzle
+    assert.include(readFileSync(join(dataDir, "paths", "0123456789abcdef.json"), "utf8"), "aaaaaaaaaaaaaaaa")
   })
 
   it("stores feedback and rejects junk", async () => {
