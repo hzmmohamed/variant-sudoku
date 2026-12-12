@@ -8,7 +8,7 @@ import { Canvas, Path, RoundedRect, Skia } from "@shopify/react-native-skia"
 import { useMemo } from "react"
 import { ActivityIndicator, Pressable, Text, View } from "react-native"
 import { font, radius, space, type Theme } from "../theme"
-import { Button } from "../ui/kit"
+import { Button, labelText } from "../ui/kit"
 import { GlyphShapes, RouteStrip } from "./RouteGlyph"
 import type { MapState } from "./routes"
 
@@ -139,28 +139,28 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   const { map } = state
   const head = routeHeadline(map, route, shared, name)
   return (
-    <View style={{ marginTop: 14 }}>
-      <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink }} accessibilityRole="header">{head.title}</Text>
+    <View style={{ marginTop: space.lg }}>
+      <Text style={{ ...font.title, color: theme.ink }} accessibilityRole="header">{head.title}</Text>
       {head.detail !== "" && <Text style={{ ...font.body, color: theme.ink2, marginTop: space.xs }}>{head.detail}</Text>}
       {!shared && (
-        <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: 12 }} />
+        <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: space.md }} />
       )}
       {map.count > 0 && (
         <View style={{ marginTop: 14 }}>
           <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }}>Start · {map.count} {map.count === 1 ? "solve" : "solves"}</Text>
           <RouteTree puzzle={puzzle} map={map} route={route} shared={shared} width={width} theme={theme} onJump={onJump} />
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 4 }}>
-            {shared && <Swatch theme={theme} color={theme.me} w={4} label={together ? "your route, together" : "your route"} />}
-            <Swatch theme={theme} color={theme.ink3} w={2} label="others · thicker = more" />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.lg, marginTop: space.xs }}>
+            {shared && <Swatch theme={theme} color={theme.me} w={4} label={together ? "Your route, together" : "Your route"} />}
+            <Swatch theme={theme} color={theme.ink3} w={2} label="Other solvers (thicker = more)" />
           </View>
         </View>
       )}
-      <Text style={{ ...font.caption, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: 20, marginBottom: 8 }}>YOUR WHOLE ROUTE</Text>
+      <Text style={{ ...labelText(theme), marginTop: space.xl, marginBottom: space.sm }} accessibilityRole="header">Your whole route</Text>
       <RouteStrip puzzle={puzzle} route={route} mine size={22} theme={theme} />
-      <Text style={{ ...font.caption, lineHeight: 17, color: theme.ink2, marginTop: 10 }}>
+      <Text style={{ ...font.caption, color: theme.ink2, marginTop: space.md }}>
         After a few steps every route meets the same solution.{shared ? " Tap one of your boxes to replay from there." : ""}
       </Text>
-      <Text style={{ ...font.caption, color: theme.ink2, marginTop: 16, textAlign: "center" }}>Routes are anonymous · box order only, no names, times or digits</Text>
+      <Text style={{ ...font.caption, color: theme.ink2, marginTop: space.lg }}>Routes are anonymous · box order only, no names, times or digits</Text>
     </View>
   )
 }

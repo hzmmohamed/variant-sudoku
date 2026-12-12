@@ -39,6 +39,7 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
   const insets = useSafeAreaInsets()
   const s = styles(theme)
   const contentW = Math.min(width, 640) - 32
+  const THUMB = 20
   const events = useMemo(() => [...saved.events].sort((a, b) => compareStamps(a.stamp, b.stamp)), [saved.events])
   const arc = useMemo(() => solveArc(saved.puzzle, events), [saved.puzzle, events])
   const [step, setStep] = useState(events.length)
@@ -209,17 +210,17 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
           {arc.stuck.length > 0 && <Legend theme={theme} color={theme.partner} label="stuck" />}
           {arc.breakthroughs.length > 0 && <Legend theme={theme} color={theme.me} label="break-in" />}
           {actors.length > 1 && actors.map((a) => <Legend key={a} theme={theme} color={a === me ? theme.me : theme.partner} label={nameOf(a)} dot />)}
-          <Text style={[s.sub, { marginLeft: "auto" }]}>{formatClock(arc.totalMs)}</Text>
         </View>
 
         <View style={{ alignItems: "center", marginTop: 16 }}>
-          <Board puzzle={saved.puzzle} view={replay.view} pen={replay.pen} me={me} theme={theme} size={Math.min(contentW, 340)} />
+          <Board puzzle={saved.puzzle} view={replay.view} pen={replay.pen} me={me} theme={theme} size={Math.min(contentW, 480)} />
         </View>
         <View style={{ height: 44, justifyContent: "center", marginTop: 8 }} {...scrubber(contentW)} accessibilityRole="adjustable" accessibilityLabel="Replay position">
-          <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.line }}>
+          {/* the track is inset by the thumb's radius, so the thumb stays inside the content column */}
+          <View style={{ height: 4, marginHorizontal: THUMB / 2, borderRadius: radius.pill, backgroundColor: theme.line }}>
             <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.ink, width: `${(nowT / total) * 100}%` }} />
           </View>
-          <View style={{ position: "absolute", left: Math.max(0, (nowT / total) * contentW - 10), width: 20, height: 20, borderRadius: radius.pill, backgroundColor: theme.ink }} />
+          <View style={{ position: "absolute", left: (nowT / total) * (contentW - THUMB), width: THUMB, height: THUMB, borderRadius: radius.pill, backgroundColor: theme.ink }} />
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
           <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={s.btn} accessibilityLabel="Step back">
