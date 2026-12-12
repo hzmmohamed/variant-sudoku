@@ -1,5 +1,7 @@
 /** The `⋯` menu (design/ux-audit §3): a list of 52 px rows in a sheet. */
-import type { Theme } from "../theme"
+import { Fragment } from "react"
+import { View } from "react-native"
+import { space, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Row } from "../ui/kit"
 
@@ -17,19 +19,22 @@ export function MenuSheet({ open, onClose, theme, title, items }: { open: boolea
     <Sheet open={open} onClose={onClose} theme={theme} {...(title ? { title } : {})}>
       {items
         .filter((i) => !i.hidden)
-        .map((i) => (
-          <Row
-            key={i.label}
-            theme={theme}
-            label={i.label}
-            {...(i.confirm ? { confirm: i.confirm } : {})}
-            {...(i.disabled ? { disabled: true } : {})}
-            onPress={() => {
-              onClose()
-              // Let the menu start closing before the next sheet opens.
-              setTimeout(i.onPress, 160)
-            }}
-          />
+        .map((i, k, shown) => (
+          <Fragment key={i.label}>
+            {/* destructive (two-step) items start a group of their own */}
+            {i.confirm && k > 0 && !shown[k - 1]!.confirm && <View style={{ height: space.lg }} />}
+            <Row
+              theme={theme}
+              label={i.label}
+              {...(i.confirm ? { confirm: i.confirm } : {})}
+              {...(i.disabled ? { disabled: true } : {})}
+              onPress={() => {
+                onClose()
+                // Let the menu start closing before the next sheet opens.
+                setTimeout(i.onPress, 160)
+              }}
+            />
+          </Fragment>
         ))}
     </Sheet>
   )

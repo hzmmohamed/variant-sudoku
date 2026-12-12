@@ -5,6 +5,7 @@
 import { Linking, Pressable, Text, View } from "react-native"
 import { PUZZLE_SOURCES } from "../sources"
 import type { Theme } from "../theme"
+import { Icon } from "../ui/Icon"
 import { Sheet } from "../ui/Sheet"
 import { SectionLabel } from "../ui/kit"
 
@@ -26,7 +27,7 @@ export function FindPuzzlesSheet({ open, onClose, theme }: { open: boolean; onCl
               <Text style={{ fontSize: 16, fontWeight: "600", color: theme.ink }}>{src.name}</Text>
               <Text style={{ fontSize: 13, lineHeight: 18, color: theme.ink2, marginTop: 2 }}>{src.blurb}</Text>
             </View>
-            <Text style={{ color: theme.ink3, fontSize: 18 }}>↗</Text>
+            <Icon name="external" color={theme.ink2} size={20} />
           </Pressable>
         ))}
       </View>

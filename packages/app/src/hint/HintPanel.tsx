@@ -8,6 +8,7 @@ import type { CellView } from "@variant-sudoku/core"
 import { applyHintOps, clearMistakeOps, explainerFor } from "@variant-sudoku/core"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import type { Theme } from "../theme"
+import { Icon } from "../ui/Icon"
 import { Button } from "../ui/kit"
 import { coverageLine, type Line, mistakeCellLine, mistakeWhereLine, nothingLine, plain, showLine, solvedLine, spotsLine, whatLine } from "./copy"
 import type { HintState } from "./useHint"
@@ -78,7 +79,7 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
     }
   } else {
     rung = hint.rung
-    foot = { label: "‹ all spots", onPress: state.allSpots, kind: "text" }
+    foot = { label: "All spots", onPress: state.allSpots, kind: "text" }
     if (hint.rung < 3) {
       line = whatLine(spot)
       actions = [{ label: "Show me", onPress: state.climb }]
@@ -115,7 +116,7 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
           accessibilityRole="button"
           accessibilityLabel="Close the hint"
         >
-          <Text style={{ fontSize: 16, color: theme.ink2 }}>✕</Text>
+          <Icon name="close" color={theme.ink2} size={20} />
         </Pressable>
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 4, paddingBottom: 4 }}>
@@ -145,7 +146,8 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
             <Button key={a.label} theme={theme} label={a.label} onPress={a.onPress} kind={a.kind ?? "primary"} height={40} style={{ paddingHorizontal: 12 }} />
           ))}
           {foot && (
-            <Pressable onPress={foot.onPress} style={{ marginLeft: "auto", height: 40, justifyContent: "center", paddingHorizontal: 4 }} accessibilityRole="button" accessibilityLabel="Back to all spots">
+            <Pressable onPress={foot.onPress} style={{ marginLeft: "auto", height: 40, flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 4 }} accessibilityRole="button" accessibilityLabel="Back to all spots">
+              <Icon name="chevronLeft" color={theme.ink2} size={16} />
               <Text style={{ fontSize: 13, color: theme.ink2, fontWeight: "600" }}>{foot.label}</Text>
             </Pressable>
           )}

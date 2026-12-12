@@ -56,11 +56,12 @@ import { ClockChip } from "./solve/ClockChip"
 import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
-import type { Theme } from "./theme"
-import { padHeight, Tools } from "./Tools"
+import { font, radius, space, type Theme } from "./theme"
+import { MODE_H, padHeight, Tools } from "./Tools"
 import { Sheet } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
-import { Button } from "./ui/kit"
+import { Icon } from "./ui/Icon"
+import { Button, IconButton } from "./ui/kit"
 import { useScreenshot } from "./useScreenshot"
 import { useTimer } from "./solve/useTimer"
 import { useSolve } from "./useSolve"
@@ -91,7 +92,7 @@ interface Props {
 const PING_MS = 2000
 const IDLE_MS = 5 * 60_000
 const TOP_BAR = 48
-const MODE_BAR = 44 + 10 // mode bar and the gap under it (Tools)
+const MODE_BAR = MODE_H + 10 // mode bar and the gap under it (Tools)
 
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | "route" | undefined
 
@@ -572,8 +573,11 @@ export function SolveScreen(props: Props) {
   const boardSize = Math.floor(
     tablet ? Math.min(height - insets.top - insets.bottom - TOP_BAR - 24, width * 0.58) : Math.min(Math.min(width, 600) - 16, avail - MODE_BAR - padHeight(48), 560),
   )
-  const keyH = tablet ? 60 : Math.max(48, Math.min(64, Math.floor((avail - boardSize - MODE_BAR - 12) / 3)))
+  const keyH = tablet ? 60 : Math.max(48, Math.min(72, Math.floor((avail - boardSize - MODE_BAR - 12) / 3)))
   const toolsH = MODE_BAR + padHeight(keyH)
+  // Height left over once board and tools fit: a third goes above the board so
+  // it isn't glued to the header; the rest stays above the tools (the toast's slot).
+  const boardTop = tablet ? 0 : Math.max(0, Math.floor((avail - boardSize - toolsH - 24) / 3))
   const { meta } = initial.puzzle
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
   const rulesBody = (
@@ -586,7 +590,7 @@ export function SolveScreen(props: Props) {
       ))}
       {meta.origin?.startsWith("http") && (
         <Pressable onPress={() => void Linking.openURL(meta.origin!)} style={{ minHeight: 44, justifyContent: "center" }}>
-          <Text style={{ color: theme.accent, fontWeight: "600" }}>Open the original puzzle ↗</Text>
+          <Text style={{ color: theme.accent, fontWeight: "600" }}>Open the original puzzle</Text>
         </Pressable>
       )}
     </View>
@@ -704,7 +708,7 @@ export function SolveScreen(props: Props) {
           { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
           { label: settings.showClock ? "Hide the clock" : "Show the clock", onPress: () => onShowClock(!settings.showClock) },
         ]),
-    { label: "Open the original puzzle ↗", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
+    { label: "Open the original puzzle", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
     { label: "Leave the room", confirm: "Tap again to leave", onPress: leaveRoom, hidden: !invite },
     { label: "Start over…", confirm: "Tap again to clear your work", onPress: startOver },
     { label: "Send feedback", onPress: () => setSheet("feedback") },
@@ -715,9 +719,7 @@ export function SolveScreen(props: Props) {
     <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }} onTouchStart={touch}>
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 8, maxWidth: tablet ? undefined : 600, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
-          <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back to puzzles">
-            <Text style={{ fontSize: 24, color: theme.ink }}>‹</Text>
-          </Pressable>
+          <IconButton theme={theme} icon="chevronLeft" label="Back to puzzles" onPress={onBack} />
           {tablet ? (
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
@@ -743,8 +745,14 @@ export function SolveScreen(props: Props) {
           {invite ? (
             <CallPill theme={theme} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
           ) : (
-            <Pressable onPress={startInvite} style={s.chip} accessibilityLabel="Invite a friend">
-              <Text style={s.chipText}>Invite</Text>
+            <Pressable
+              onPress={startInvite}
+              hitSlop={{ top: 4, bottom: 4 }}
+              style={({ pressed }) => [s.chip, pressed && { backgroundColor: theme.surface2 }]}
+              accessibilityRole="button"
+              accessibilityLabel="Invite a friend"
+            >
+              <Text style={s.chipText} maxFontSizeMultiplier={1.3}>Invite</Text>
             </Pressable>
           )}
           </View>
@@ -758,15 +766,14 @@ export function SolveScreen(props: Props) {
             onPause={() => timer.request({ _tag: "Pause", reason: "user" })}
             onResume={() => timer.request({ _tag: "Run" })}
           />
-          <Pressable onPress={() => setSheet("menu")} style={s.iconBtn} accessibilityLabel="More">
-            <Text style={{ fontSize: 22, color: theme.ink, marginTop: -6 }}>⋯</Text>
-          </Pressable>
+          <IconButton theme={theme} icon="more" label="More" onPress={() => setSheet("menu")} />
         </View>
 
         <View style={{ flexDirection: tablet ? "row" : "column", gap: 16, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
           <View
             ref={boardRef}
             collapsable={false}
+            style={{ marginTop: boardTop }}
             onLayout={onBoardLayout ? () => boardRef.current?.measureInWindow((x, y, w) => w > 0 && onBoardLayout({ x, y, size: w })) : undefined}
           >
             {board}
@@ -889,10 +896,12 @@ export function SolveScreen(props: Props) {
 
 const styles = (t: Theme) =>
   StyleSheet.create({
-    topbar: { height: TOP_BAR, flexDirection: "row", alignItems: "center", gap: 6 },
-    iconBtn: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
-    title: { fontSize: 16, fontWeight: "700", color: t.ink },
-    sub: { fontSize: 12, color: t.ink2 },
-    chip: { height: 32, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: "center" },
-    chipText: { fontSize: 13, fontWeight: "600", color: t.ink },
+    topbar: { height: TOP_BAR, flexDirection: "row", alignItems: "center", gap: space.xs },
+    title: { fontSize: 17, lineHeight: 22, fontWeight: "700", color: t.ink },
+    sub: { ...font.caption, color: t.ink2 },
+    // Header chips: 36 visual, 44 with their hit slop.
+    chip: { height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, justifyContent: "center", alignItems: "center" },
+    chipText: { fontSize: 14, fontWeight: "600", color: t.ink },
+    timer: { flexDirection: "row", gap: 6, paddingHorizontal: 10, minWidth: 44 },
+    timerText: { fontSize: 14, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })

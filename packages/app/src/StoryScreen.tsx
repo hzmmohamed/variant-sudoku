@@ -18,7 +18,8 @@ import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
 import type { Theme } from "./theme"
-import { Segmented } from "./ui/kit"
+import { Icon } from "./ui/Icon"
+import { IconButton, Segmented } from "./ui/kit"
 
 export type StoryTab = "solve" | "routes"
 
@@ -144,9 +145,7 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
     <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 4, paddingBottom: insets.bottom + 24, maxWidth: 640, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
-          <Pressable onPress={onBack} style={s.iconBtn} accessibilityLabel="Back">
-            <Text style={{ fontSize: 24, color: theme.ink }}>‹</Text>
-          </Pressable>
+          <IconButton theme={theme} icon="chevronLeft" label="Back" onPress={onBack} />
           <View style={{ flex: 1 }}>
             <Text style={s.title} numberOfLines={1}>{saved.puzzle.meta.title ?? "Untitled puzzle"}</Text>
             <Text style={s.sub}>
@@ -223,13 +222,13 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
           <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={s.btn} accessibilityLabel="Step back">
-            <Text style={s.btnText}>‹</Text>
+            <Icon name="chevronLeft" color={theme.ink} size={24} />
           </Pressable>
           <Pressable onPress={play} style={[s.play, { backgroundColor: theme.ink }]} accessibilityLabel={playing ? "Pause replay" : "Play replay"}>
-            <Text style={{ color: theme.bg, fontSize: 18, fontWeight: "700" }}>{playing ? "❚❚" : "▶"}</Text>
+            <Icon name={playing ? "pause" : "play"} color={theme.bg} size={22} />
           </Pressable>
           <Pressable onPress={() => setStep(Math.min(events.length, step + 1))} style={s.btn} accessibilityLabel="Step forward">
-            <Text style={s.btnText}>›</Text>
+            <Icon name="chevronRight" color={theme.ink} size={24} />
           </Pressable>
         </View>
         <Text style={[s.sub, { textAlign: "center", marginTop: 6 }]}>

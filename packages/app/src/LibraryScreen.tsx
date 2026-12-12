@@ -219,13 +219,13 @@ export function LibraryScreen(props: Props) {
           <Row key={p.id} saved={p} theme={theme} flyingTo={flyingTo} onLanding={onLanding} onPress={(from) => onOpenSaved(p, from)} onLongPress={() => setRowActions(p)} onStory={() => onStory(p)} />
         ))}
 
-        <SectionLabel theme={theme}>Find puzzles</SectionLabel>
+        <View style={{ height: 24 }} />
         <Pressable style={({ pressed }) => [s.row, { minHeight: 56 }, pressed && { backgroundColor: theme.surface2 }]} onPress={onFindPuzzles} accessibilityRole="button">
           <View style={{ flex: 1 }}>
             <Text style={s.rowTitle}>Find puzzles</Text>
             <Text style={s.rowSub}>Where to look, and how to bring one back</Text>
           </View>
-          <Text style={{ color: theme.ink2, fontSize: 18 }}>›</Text>
+          <Icon name="chevronRight" color={theme.ink2} size={20} />
         </Pressable>
       </ScrollView>
 

@@ -17,6 +17,7 @@ import { shareImage } from "../share/exportImage"
 import { makeShareFile, makeShareLink, type ShareLink } from "../share/links"
 import { sendFile, sendLink } from "../share/send"
 import { light, type Theme } from "../theme"
+import { Icon } from "../ui/Icon"
 import { Sheet } from "../ui/Sheet"
 import { Button, Segmented, ToggleRow } from "../ui/kit"
 
@@ -218,7 +219,7 @@ export function ShareSheet({
           <Text style={{ fontSize: 16, fontWeight: "500", color: theme.ink }}>Picture options</Text>
           <Text style={{ fontSize: 13, color: theme.ink2, marginTop: 2 }}>{pictureSummary}</Text>
         </View>
-        <Text style={{ fontSize: 18, color: theme.ink2 }}>{pictureOpen ? "⌃" : "⌄"}</Text>
+        <Icon name={pictureOpen ? "chevronUp" : "chevronDown"} color={theme.ink2} size={20} />
       </Pressable>
       {pictureOpen && data && !data.solved && what === "progress" && (
         <>

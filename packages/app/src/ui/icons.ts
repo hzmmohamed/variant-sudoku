@@ -29,6 +29,8 @@ export const ICONS = {
   phone: { stroke: "M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" },
   swap: { stroke: "M4 8h15l-3.5-3.5M20 16H5l3.5 3.5" },
   lens: { stroke: "M3.5 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM10.5 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0z" },
+  clock: { stroke: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM12 7v5l3 2" },
+  bulb: { stroke: "M12 3.4a6 6 0 0 0-3.6 10.8v2.6h7.2v-2.6a6 6 0 0 0-3.6-10.8zM9.6 20.2h4.8" },
   personPlus: { stroke: "M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" },
 } as const satisfies Record<string, IconDef>
 
