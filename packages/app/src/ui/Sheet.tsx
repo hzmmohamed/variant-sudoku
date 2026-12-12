@@ -93,9 +93,10 @@ export function Sheet(props: SheetProps) {
   const chrome = HANDLE + (title || headerRight ? HEADER : 0) + Math.max(16, insets.bottom)
   const heights = snapPoints.map((p) => Math.min(maxH, Math.max(modal ? floor : 0, p === "content" ? chrome + contentH + (footer ? 64 : 0) : p <= 1 ? H * p : p)))
   const maxSnapH = Math.max(...heights, peek)
-  // A short content sheet raised to the floor: its content sits at the bottom (by the thumbs, over where the
-  // actions were), so the spare height lies under the header rather than as an empty band under the actions.
+  // A short content sheet raised to the floor: the spare height goes above its title, so the title and its
+  // content stay one group at the bottom (by the thumbs), with no empty band under the actions or the title.
   const lifted = modal && contentH > 0 && snapPoints.every((p) => p === "content") && maxSnapH > chrome + contentH + (footer ? 64 : 0) + 1
+  const spare = lifted ? Math.max(0, maxSnapH - (chrome + contentH + (footer ? 64 : 0))) : 0
   // y = translateY of a panel whose height is maxSnapH: 0 = highest snap open.
   const yFor = (h: number) => maxSnapH - h
   const closedY = docked ? yFor(peek) : maxSnapH + 24
@@ -216,6 +217,7 @@ export function Sheet(props: SheetProps) {
             >
               <View style={s.grabber} />
             </Pressable>
+            {spare > 0 && <View style={{ height: spare }} />}
             {docked && peekContent && (
               <Animated.View style={[s.peekRow, peekStyle]} pointerEvents={open ? "none" : "auto"}>
                 {peekContent}
@@ -233,11 +235,11 @@ export function Sheet(props: SheetProps) {
         </GestureDetector>
         <View style={{ flex: 1, paddingHorizontal: 16 }}>
           {scroll ? (
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[{ paddingBottom: 8 }, lifted && { flexGrow: 1, justifyContent: "flex-end" }]}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
               <View onLayout={(e) => setContentH(e.nativeEvent.layout.height + 8)}>{children}</View>
             </ScrollView>
           ) : (
-            <View style={lifted ? { flex: 1, justifyContent: "flex-end" } : undefined}>{body}</View>
+            body
           )}
         </View>
         {footer && <View style={s.footer}>{footer}</View>}
