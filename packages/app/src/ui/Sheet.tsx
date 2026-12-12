@@ -25,7 +25,6 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import Animated, {
-  Easing,
   interpolate,
   useAnimatedStyle,
   useReducedMotion,
@@ -36,6 +35,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
 import { font, radius, type Theme } from "../theme"
+import { dur, ease } from "./motion"
 
 export type Snap = number | "content"
 
@@ -66,8 +66,8 @@ export interface SheetProps {
   readonly children: ReactNode
 }
 
-const OPEN = { duration: 280, easing: Easing.bezier(0.2, 0.8, 0.2, 1) }
-const CLOSE = { duration: 220, easing: Easing.bezier(0.4, 0, 1, 1) }
+const OPEN = { duration: dur.sheet, easing: ease.sheet }
+const CLOSE = { duration: dur.close, easing: ease.in }
 const SPRING = { damping: 28, stiffness: 320, mass: 0.9 }
 const HANDLE = 28
 const HEADER = 44
