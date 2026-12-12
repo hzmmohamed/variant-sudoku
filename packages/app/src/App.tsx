@@ -54,7 +54,7 @@ import { SolveScreen } from "./SolveScreen"
 import { store } from "./storage/store"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
 import { StoryScreen, type StoryTab } from "./StoryScreen"
-import { dark, light } from "./theme"
+import { paletteById } from "./theme"
 import { SnackbarProvider, useSnackbar } from "./ui/Snackbar"
 import { useIncomingLinks } from "./useIncomingLinks"
 
@@ -113,8 +113,10 @@ export default function App() {
 }
 
 function Shell() {
-  const theme = useColorScheme() === "dark" ? dark : light
   const { settings, update } = useSettings()
+  const system = useColorScheme()
+  const appearance = settings?.appearance ?? "system"
+  const theme = paletteById(settings?.palette)[appearance === "system" ? (system === "dark" ? "dark" : "light") : appearance]
   const snack = useSnackbar()
   const [puzzles, setPuzzles] = useState<Array<SavedPuzzle>>([])
   const [route, setRoute] = useState<Route>({ _tag: "Library" })
@@ -334,7 +336,7 @@ function Shell() {
 
   return (
     <>
-      <StatusBar style={theme === dark ? "light" : "dark"} />
+      <StatusBar style={theme.scheme === "dark" ? "light" : "dark"} />
       {route._tag === "Library" && !settings.introSeen ? (
         <IntroScreen theme={theme} demo={thermalDrift} onDone={() => update({ introSeen: true })} />
       ) : route._tag === "Solve" ? (

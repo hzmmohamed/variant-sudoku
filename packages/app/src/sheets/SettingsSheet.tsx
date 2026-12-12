@@ -1,14 +1,17 @@
 /**
- * Settings (design/ux-audit §3 Settings): name, toggles, the room server
- * under "Advanced". No Save button: values commit when the sheet closes.
+ * Settings (design/ux-audit §3 Settings): name, appearance (light/dark and
+ * the colour palette, design/palettes), toggles, the room server under
+ * "Advanced". No Save button: text values commit when the sheet closes;
+ * appearance and toggles apply at once.
  */
 import { useEffect, useRef, useState } from "react"
 import { Pressable, Text, TextInput, View } from "react-native"
 import { appVersion } from "../feedback"
 import type { Settings } from "../storage/types"
-import type { Theme } from "../theme"
+import { DEFAULT_PALETTE, font, space, type Theme } from "../theme"
+import { FieldLabel, inputStyle, LinkRow, Segmented, ToggleRow } from "../ui/kit"
+import { PalettePicker } from "../ui/PalettePicker"
 import { Sheet } from "../ui/Sheet"
-import { ToggleRow } from "../ui/kit"
 
 interface Props {
   readonly open: boolean
@@ -21,10 +24,17 @@ interface Props {
   readonly onReplayGuide?: () => void
 }
 
+const APPEARANCE = [
+  ["system", "System"],
+  ["light", "Light"],
+  ["dark", "Dark"],
+] as const
+
 export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedback, onReplayGuide }: Props) {
   const [name, setName] = useState(settings.name)
   const [server, setServer] = useState(settings.server)
   const [advanced, setAdvanced] = useState(false)
+  const [focus, setFocus] = useState<"name" | "server" | undefined>()
   const draft = useRef({ name, server })
   draft.current = { name, server }
 
@@ -41,13 +51,28 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
     onSave({ name: draft.current.name.trim(), server: draft.current.server.trim().replace(/\/+$/, "") })
     onClose()
   }
-  const input = { height: 48, borderRadius: 8, borderWidth: 1, borderColor: theme.line, paddingHorizontal: 12, fontSize: 15, color: theme.ink, backgroundColor: theme.surface } as const
 
   return (
     <Sheet open={open} onClose={close} theme={theme} title="Settings" keyboard="lift" snapPoints={["content"]}>
-      <Text style={{ fontSize: 12, fontWeight: "600", color: theme.ink2, marginBottom: 6 }}>Your name</Text>
-      <TextInput style={input} value={name} onChangeText={setName} placeholder="Shown to your partner" placeholderTextColor={theme.ink3} accessibilityLabel="Your name" />
-      <View style={{ marginTop: 8 }}>
+      <FieldLabel theme={theme}>Your name</FieldLabel>
+      <TextInput
+        style={inputStyle(theme, focus === "name")}
+        value={name}
+        onChangeText={setName}
+        onFocus={() => setFocus("name")}
+        onBlur={() => setFocus(undefined)}
+        placeholder="Shown to your partner"
+        placeholderTextColor={theme.ink3}
+        accessibilityLabel="Your name"
+      />
+
+      <View style={{ marginTop: space.xl, gap: space.md }}>
+        <FieldLabel theme={theme}>Appearance</FieldLabel>
+        <Segmented theme={theme} label="Appearance" options={APPEARANCE} value={settings.appearance ?? "system"} onChange={(v) => onSave({ appearance: v })} />
+        <PalettePicker theme={theme} value={settings.palette ?? DEFAULT_PALETTE} onChange={(id) => onSave({ palette: id })} />
+      </View>
+
+      <View style={{ marginTop: space.lg }}>
         <ToggleRow theme={theme} label="Show the clock" value={settings.showClock} onChange={(v) => onSave({ showClock: v })} />
         <ToggleRow theme={theme} label="Pause after 5 quiet minutes" value={settings.idlePause} onChange={(v) => onSave({ idlePause: v })} />
         <ToggleRow theme={theme} label="Offer a share card after a screenshot" value={settings.screenshotNudge} onChange={(v) => onSave({ screenshotNudge: v })} />
@@ -55,29 +80,33 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
         <ToggleRow theme={theme} label="Glow the hint bulb when I seem stuck" value={settings.stuckGlow ?? true} onChange={(v) => onSave({ stuckGlow: v })} />
         <ToggleRow theme={theme} label="Patterns on colours" value={settings.colourPatterns ?? false} onChange={(v) => onSave({ colourPatterns: v })} />
         <ToggleRow theme={theme} label="Add my routes to puzzle maps" value={settings.shareRoutes ?? false} onChange={(v) => onSave({ shareRoutes: v })} />
+        {onReplayGuide && <LinkRow theme={theme} label="Show the guide again" onPress={onReplayGuide} />}
+        <LinkRow theme={theme} label="Advanced" onPress={() => setAdvanced(!advanced)} expanded={advanced} />
       </View>
-      {onReplayGuide && (
-        <Pressable onPress={onReplayGuide} style={{ minHeight: 52, flexDirection: "row", alignItems: "center" }} accessibilityRole="button">
-          <Text style={{ flex: 1, fontSize: 16, fontWeight: "500", color: theme.ink }}>Show the guide again</Text>
-          <Text style={{ color: theme.ink3 }}>›</Text>
-        </Pressable>
-      )}
-      <Pressable onPress={() => setAdvanced(!advanced)} style={{ minHeight: 52, flexDirection: "row", alignItems: "center" }} accessibilityRole="button" accessibilityState={{ expanded: advanced }}>
-        <Text style={{ flex: 1, fontSize: 16, fontWeight: "500", color: theme.ink }}>Advanced</Text>
-        <Text style={{ color: theme.ink3 }}>{advanced ? "▾" : "▸"}</Text>
-      </Pressable>
       {advanced && (
-        <View style={{ gap: 6 }}>
-          <Text style={{ fontSize: 12, fontWeight: "600", color: theme.ink2 }}>Room server</Text>
-          <TextInput style={input} value={server} onChangeText={setServer} placeholder="https://rooms.example.org" placeholderTextColor={theme.ink3} autoCapitalize="none" autoCorrect={false} keyboardType="url" accessibilityLabel="Room server" />
-          <Text style={{ fontSize: 12, color: theme.ink3 }}>Both of you connect to this server to solve together. Leave it alone unless you run your own.</Text>
+        <View style={{ gap: 6, marginTop: space.md }}>
+          <FieldLabel theme={theme}>Room server</FieldLabel>
+          <TextInput
+            style={inputStyle(theme, focus === "server")}
+            value={server}
+            onChangeText={setServer}
+            onFocus={() => setFocus("server")}
+            onBlur={() => setFocus(undefined)}
+            placeholder="https://rooms.example.org"
+            placeholderTextColor={theme.ink3}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            accessibilityLabel="Room server"
+          />
+          <Text style={{ ...font.caption, color: theme.ink2 }}>Both of you connect to this server to solve together. Leave it alone unless you run your own.</Text>
         </View>
       )}
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 16 }}>
-        <Text style={{ fontSize: 12, color: theme.ink3 }}>Cellmates {appVersion()}</Text>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: space.md }}>
+        <Text style={{ ...font.caption, color: theme.ink2 }}>Cellmates {appVersion()}</Text>
         {onFeedback && (
-          <Pressable onPress={onFeedback} hitSlop={10}>
-            <Text style={{ fontSize: 12, color: theme.me, fontWeight: "600" }}>Send feedback</Text>
+          <Pressable onPress={onFeedback} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", paddingLeft: space.md }}>
+            <Text style={{ ...font.footnote, color: theme.accent, fontWeight: "600" }}>Send feedback</Text>
           </Pressable>
         )}
       </View>

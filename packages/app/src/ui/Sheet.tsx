@@ -169,7 +169,7 @@ export function Sheet(props: SheetProps) {
   const scrimTopY = snapYs[Math.min(scrimFrom, snapYs.length - 1)] ?? 0
   const scrimStartY = scrimFrom > 0 ? (snapYs[scrimFrom - 1] ?? closedY) : closedY
   const scrimStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(y.value, [scrimStartY, scrimTopY], [0, theme.bg === "#171614" ? 0.5 : 0.32], "clamp") * fade.value,
+    opacity: interpolate(y.value, [scrimStartY, scrimTopY], [0, theme.scrimOpacity], "clamp") * fade.value,
   }))
   const panelStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }], opacity: fade.value }))
   const peekStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [closedY - 40, closedY], [0, 1], "clamp") }))
@@ -182,7 +182,7 @@ export function Sheet(props: SheetProps) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {modal && (
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg === "#171614" ? "#000000" : theme.ink }, scrimStyle]} pointerEvents={open ? "auto" : "none"}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.scrim }, scrimStyle]} pointerEvents={open ? "auto" : "none"}>
           <Pressable style={{ flex: 1 }} onPress={() => (kb > 0 ? Keyboard.dismiss() : onClose())} accessibilityRole="button" accessibilityLabel="Close" />
         </Animated.View>
       )}

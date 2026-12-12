@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react"
 import { BackHandler, Platform, Pressable, Text, useWindowDimensions, View } from "react-native"
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
-import type { Theme } from "../theme"
+import { alpha, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 
 export interface Rect {
@@ -44,7 +44,7 @@ export function Tips({ theme, tips, onDone }: { theme: Theme; tips: ReadonlyArra
   const tip = shown[i]
   if (!tip?.target) return null
   const r = { x: tip.target.x - PAD, y: tip.target.y - PAD, w: tip.target.w + 2 * PAD, h: tip.target.h + 2 * PAD }
-  const scrim = theme.bg === "#171614" ? "rgba(0,0,0,0.66)" : "rgba(28,26,23,0.62)"
+  const scrim = alpha(theme.scrim, theme.scheme === "dark" ? 0.66 : 0.62)
   // The card goes on the side of the hole with more room.
   const below = H - (r.y + r.h) > r.y
   const cardTop = below ? Math.min(r.y + r.h + 12, H - CARD_H - 24) : Math.max(24, r.y - CARD_H - 12)

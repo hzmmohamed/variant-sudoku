@@ -204,7 +204,7 @@ export function ShareSheet({
       </View>
       <Text style={{ color: theme.ink2, fontSize: 13, lineHeight: 18, marginTop: 10 }}>{explain}</Text>
       {note && (
-        <Text accessibilityLiveRegion="polite" style={{ color: note.error ? theme.partner : theme.ink2, fontSize: 13, marginTop: 6 }}>
+        <Text accessibilityLiveRegion="polite" style={{ color: note.error ? theme.danger : theme.ink2, fontSize: 13, marginTop: 6 }}>
           {note.text}
         </Text>
       )}

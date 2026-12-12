@@ -116,7 +116,7 @@ const styles = (t: Theme) =>
     avatarText: { color: t.surface, fontWeight: "700", fontSize: 20 },
     title: { fontSize: 18, fontWeight: "700", color: t.ink, textAlign: "center" },
     sub: { fontSize: 15, color: t.ink2, textAlign: "center" },
-    input: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: 12, fontSize: 15, color: t.ink, marginVertical: 8 },
+    input: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, fontSize: 15, color: t.ink, marginVertical: 8 },
     btnPrimary: { height: 48, borderRadius: 8, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },
     btnPrimaryText: { color: t.bg, fontWeight: "600", fontSize: 15 },
     btn: { height: 48, paddingHorizontal: 20, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },

@@ -83,7 +83,7 @@ export function ReceiveSheet({
             kind={armed ? "danger" : "secondary"}
             label={armed ? "Tap again: your board is replaced" : "Replace mine"}
             onPress={replace}
-            style={armed ? { borderWidth: 1, borderColor: theme.partner } : undefined}
+            style={armed ? { borderWidth: 1, borderColor: theme.danger } : undefined}
           />
         </View>
       }

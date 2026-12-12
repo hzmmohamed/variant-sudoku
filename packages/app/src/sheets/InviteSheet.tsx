@@ -79,7 +79,7 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
           onBlur={commitName}
           placeholder="Your name (shown to your partner)"
           placeholderTextColor={theme.ink3}
-          style={{ height: 48, borderRadius: 8, borderWidth: 1, borderColor: theme.line, paddingHorizontal: 12, fontSize: 15, color: theme.ink, marginBottom: 12 }}
+          style={{ height: 48, borderRadius: 8, borderWidth: 1, borderColor: theme.lineStrong, paddingHorizontal: 12, fontSize: 15, color: theme.ink, marginBottom: 12 }}
           accessibilityLabel="Your name"
         />
       )}
@@ -111,7 +111,7 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
         </View>
       )}
       <Pressable onPress={() => setQr(!qr)} style={{ minHeight: 44, justifyContent: "center", marginTop: 4 }}>
-        <Text style={{ fontSize: 14, color: theme.me, fontWeight: "600", textAlign: "center" }}>{qr ? "Share a link instead" : "Side by side? Show a QR code"}</Text>
+        <Text style={{ fontSize: 14, color: theme.accent, fontWeight: "600", textAlign: "center" }}>{qr ? "Share a link instead" : "Side by side? Show a QR code"}</Text>
       </Pressable>
     </Sheet>
   )

@@ -1,0 +1,40 @@
+# Colour palettes: decisions (2026-12-12)
+
+**Request:** the owner asked directly (UI hill-climb session, 2026-12-12) for
+multiple colour palettes the solver can choose, each with a light and a dark
+variant. That request is the decision; no mockup round was held. The picker
+layout below follows the hill-climb scorecard (round 1, fix 2).
+
+| # | Decision | Pick |
+|---|---|---|
+| 1 | Which palettes | **Paper** (`paper`, the default, today's colours), **Slate** (`slate`, cool grey-blue), **Sage** (`sage`, soft green), **Dusk** (`dusk`, muted violet), **High contrast** (`contrast`, black/white, for low vision and bright sun) |
+| 2 | Light and dark | Every palette has both. Settings → Appearance: **System / Light / Dark** (`settings.appearance`, default System) |
+| 3 | Where the choice lives | `settings.palette` (string id, default `paper`), applied live, saved with the other settings |
+| 4 | Picker | Settings, an "Appearance" group under "Your name": the System/Light/Dark segmented control, then one tile per palette in a row. Each tile is a tiny 3×3 board drawn in that palette for the scheme on screen (paper, grid, a given 5, your 3 in a selected cell), the name under it. Chosen: ink ring and a check badge. A radio group ("Colour palette"), each tile "Slate palette" etc. |
+
+**What a palette sets.** UI tokens per palette and scheme: `bg`, `surface`,
+`surface2`, `lineStrong`, `ink`, `ink2`, `ink3`, `gridThin`, `accent`,
+`select`, `selectEdge`, `danger`, `partner`, `sameDigit`, `hint`. The rest
+follow: `line` = 35 % of the way from `surface2` to `lineStrong`; ink draws
+the thick grid, givens and cages; the accent is "me" (your digits, marks,
+pen and links); `danger` marks conflicts. The scrim is ink at 32 % (light) or
+black at 62 % (dark). Solver colours 1–9 keep SudokuPad's index meaning and
+are shared by every palette (one light set, one dark set).
+
+**New roles** (all palettes, Paper included): `accent` for links and text
+actions (no longer the `me` token), `danger` for errors and destructive
+actions (no longer the partner's terracotta), `lineStrong` for boundaries
+that identify a control (inputs, switch tracks: 3:1).
+
+**Partner colour** stays terracotta in every palette, so the other player
+reads the same everywhere and never shares a hue with the accent. In Slate,
+Sage and Dusk light it is a step darker (`#A64826`) to keep 4.5:1 on their
+cooler `surface2`.
+
+**Contrast:** `packages/core/test/contrast.test.ts` runs the board matrix and
+the UI matrix on every palette in both schemes, and checks that
+`design/_kit/kit.css` mirrors `theme.ts` (regenerate with
+`node scripts/kit-tokens.mjs`).
+
+**Kit:** `kit.css` gains `--line-strong`, `--accent`, `--danger`, `--hint`
+and a `.app[data-palette="<id>"]` block per palette and scheme.

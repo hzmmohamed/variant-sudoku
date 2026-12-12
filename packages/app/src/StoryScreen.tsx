@@ -155,7 +155,7 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
             </Text>
           </View>
           <Pressable onPress={() => setSharing(true)} hitSlop={8} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button">
-            <Text style={{ color: theme.me, fontWeight: "600", fontSize: 15 }}>Share</Text>
+            <Text style={{ color: theme.accent, fontWeight: "600", fontSize: 15 }}>Share</Text>
           </Pressable>
         </View>
 

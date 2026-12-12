@@ -348,11 +348,17 @@ export interface UiPalette extends BoardPalette {
   readonly bg: string
   readonly surface2: string
   readonly line: string
+  /** Boundaries that identify a control (inputs, switch tracks). */
+  readonly lineStrong: string
   readonly ink3: string
+  /** Links and text actions. */
+  readonly accent: string
+  /** Errors and destructive actions. */
+  readonly danger: string
 }
 
 /** Tokens used as text on the app's surfaces (labels, hints, links, badges). */
-export const UI_TEXT = ["ink", "ink2", "ink3", "me", "partner", "entered", "conflict"] as const
+export const UI_TEXT = ["ink", "ink2", "ink3", "accent", "danger", "me", "partner", "entered", "conflict"] as const
 /** The surfaces text sits on: page, cards and sheets, keys and chips. */
 export const UI_SURFACES = ["bg", "surface", "surface2"] as const
 
@@ -379,6 +385,7 @@ export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
     add("selectEdge", p.selectEdge, bg, p[bg], "graphic")
     add("me", p.me, bg, p[bg], "graphic")
     add("partner", p.partner, bg, p[bg], "graphic")
+    add("lineStrong", p.lineStrong, bg, p[bg], "graphic")
   }
   add("me", p.me, "line", p.line, "graphic")
   // Route map (design/solve-paths): others' edges and the mini grids' outlines
@@ -400,11 +407,14 @@ export const DECORATIVE_TOKENS: Readonly<Record<string, string>> = {
   line: "dividers and the outlines of controls already identified by their label or fill",
   surface2: "a surface; checked as a ground under every text token",
   bg: "a surface; checked as a ground under every text token",
+  scheme: "not a colour: light or dark",
+  scrim: "the dim layer under sheets; text never sits on it",
+  scrimOpacity: "not a colour: the scrim's strength",
 }
 
 /** Tokens the board and UI matrices measure. */
 export const CHECKED_TOKENS: ReadonlyArray<string> = [
-  ...UI_TEXT, ...UI_SURFACES, "surface", "line", "ink", "ink2", "gridThin", "gridThick", "given", "entered", "pencil",
+  ...UI_TEXT, ...UI_SURFACES, "surface", "line", "lineStrong", "ink", "ink2", "gridThin", "gridThick", "given", "entered", "pencil",
   "select", "selectEdge", "me", "partner", "conflict", "sameDigit", "hint", "colours",
 ]
 
