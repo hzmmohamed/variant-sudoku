@@ -284,7 +284,7 @@ export function SolveScreen(props: Props) {
     for (const p of room.peers) {
       const was = prevPeers.current.get(p.actor)
       const who = p.name || "Your partner"
-      if (was === undefined) snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : `${who} joined.` })
+      if (was === undefined) snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : `${who} joined.`, avatar: who })
       else if (p.status === "away" && was !== "away") snack.show({ text: `${who} stepped away.` })
       else if (p.status === "here" && was === "away") snack.show({ text: `${who} is back.` })
     }
@@ -586,7 +586,7 @@ export function SolveScreen(props: Props) {
       ))}
       {meta.origin?.startsWith("http") && (
         <Pressable onPress={() => void Linking.openURL(meta.origin!)} style={{ minHeight: 44, justifyContent: "center" }}>
-          <Text style={{ color: theme.me, fontWeight: "600" }}>Open the original puzzle ↗</Text>
+          <Text style={{ color: theme.accent, fontWeight: "600" }}>Open the original puzzle ↗</Text>
         </Pressable>
       )}
     </View>
@@ -734,7 +734,7 @@ export function SolveScreen(props: Props) {
             >
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
               <Text style={s.sub} numberOfLines={1}>
-                <Text style={{ color: theme.me, fontWeight: "600" }}>Rules ›</Text>
+                <Text style={{ color: theme.accent, fontWeight: "600" }}>Rules ›</Text>
                 {meta.author ? ` · by ${meta.author}` : ""}
               </Text>
             </Pressable>
