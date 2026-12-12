@@ -64,6 +64,18 @@ describe("contrast", () => {
       assert.isAtLeast(d, 4, `tint is ${d.toFixed(1)} from the surface`)
     })
 
+    // High contrast (for low vision): the selection's edge already tells them apart (AA), but the fills should
+    // too, not two of one blue. The other palettes' same-digit fills share their selection's hue; the tint is
+    // not drawn yet, so they are left for when it is.
+    if (name.startsWith("contrast")) {
+      it(`the ${name} selection and same-digit fills read as two things`, () => {
+        const sel = over(theme.select, FIXED_RENDER.selectAlpha, theme.surface)
+        const same = over(theme.sameDigit, FIXED_RENDER.sameDigitAlpha, theme.surface)
+        const d = 100 * distance(sel, same)
+        assert.isAtLeast(d, 8, `selection ${sel} and same digit ${same} are ${d.toFixed(1)} apart`)
+      })
+    }
+
     it(`any setter colour comes out legible on the ${name} board`, () => {
       const steps = [0, 51, 102, 153, 204, 255]
       for (const r of steps)

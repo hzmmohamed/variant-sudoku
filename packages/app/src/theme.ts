@@ -209,13 +209,13 @@ export const palettes: ReadonlyArray<Palette> = [
       bg: "#F2F2F2", surface: "#FFFFFF", surface2: "#E4E4E4", lineStrong: "#595959",
       ink: "#000000", ink2: "#2B2B2B", ink3: "#404040", gridThin: "#595959",
       accent: "#0040A8", select: "#5CD0F0", selectEdge: "#006A85", danger: "#A00000",
-      partner: "#9A3A14", sameDigit: "#A9C8E8", hint: "#4B1C8E",
+      partner: "#9A3A14", sameDigit: "#F0C860", hint: "#4B1C8E",
     }),
     dark: make("dark", {
       bg: "#000000", surface: "#0D0D0D", surface2: "#1F1F1F", lineStrong: "#A6A6A6",
       ink: "#FFFFFF", ink2: "#E0E0E0", ink3: "#C7C7C7", gridThin: "#8C8C8C",
       accent: "#8FC3FF", select: "#00546B", selectEdge: "#6FDCFA", danger: "#FF8A80",
-      partner: "#FF9A6E", sameDigit: "#3A5F86", hint: "#D2B8FF",
+      partner: "#FF9A6E", sameDigit: "#9A7A3A", hint: "#D2B8FF",
     }),
   },
 ]

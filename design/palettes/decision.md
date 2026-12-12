@@ -52,6 +52,10 @@ looked the same. Now each palette owns its page and its **selection**:
 | Dusk | #F1EAF3 / #E4D9E9 | mauve #E7B8E0 / #9A4D8E | #6A3A64 / #D69ACB |
 | Contrast | #F2F2F2 / #E4E4E4 | cyan #5CD0F0 / #006A85 | #00546B / #6FDCFA |
 
+Contrast's same-digit fill is warm (light #F0C860, dark #9A7A3A, both at
+0.35) so it is never a second cyan selection: the two fills are ≥ 9 apart
+(OKLab x 100) in both schemes (hill-climb round 6).
+
 ink2 / ink3 / lineStrong are a step darker in Slate, Sage and Dusk light to
 keep AA on the deeper `surface2`; Dusk light's partner is `#9E4323`.
 
