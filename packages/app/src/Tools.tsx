@@ -1,20 +1,20 @@
 /**
  * Tools under the board (decisions 1A / 2A, design/ux-audit items 2 and 10).
  *
- * - One row: the mode bar (five equal icon tabs; the active one an outlined
+ * - One row: the mode bar (six equal icon tabs; the active one an outlined
  *   pill that slides, 180 ms; its name shows above the bar for a moment on
- *   change) and the aids, one segmented control: ABC, the lens, the bulb.
- *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop); below 380 pt ABC moves to the ⋯ menu.
+ *   change) and the aids, one segmented control: the lens, the bulb.
+ *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop).
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
  * - Keys scale to 0.96 on press; optional haptic tick on digit entry.
  * - A digit placed in every row (all `size` cells) dims its key.
  * - Hold Undo to repeat (120 ms after a 400 ms delay).
- * - Letters (design/letters): ABC swaps 1–9 for A–I on the digit, corner and
- *   centre pads (it rests, dimmed, in colour and pen). Holding a letter key
- *   selects its cells and turns the pad into "A =": a digit there replaces
- *   every A.
+ * - Letters (design/letters, round 2 1A): the second tab. Its pad writes
+ *   A–I (A–F on 6×6) as values; corner and centre stay digits only. Holding
+ *   a letter key selects its cells and turns the pad into "A =": a digit
+ *   there replaces every A.
  * - Pad, hint panel, letters and "A =" swap with one short cross-fade
  *   (ui/motion), only ever on the player's own tap.
  */
@@ -27,13 +27,13 @@ import { Swatch } from "./patterns"
 import { font, radius, space, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
 import type { IconName } from "./ui/icons"
-import { labelText } from "./ui/kit"
 import { ModeIcon } from "./ui/ModeIcon"
 import { dur, ease, fadeIn, fadeOut, riseIn } from "./ui/motion"
 import type { Mode, Solve } from "./useSolve"
 
 const MODES: ReadonlyArray<readonly [Mode, string]> = [
   ["digit", "Digit"],
+  ["letters", "Letters"],
   ["corner", "Corner"],
   ["centre", "Centre"],
   ["colour", "Colour"],
@@ -45,7 +45,7 @@ export const MODE_H = 52
 export const MODE_H_TALL = 56
 /** Gap between the mode bar and the pad. */
 export const MODE_GAP = 10
-/** One segment of the aids control (ABC, lens, bulb). */
+/** One segment of the aids control (lens, bulb). */
 const AID_W = 44
 
 export const padHeight = (keyH: number) => 3 * keyH + 2 * GAP
@@ -61,9 +61,10 @@ interface ToolsProps {
   readonly haptics: boolean
   /** Show each colour's pattern on its key (Settings → Patterns on colours). */
   readonly patterns?: boolean
-  /** The ABC key in the row (false on small phones: it lives in the ⋯ menu there). */
-  readonly letterKey?: boolean
-  /** The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs, not a mode. */
+  /**
+   * The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs,
+   * not a mode.
+   */
   readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
   /**
    * The hint bulb (design/hints 8B), after the lens. `dot`: "partner" when a
@@ -95,19 +96,15 @@ type Dot = "partner" | "hint"
 /** The room the caption needs above the bar: its 20 px pill and a space.xs gap each side. */
 export const CAPTION_ROOM = 20 + 2 * space.xs
 
-export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, letterKey = true, lens, bulb, panel, onMode, caption = "above" }: ToolsProps) {
+export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, lens, bulb, panel, onMode, caption = "above" }: ToolsProps) {
   const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const
   const reduced = useReducedMotion()
   // What the pad shows; every swap is the same short cross-fade, never on first show.
-  const face = panel ? "panel" : solve.mode === "colour" ? "colour" : solve.mode === "pen" ? "pen" : solve.resolving !== null ? "resolve" : solve.letters ? "letters" : "digits"
+  const face = panel ? "panel" : solve.mode === "colour" ? "colour" : solve.mode === "pen" ? "pen" : solve.resolving !== null ? "resolve" : solve.mode === "letters" ? "letters" : "digits"
   const first = useRef(face)
   const swapped = useRef(false)
   if (face !== first.current) swapped.current = true
-  const letterUsable = solve.mode !== "colour" && solve.mode !== "pen"
   const aids: Array<Aid> = [
-    ...(letterKey
-      ? [{ key: "abc", text: "ABC", on: solve.letters, disabled: !letterUsable, role: "switch" as const, label: "Letters instead of digits", onPress: () => solve.setLetters(!solve.letters) }]
-      : []),
     ...(lens ? [{ key: "lens", icon: "lens" as const, on: lens.on, role: "switch" as const, label: "Highlight pairs and triples", onPress: lens.onToggle }] : []),
     ...(bulb ? [{ key: "bulb", icon: "bulb" as const, on: bulb.on, dot: bulb.dot, glow: bulb.glow, role: "button" as const, label: bulb.label, onPress: bulb.onPress }] : []),
   ]
@@ -142,7 +139,7 @@ const NAME_MS = 1200
 const NAME_W = 80
 
 /**
- * Five equal icon tabs (design/solve-layout 2A, revised: no tab grows, so no
+ * Six equal icon tabs (design/solve-layout 2A, revised: no tab grows, so no
  * name is ever cut off). The active one is an outlined pill that slides; on a
  * change its name shows for a moment, above the bar when the gap under the
  * board holds it, else in the active tab's place (the pill turns ink, the icon cross-fades
@@ -224,17 +221,15 @@ interface Aid {
   readonly role: "switch" | "button"
   readonly on: boolean
   readonly onPress: () => void
-  readonly icon?: IconName
-  readonly text?: string
+  readonly icon: IconName
   readonly dot?: Dot | undefined
   /** The stuck glow: a quiet hint-coloured ring inside this segment (and its icon in the hint colour); it fades in. */
   readonly glow?: boolean
-  readonly disabled?: boolean
 }
 
 /**
  * The aids, one bordered control (radius.md, lineStrong, hairline dividers):
- * ABC, the pairs-and-triples lens, the hint bulb. A segment fills with ink
+ * the pairs-and-triples lens, the hint bulb. A segment fills with ink
  * while on; the bulb carries a partner-coloured dot when a partner asked (a
  * hint-coloured one while a hint is parked), and
  * the stuck glow as a hint-coloured ring inside its segment.
@@ -251,25 +246,17 @@ function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>;
             <Pressable
               key={a.key}
               onPress={a.onPress}
-              disabled={a.disabled}
               style={({ pressed }) => [
                 { width: AID_W, alignItems: "center", justifyContent: "center" },
                 i > 0 && { borderLeftWidth: 1, borderLeftColor: a.on || aids[i - 1]!.on ? theme.ink : theme.line },
                 a.on ? { backgroundColor: theme.ink } : pressed && { backgroundColor: theme.surface2 },
                 pressed && a.on && { opacity: 0.86 },
-                a.disabled && { opacity: 0.4 },
               ]}
               accessibilityRole={a.role}
-              accessibilityState={a.role === "switch" ? { checked: a.on, disabled: !!a.disabled } : { expanded: a.on }}
+              accessibilityState={a.role === "switch" ? { checked: a.on } : { expanded: a.on }}
               accessibilityLabel={a.label}
             >
-              {a.icon ? (
-                <Icon name={a.icon} color={fg} size={24} />
-              ) : (
-                <Text style={{ ...labelText(theme), color: fg }} maxFontSizeMultiplier={1.15}>
-                  {a.text}
-                </Text>
-              )}
+              <Icon name={a.icon} color={fg} size={24} />
               {glow && <Animated.View entering={fadeIn(reduced, dur.sheet)} exiting={fadeOut(reduced)} pointerEvents="none" style={styles(theme).glow} />}
               {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: a.dot === "hint" ? theme.hint : theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
             </Pressable>
@@ -333,7 +320,7 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
   const undo = useRepeat(solve.pressUndo)
   const redo = useRepeat(solve.pressRedo)
   if (solve.resolving !== null) return <ResolvePad solve={solve} theme={theme} keyH={keyH} size={size} />
-  const letters = solve.letters
+  const letters = solve.mode === "letters"
   const counts = new Map<string, number>()
   for (const c of solve.view) if (c.value) counts.set(c.value, (counts.get(c.value) ?? 0) + 1)
   const fn = [

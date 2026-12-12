@@ -693,7 +693,6 @@ export function SolveScreen(props: Props) {
         modeH={modeH}
         haptics={settings.haptics}
         patterns={settings.colourPatterns ?? false}
-        letterKey={!compact}
         lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
         bulb={{
           on: hint.panel && !solved,
@@ -746,8 +745,6 @@ export function SolveScreen(props: Props) {
         ]
       : [
           { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
-          // small phones: ABC leaves the tool row (every mode tab keeps >= 44 pt) and lives here
-          { label: "Letters instead of digits", toggle: solve.letters, onPress: () => solve.setLetters(!solve.letters), hidden: !compact },
           { label: "Show the clock", toggle: settings.showClock, onPress: () => onShowClock(!settings.showClock) },
         ]),
     { label: "Open the original puzzle", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
@@ -880,7 +877,7 @@ export function SolveScreen(props: Props) {
           theme={theme}
           onDone={endTips}
           tips={[
-            { title: "What a tap writes", body: "Pick a mode: digit, corner or centre marks, colour, or pen. It stays until you change it. Undo and redo sit by the digits.", target: tipRects.tools },
+            { title: "What a tap writes", body: "Pick a mode: digit, letter, corner or centre marks, colour, or pen. It stays until you change it. Undo and redo sit by the digits.", target: tipRects.tools },
             { title: "Drag to select", body: "Drag across cells to select several, then tap a digit. Hold a digit key to select every cell with that digit. Hold a cell to point it out to your partner.", target: tipRects.board, radius: 4 },
             ...(tablet || !tipRects.title ? [] : [{ title: "The rules live here", body: "Tap the title for the setter's rules at any time. They open over the tools, never the board.", target: tipRects.title, radius: 8 }]),
             { title: "Solve together", body: invite ? "Your partner lives here, and the voice call when you want one: join, mute, leave." : "Invite sends a link. Your friend joins this board; a voice call is there if you want it.", target: tipRects.invite, radius: 16 },

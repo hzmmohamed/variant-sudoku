@@ -28,7 +28,8 @@ import {
 } from "@variant-sudoku/core"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-export type Mode = InputMode | "pen"
+/** The tool tabs. "letters" writes letter placeholders as values (design/letters, round 2). */
+export type Mode = InputMode | "pen" | "letters"
 
 interface UndoEntry {
   readonly before: Array<CellView>
@@ -82,8 +83,6 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
   const [selection, setSelection] = useState<ReadonlyArray<CellIndex>>([])
   const [mode, setModeState] = useState<Mode>("digit")
   const [chain, setChain] = useState<Chain>(NO_CHAIN)
-  /** Letter placeholders (design/letters): the pad shows A–I instead of 1–9. Local to this device. */
-  const [letters, setLettersState] = useState(false)
   /** The letter whose "A is …" pad is open, after a long-press on its key. */
   const [resolving, setResolving] = useState<string | null>(null)
   const [flash, setFlash] = useState<ReadonlySet<CellIndex>>(new Set())
@@ -150,7 +149,7 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     [state, clock, actor, changed],
   )
 
-  const inputMode: InputMode = mode === "pen" ? "digit" : mode
+  const inputMode: InputMode = mode === "pen" || mode === "letters" ? "digit" : mode
   const pressKey = useCallback(
     (key: string) => commit(opsForKey(state.view(), selection, inputMode, key)),
     [commit, state, selection, inputMode],
@@ -233,11 +232,6 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     setResolving(null)
   }, [])
 
-  const setLetters = useCallback((on: boolean) => {
-    setLettersState(on)
-    setResolving(null)
-  }, [])
-
   /** Long-press a letter key: select every cell showing it and open "A is …". */
   const startResolve = useCallback(
     (letter: string) => {
@@ -276,8 +270,6 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     setChainNext,
     paintChain,
     swapChain,
-    letters,
-    setLetters,
     resolving,
     startResolve,
     resolveLetter,

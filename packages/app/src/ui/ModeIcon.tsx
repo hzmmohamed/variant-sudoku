@@ -1,8 +1,9 @@
 /**
  * Mode icons (design/solve-layout, 2A): each mode is a small cell that draws
- * what the mode writes: a big digit, marks in the corners, marks across the
- * middle, a two-colour cell, a pen line across it. All five share the frame. 22 px, drawn in `color` so they
- * follow the tab's ink. Marks are dots, not text: nothing under 9 px.
+ * what the mode writes: a big digit, a big letter, marks in the corners, marks
+ * across the middle, a two-colour cell, a pen line across it. All six share the
+ * frame. 22 px, drawn in `color` so they follow the tab's ink. Marks are dots,
+ * not text: nothing under 9 px.
  *
  * Contrast (WCAG 1.4.11): every shape is drawn in `color` (ink / ink2, ≥ 5.9:1
  * on the tab in every palette); the colour icon's fills are decoration, so its
@@ -42,9 +43,9 @@ export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; th
             <View style={{ position: "absolute", left: (INNER - DIAG) / 2, top: INNER / 2 - 0.75, width: DIAG, height: 1.5, backgroundColor: color, transform: [{ rotate: "-45deg" }] }} />
           </>
         )}
-        {mode === "digit" && (
+        {(mode === "digit" || mode === "letters") && (
           <Text style={{ ...font.caption, lineHeight: 14, fontWeight: "700", color }} maxFontSizeMultiplier={1}>
-            5
+            {mode === "digit" ? "5" : "A"}
           </Text>
         )}
         {mode === "corner" && [dot(near, near), dot(far, near), dot(near, far)]}
