@@ -24,7 +24,7 @@ import { Canvas } from "@shopify/react-native-skia"
 import { useEffect, useMemo, useState } from "react"
 import { Pressable, Text, useWindowDimensions, View } from "react-native"
 import { type BoardHint, BoardLayers, useBoardFonts } from "../Board"
-import { font, type Theme } from "../theme"
+import { font, space, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { Sheet } from "../ui/Sheet"
 import { VideoLink } from "./VideoLink"
@@ -40,7 +40,7 @@ export function ExplainerSheet({ technique, onClose, theme }: { technique: strin
   const [mode, setMode] = useState<"example" | "try">("example")
   useEffect(() => setMode("example"), [shown, technique])
   return (
-    <Sheet open={!!technique} onClose={onClose} theme={theme} title={ex?.title ?? ""} headerRight={<Button theme={theme} label="Done" kind="text" height={40} onPress={onClose} />}>
+    <Sheet open={!!technique} onClose={onClose} theme={theme} title={ex?.title ?? ""} headerRight={<Button theme={theme} label="Done" kind="text" height={44} onPress={onClose} />}>
       {ex && shown && (mode === "example" ? <Worked ex={ex} technique={shown as TechniqueId} theme={theme} onTry={() => setMode("try")} /> : <TryOne ex={ex} technique={shown as TechniqueId} theme={theme} onBack={() => setMode("example")} />)}
     </Sheet>
   )
