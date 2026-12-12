@@ -5,7 +5,7 @@
  * appearance and toggles apply at once.
  */
 import { useEffect, useRef, useState } from "react"
-import { Pressable, Text, View } from "react-native"
+import { Text, View } from "react-native"
 import { appVersion } from "../feedback"
 import type { Settings } from "../storage/types"
 import { DEFAULT_PALETTE, font, space, type Theme } from "../theme"

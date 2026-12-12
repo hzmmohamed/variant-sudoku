@@ -6,7 +6,7 @@
 import { type Invite, inviteUrl } from "@variant-sudoku/core"
 import * as Clipboard from "expo-clipboard"
 import { useEffect, useState } from "react"
-import { Pressable, Share, Text, View } from "react-native"
+import { Share, Text, View } from "react-native"
 import { Qr } from "../collab/Qr"
 import { font, radius, space, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"

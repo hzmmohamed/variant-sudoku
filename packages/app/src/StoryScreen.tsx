@@ -228,13 +228,13 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
           <View style={{ position: "absolute", left: (nowT / total) * (contentW - THUMB), width: THUMB, height: THUMB, borderRadius: radius.pill, backgroundColor: theme.ink }} />
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
-          <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={s.btn} accessibilityLabel="Step back">
+          <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={({ pressed }) => [s.btn, pressed && { backgroundColor: theme.surface2 }]} accessibilityRole="button" accessibilityLabel="Step back">
             <Icon name="chevronLeft" color={theme.ink} size={24} />
           </Pressable>
-          <Pressable onPress={play} style={[s.play, { backgroundColor: theme.ink }]} accessibilityLabel={playing ? "Pause replay" : "Play replay"}>
-            <Icon name={playing ? "pause" : "play"} color={theme.bg} size={22} />
+          <Pressable onPress={play} style={({ pressed }) => [s.play, { backgroundColor: theme.ink }, pressed && { opacity: 0.86 }]} accessibilityRole="button" accessibilityLabel={playing ? "Pause replay" : "Play replay"}>
+            <Icon name={playing ? "pause" : "play"} color={theme.bg} size={24} />
           </Pressable>
-          <Pressable onPress={() => setStep(Math.min(events.length, step + 1))} style={s.btn} accessibilityLabel="Step forward">
+          <Pressable onPress={() => setStep(Math.min(events.length, step + 1))} style={({ pressed }) => [s.btn, pressed && { backgroundColor: theme.surface2 }]} accessibilityRole="button" accessibilityLabel="Step forward">
             <Icon name="chevronRight" color={theme.ink} size={24} />
           </Pressable>
         </View>

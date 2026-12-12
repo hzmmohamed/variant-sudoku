@@ -172,7 +172,8 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: So
           key={mode}
           onPress={() => (solve.setMode(mode), onMode?.())}
           hitSlop={{ top: 4, bottom: 4 }}
-          style={s.mode}
+          // a press previews the pill where it will slide
+          style={({ pressed }) => [s.mode, pressed && solve.mode !== mode && { backgroundColor: theme.surface, borderRadius: radius.sm }]}
           accessibilityRole="tab"
           accessibilityLabel={label}
           accessibilityState={{ selected: solve.mode === mode }}
@@ -280,6 +281,7 @@ function Key({ style, children, ...rest }: PressableProps & { style?: object; ch
   return (
     <Animated.View style={[{ flex: 1 }, anim]}>
       <Pressable
+        accessibilityRole="button"
         {...rest}
         onPressIn={(e) => {
           scale.value = withTiming(0.96, { duration: 60 })
@@ -445,11 +447,11 @@ function PenPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: numb
       </View>
       <View style={{ flexDirection: "row", gap: GAP, height: keyH }}>
         <Key {...undo} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, s.keyRow, pressed && s.keyPressed]} accessibilityLabel="Undo">
-          <Icon name="undo" color={theme.ink} size={22} />
+          <Icon name="undo" color={theme.ink} size={24} />
           <Text style={s.keyFnText}>Undo</Text>
         </Key>
         <Key {...redo} style={({ pressed }: { pressed: boolean }) => [s.key, s.keyFn, s.keyRow, pressed && s.keyPressed]} accessibilityLabel="Redo">
-          <Icon name="redo" color={theme.ink} size={22} />
+          <Icon name="redo" color={theme.ink} size={24} />
           <Text style={s.keyFnText}>Redo</Text>
         </Key>
       </View>
@@ -473,7 +475,7 @@ function ColourPad({ solve, theme, keyH, patterns }: { solve: Solve; theme: Them
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
     >
-      {icon && <Icon name={icon} color={on ? theme.bg : theme.ink2} size={18} />}
+      {icon && <Icon name={icon} color={on ? theme.bg : theme.ink2} size={20} />}
       {colour && <View style={[s.chipSwatch, { backgroundColor: colour }]} />}
       <Text style={[s.chipText, on && { color: theme.bg }]}>{label}</Text>
     </Pressable>

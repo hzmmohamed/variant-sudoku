@@ -8,8 +8,8 @@ import type { Invite, Peer, Puzzle, SolveEvent } from "@variant-sudoku/core"
 import { SolveState } from "@variant-sudoku/core"
 import { useMemo, useState } from "react"
 import { Board } from "../Board"
-import { TextField } from "../ui/kit"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
+import { Button, TextField } from "../ui/kit"
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { useRoom } from "../room/useRoom"
 import { font, radius, type Theme } from "../theme"
 
@@ -59,9 +59,7 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
             <>
               <Text style={s.title}>Couldn't join</Text>
               <Text style={s.sub}>{room.error}</Text>
-              <Pressable style={s.btnPrimary} onPress={() => setAttempt((a) => a + 1)}>
-                <Text style={s.btnPrimaryText}>  Try again  </Text>
-              </Pressable>
+              <Button theme={theme} label="Try again" onPress={() => setAttempt((a) => a + 1)} style={{ alignSelf: "stretch" }} />
             </>
           ) : (
             <>
@@ -69,9 +67,7 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
               <Text style={s.sub}>{room.status === "reconnecting" ? "Can't reach the room yet. Trying again…" : "Opening the invite…"}</Text>
             </>
           )}
-          <Pressable style={s.btn} onPress={onCancel}>
-            <Text style={s.btnText}>Back</Text>
-          </Pressable>
+          <Button theme={theme} kind="text" label="Back" height={44} onPress={onCancel} />
         </View>
       ) : (
         <View style={{ gap: 10 }}>
@@ -97,13 +93,9 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
             placeholder="Your name (shown to your partner)"
             accessibilityLabel="Your name"
           />
-          <Pressable style={s.btnPrimary} onPress={join}>
-            <Text style={s.btnPrimaryText}>Join</Text>
-          </Pressable>
+          <Button theme={theme} label="Join" onPress={join} />
           <Text style={[s.sub, { ...font.caption, color: theme.ink2 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
-          <Pressable onPress={onCancel} style={{ minHeight: 44, justifyContent: "center" }}>
-            <Text style={[s.sub, { ...font.body }]}>Not now</Text>
-          </Pressable>
+          <Button theme={theme} kind="text" label="Not now" height={44} onPress={onCancel} />
         </View>
       )}
     </View>
@@ -117,8 +109,4 @@ const styles = (t: Theme) =>
     avatarText: { ...font.title, color: t.surface },
     title: { ...font.title, color: t.ink, textAlign: "center" },
     sub: { ...font.body, color: t.ink2, textAlign: "center" },
-    btnPrimary: { height: 48, borderRadius: radius.sm, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },
-    btnPrimaryText: { ...font.body, color: t.bg, fontWeight: "600" },
-    btn: { height: 48, paddingHorizontal: 20, borderRadius: radius.sm, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
-    btnText: { ...font.body, color: t.ink, fontWeight: "600" },
   })

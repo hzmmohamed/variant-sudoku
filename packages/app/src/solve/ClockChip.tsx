@@ -66,11 +66,11 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
         onPress={solved ? undefined : onResume}
         disabled={solved}
         hitSlop={{ top: 4, bottom: 4 }}
-        style={[s.pill, paused && { backgroundColor: theme.ink, borderColor: theme.ink }]}
+        style={({ pressed }) => [s.pill, paused && { backgroundColor: theme.ink, borderColor: theme.ink }, pressed && (paused ? { opacity: 0.86 } : { backgroundColor: theme.surface2 })]}
         accessibilityRole="button"
         accessibilityLabel={solved ? `Solved in ${exact}` : `Resume, ${exact}`}
       >
-        <Icon name={solved ? "check" : "play"} size={14} color={paused ? theme.bg : theme.ink2} />
+        <Icon name={solved ? "check" : "play"} size={16} color={paused ? theme.bg : theme.ink2} />
         <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.ink2, fontWeight: "600" }]} maxFontSizeMultiplier={1.3}>{exact}</Text>
       </Pressable>
     )
@@ -85,7 +85,7 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
           timer.current = setTimeout(() => setPeek(false), PEEK_MS)
         }}
         hitSlop={{ top: 4, bottom: 4 }}
-        style={[s.pill, s.quiet]}
+        style={({ pressed }) => [s.pill, s.quiet, pressed && { backgroundColor: theme.surface2 }]}
         accessibilityRole="button"
         accessibilityLabel="Show the time"
       >
@@ -96,7 +96,7 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
 
   if (peek) {
     return (
-      <Pressable onPress={onPause} hitSlop={{ top: 4, bottom: 4 }} style={s.pill} accessibilityRole="button" accessibilityLabel={`${exact}, pause`} accessibilityLiveRegion="polite">
+      <Pressable onPress={onPause} hitSlop={{ top: 4, bottom: 4 }} style={({ pressed }) => [s.pill, pressed && { backgroundColor: theme.surface2 }]} accessibilityRole="button" accessibilityLabel={`${exact}, pause`} accessibilityLiveRegion="polite">
         <Text style={s.text} maxFontSizeMultiplier={1.3}>{exact}</Text>
       </Pressable>
     )
@@ -107,7 +107,7 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
       onPress={running ? onPause : undefined}
       disabled={!running}
       hitSlop={{ top: 4, bottom: 4 }}
-      style={[s.pill, s.quiet]}
+      style={({ pressed }) => [s.pill, s.quiet, pressed && { backgroundColor: theme.surface2 }]}
       accessibilityRole="button"
       accessibilityLabel={running ? `Pause, ${spokenMinutes(elapsedMs)}` : "Clock, not started"}
     >

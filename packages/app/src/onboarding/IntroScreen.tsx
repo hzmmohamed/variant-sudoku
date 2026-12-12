@@ -135,7 +135,7 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
     <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 16, alignItems: "center" }}>
       <View style={{ height: 52, alignSelf: "stretch", flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 8 }}>
         {!last && (
-          <Pressable onPress={onDone} style={{ minWidth: 64, height: 48, alignItems: "center", justifyContent: "center" }} accessibilityRole="button" accessibilityLabel="Skip the guide">
+          <Pressable onPress={onDone} style={({ pressed }) => [{ minWidth: 64, height: 48, alignItems: "center", justifyContent: "center", borderRadius: radius.md }, pressed && { backgroundColor: theme.surface2 }]} accessibilityRole="button" accessibilityLabel="Skip the guide">
             <Text style={{ ...font.body, fontWeight: "600", color: theme.ink2 }}>Skip</Text>
           </Pressable>
         )}

@@ -37,7 +37,7 @@ export function PalettePicker({ theme, value, onChange }: { theme: Theme; value:
                       borderWidth: 1,
                       borderColor: on ? t.lineStrong : theme.lineStrong,
                       overflow: "hidden",
-                      opacity: pressed ? 0.8 : 1,
+                      opacity: pressed ? 0.86 : 1,
                     }}
                   >
                     <MiniBoard t={t} />
@@ -49,7 +49,7 @@ export function PalettePicker({ theme, value, onChange }: { theme: Theme; value:
                   </View>
                   {on && (
                     <View style={{ position: "absolute", right: -6, top: -6, width: 20, height: 20, borderRadius: radius.pill, backgroundColor: theme.ink, alignItems: "center", justifyContent: "center" }}>
-                      <Icon name="check" color={theme.bg} size={14} />
+                      <Icon name="check" color={theme.bg} size={16} />
                     </View>
                   )}
                 </View>

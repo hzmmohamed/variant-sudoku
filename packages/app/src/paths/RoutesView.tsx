@@ -99,10 +99,15 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
             accessibilityLabel={a11y}
             style={{ position: "absolute", left: n.x - 30, top: n.y - CARD / 2, width: 60, alignItems: "center" }}
           >
-            <View style={{ width: CARD, height: CARD, alignItems: "center", justifyContent: "center" }}>
-              {n.region === OTHERS && <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink2 }}>+</Text>}
-            </View>
-            <Text style={{ ...font.caption, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
+            {({ pressed }) => (
+              <>
+                {/* the card is drawn in Skia: a press lays a faint ink wash over it */}
+                <View style={[{ width: CARD, height: CARD, alignItems: "center", justifyContent: "center", borderRadius: radius.sm }, pressed && { backgroundColor: theme.ink, opacity: 0.12 }]}>
+                  {n.region === OTHERS && <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink2 }}>+</Text>}
+                </View>
+                <Text style={{ ...font.caption, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
+              </>
+            )}
           </Pressable>
         )
       })}

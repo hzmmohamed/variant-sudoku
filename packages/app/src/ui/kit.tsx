@@ -139,7 +139,8 @@ export function Toggle({ theme, value, onChange, label }: { theme: Theme; value:
       accessibilityState={{ checked: value }}
       accessibilityLabel={label}
       hitSlop={6}
-      style={{
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.86 : 1,
         width: 52,
         height: 32,
         borderRadius: radius.pill,
@@ -148,7 +149,7 @@ export function Toggle({ theme, value, onChange, label }: { theme: Theme; value:
         backgroundColor: value ? theme.ink : theme.surface2,
         borderWidth: 1.5,
         borderColor: value ? theme.ink : theme.lineStrong,
-      }}
+      })}
     >
       <Animated.View style={[{ width: 23, height: 23, borderRadius: radius.md, backgroundColor: value ? theme.surface : theme.lineStrong }, thumb]} />
     </Pressable>
@@ -158,7 +159,7 @@ export function Toggle({ theme, value, onChange, label }: { theme: Theme; value:
 /** A label with a switch; `sub` is a footnote under the label, above the row's divider. */
 export function ToggleRow({ theme, label, sub, value, onChange }: { theme: Theme; label: string; sub?: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <Pressable onPress={() => onChange(!value)} accessible={false} style={[styles.row, { borderColor: theme.line }]}>
+    <Pressable onPress={() => onChange(!value)} accessible={false} style={({ pressed }) => [styles.row, { borderColor: theme.line }, pressed && { backgroundColor: theme.surface2 }]}>
       <View style={{ flex: 1 }}>
         <Text style={{ ...font.bodyL, fontWeight: "500", color: theme.ink }}>{label}</Text>
         {sub && <Text style={{ ...font.footnote, color: theme.ink2, marginTop: 2 }}>{sub}</Text>}

@@ -77,8 +77,8 @@ export function CallPill({ theme, compact = false, peers, call, status, inCall, 
       )}
       {/* small phones: the seat alone (the state stays in accessibilityLabel) */}
       {!peer && !compact && <Text style={{ ...font.footnote, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
-      {peer && inCall && <Icon name={call.muted ? "micOff" : "mic"} color={call.muted ? theme.danger : theme.ink} size={18} />}
-      {peer && !inCall && call.peerInCall && <Icon name="phone" color={theme.ink2} size={18} />}
+      {peer && inCall && <Icon name={call.muted ? "micOff" : "mic"} color={call.muted ? theme.danger : theme.ink} size={20} />}
+      {peer && !inCall && call.peerInCall && <Icon name="phone" color={theme.ink2} size={20} />}
     </Pressable>
   )
 }
@@ -134,7 +134,9 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
       style={{ alignItems: "center", gap: 6, flex: 1 }}
       {...(a11y ? { accessibilityRole: "button" as const, accessibilityLabel: a11y } : { accessibilityRole: "switch" as const, accessibilityState: { checked: on }, accessibilityLabel: label })}
     >
-      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.ink3, backgroundColor: theme.surface }]}>
+      {({ pressed }) => (
+      <>
+      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.ink3, backgroundColor: pressed ? theme.surface2 : theme.surface }, on && pressed && { opacity: 0.86 }]}>
         {glyph in ICONS ? (
           <Icon name={glyph as IconName} color={on ? theme.bg : theme.ink2} size={24} />
         ) : (
@@ -142,6 +144,8 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
         )}
       </View>
       <Text style={{ ...font.caption, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
+      </>
+      )}
     </Pressable>
   )
   return (
@@ -224,7 +228,7 @@ export function VideoTile({ theme, call, hidden, top }: { theme: Theme; call: Ca
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.tile, { width: W, height: H, borderColor: theme.line, backgroundColor: theme.surface2 }, style]}>
-        <Pressable style={{ flex: 1 }} onPress={() => setSelf(!self)} accessibilityLabel="Swap video">
+        <Pressable style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.86 }]} onPress={() => setSelf(!self)} accessibilityRole="button" accessibilityLabel="Swap video">
           {stream && <VideoView stream={stream} mirror={showSelf} style={{ flex: 1 }} />}
         </Pressable>
       </Animated.View>

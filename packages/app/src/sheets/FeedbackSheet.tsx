@@ -80,7 +80,7 @@ export function FeedbackSheet({ open, onClose, theme, server, context, board, qu
               key={r}
               onPress={() => void rate(r)}
               disabled={rating !== undefined}
-              style={[s.choice, on && s.choiceOn, rating !== undefined && !on && { opacity: 0.4 }]}
+              style={({ pressed }) => [s.choice, pressed && !on && { backgroundColor: theme.surface2 }, on && s.choiceOn, rating !== undefined && !on && { opacity: 0.4 }]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
             >

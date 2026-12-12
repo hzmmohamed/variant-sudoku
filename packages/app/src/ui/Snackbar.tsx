@@ -93,14 +93,14 @@ export function SnackbarSlot({ theme, compact = false, passThrough = false }: { 
             hide()
           }}
           hitSlop={compact ? 4 : 0}
-          style={({ pressed }) => [styles.action, compact && styles.actionCompact, pressed && { opacity: 0.7 }]}
+          style={({ pressed }) => [styles.action, compact && styles.actionCompact, pressed && { opacity: 0.86 }]}
           accessibilityRole="button"
         >
           <Text style={[styles.actionText, { color: theme.bg }]}>{current.action.label}</Text>
         </Pressable>
       )}
       {current.sticky && !current.action && (
-        <Pressable onPress={hide} hitSlop={compact ? 4 : 0} style={({ pressed }) => [styles.action, compact && styles.actionCompact, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel="Dismiss">
+        <Pressable onPress={hide} hitSlop={compact ? 4 : 0} style={({ pressed }) => [styles.action, compact && styles.actionCompact, pressed && { opacity: 0.86 }]} accessibilityRole="button" accessibilityLabel="Dismiss">
           <Icon name="close" color={theme.bg} size={20} />
         </Pressable>
       )}

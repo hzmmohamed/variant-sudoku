@@ -1,7 +1,7 @@
 /**
  * Mode icons (design/solve-layout, 2A): each mode is a small cell that draws
  * what the mode writes: a big digit, marks in the corners, marks across the
- * middle, a two-colour cell, a pen line. 22 px, drawn in `color` so they
+ * middle, a two-colour cell, a pen line across it. All five share the frame. 22 px, drawn in `color` so they
  * follow the tab's ink. Marks are dots, not text: nothing under 9 px.
  *
  * Contrast (WCAG 1.4.11): every shape is drawn in `color` (ink / ink2, ≥ 5.9:1
@@ -23,14 +23,6 @@ const DIAG = INNER * Math.SQRT2
 const DOT = 3.5
 
 export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; theme: Theme }) {
-  if (mode === "pen") {
-    return (
-      <Canvas style={{ width: S, height: S }} pointerEvents="none">
-        <Path path="M3.3 18.2c2.8-4.4 5-1.1 7.2-5s2.2-6.6 7.2-8.8" color={color} style="stroke" strokeWidth={1.8} strokeCap="round" />
-        <Path path="M19.2 4.4a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0z" color={color} />
-      </Canvas>
-    )
-  }
   const dot = (left: number, top: number) => (
     <View key={`${left},${top}`} style={{ position: "absolute", left, top, width: DOT, height: DOT, borderRadius: radius.pill, backgroundColor: color }} />
   )
@@ -56,6 +48,12 @@ export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; th
           </Text>
         )}
         {mode === "corner" && [dot(near, near), dot(far, near), dot(near, far)]}
+        {mode === "pen" && (
+          // a pen line across the cell, like every other icon: the cell, and what the mode writes on it
+          <Canvas style={{ position: "absolute", left: 0, top: 0, width: INNER, height: INNER }} pointerEvents="none">
+            <Path path={`M2.5 ${INNER - 2.5}C5.5 ${INNER - 7} 8 ${INNER - 4} ${INNER - 2.5} 2.5`} color={color} style="stroke" strokeWidth={BORDER} strokeCap="round" />
+          </Canvas>
+        )}
         {mode === "centre" && [dot(mid - DOT - 1, mid), dot(mid, mid), dot(mid + DOT + 1, mid)]}
       </View>
     </View>

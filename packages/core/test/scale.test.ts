@@ -2,7 +2,8 @@
 // from `radius`, text sizes are steps of the `font` ramp (spread, so the line
 // height comes along), buttons are 44, 52 or 56 tall. The board (Board.tsx,
 // Skia) sizes its marks from the cell instead and is exempt; the pad keys'
-// glyph is one named formula in Tools.tsx.
+// glyph is one named formula in Tools.tsx. Icons come in three sizes, and
+// every pressable has a role and a pressed state.
 import { assert, describe, it } from "@effect/vitest"
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
@@ -17,6 +18,28 @@ const files = (dir: string): Array<string> =>
     const p = join(dir, f)
     return statSync(p).isDirectory() ? files(p) : p.endsWith(".tsx") && !EXEMPT.has(f) ? [p] : []
   })
+
+/** Each `<Name` opening tag in a source, up to its closing `>` (braces balanced), with its line. */
+const openTags = (s: string, name: string) => {
+  const out: Array<{ line: number; tag: string; after: string }> = []
+  for (const m of s.matchAll(new RegExp(`<${name}\\b`, "g"))) {
+    let i = m.index + name.length + 1
+    for (let depth = 0; i < s.length; i++) {
+      const c = s[i]
+      if (c === "{") depth++
+      else if (c === "}") depth--
+      else if (c === ">" && depth === 0 && s[i - 1] !== "=") break
+    }
+    out.push({ line: s.slice(0, m.index).split("\n").length, tag: s.slice(m.index, i + 1), after: s.slice(i + 1, i + 60) })
+  }
+  return out
+}
+
+/** Pressables that answer a press some other way, with the reason. */
+const NO_PRESSED: Record<string, string> = {
+  "ui/Sheet.tsx": "the scrim and the handle: the sheet itself moves",
+  "hint/ExplainerSheet.tsx": "practice cells: the tap selects the cell on the board",
+}
 
 describe("scale", () => {
   const sources = files(SRC).map((p) => [p.slice(SRC.length), readFileSync(p, "utf8")] as const)
@@ -44,6 +67,22 @@ describe("scale", () => {
       return n > 0 ? [[f.split("/").pop()!, n]] : []
     }))
     assert.deepStrictEqual(found, FORMULA_SIZES)
+  })
+
+  it("icons are 16, 20 or 24", () => {
+    const found = sources.flatMap(([f, s]) => [...s.matchAll(/<Icon\b[^>]*?\ssize=\{(\d+)\}/g)].filter((m) => ![16, 20, 24].includes(Number(m[1]))).map((m) => `${f}: size={${m[1]}}`))
+    assert.deepStrictEqual(found, [], "Icon sizes: 16 (inline with text), 20 (rows, chips, pills) or 24 (keys and buttons)")
+  })
+
+  it("every pressable says what it is and answers the press", () => {
+    const tags = sources.flatMap(([f, s]) => openTags(s, "Pressable").map((t) => ({ f, ...t })))
+    assert.isAbove(tags.length, 20)
+    // `{...rest}` forwards the caller's role and pressed style (Tools' Key); `accessible={false}` is a scrim or a row whose switch speaks
+    const own = tags.filter((t) => !/\{\.\.\.rest\}/.test(t.tag) && !/accessible=\{false\}/.test(t.tag))
+    const noRole = own.filter((t) => !/accessibilityRole/.test(t.tag)).map((t) => `${t.f}:${t.line}`)
+    assert.deepStrictEqual(noRole, [], "give it an accessibilityRole")
+    const noPressed = own.filter((t) => !(t.f in NO_PRESSED) && !/pressed/.test(t.tag) && !/^\s*\{\s*\(\{ pressed \}\)/.test(t.after)).map((t) => `${t.f}:${t.line}`)
+    assert.deepStrictEqual(noPressed, [], "one pressed rule: surfaces go to surface2, ink-filled controls to 86 % opacity")
   })
 
   it("buttons are 44, 52 or 56 tall", () => {

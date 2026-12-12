@@ -766,7 +766,11 @@ export function SolveScreen(props: Props) {
             <Pressable
               ref={titleRef}
               onPress={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
-              style={{ flex: 1, minWidth: 120, minHeight: 44, justifyContent: "center" }}
+              style={({ pressed }) => [
+                // padded into its own margin, so a press can fill it without moving the title
+                { flex: 1, minWidth: 120, minHeight: 44, justifyContent: "center", marginHorizontal: -space.xs, paddingHorizontal: space.xs, borderRadius: radius.md },
+                pressed && { backgroundColor: theme.surface2 },
+              ]}
               accessibilityRole="button"
               accessibilityLabel={`${meta.title ?? "Untitled puzzle"}. Rules`}
               accessibilityState={{ expanded: rulesOpen }}
