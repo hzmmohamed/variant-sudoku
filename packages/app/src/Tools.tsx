@@ -6,6 +6,9 @@
  *   change) and the aids, one segmented control: the lens, the bulb.
  *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop);
  *   below 380 pt the lens moves to the ⋯ menu so six tabs keep that width.
+ *   Where every name fits (measured, at the font scale; see ui/tabLabels),
+ *   the tabs show their names, beside the icon or under it, and the caption
+ *   stays away.
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
@@ -28,8 +31,9 @@ import { Swatch } from "./patterns"
 import { font, radius, space, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
 import type { IconName } from "./ui/icons"
-import { ModeIcon } from "./ui/ModeIcon"
+import { MODE_ICON, ModeIcon } from "./ui/ModeIcon"
 import { dur, ease, fadeIn, fadeOut, riseIn } from "./ui/motion"
+import { type TabLabels, tabLabels } from "./ui/tabLabels"
 import type { Mode, Solve } from "./useSolve"
 
 const MODES: ReadonlyArray<readonly [Mode, string]> = [
@@ -144,13 +148,24 @@ const NAME_W = 80
  * name is ever cut off). The active one is an outlined pill that slides; on a
  * change its name shows for a moment, above the bar when the gap under the
  * board holds it, else in the active tab's place (the pill turns ink, the icon cross-fades
- * with the name in the same box, so nothing moves).
+ * with the name in the same box, so nothing moves). Where every name fits in
+ * its tab (ui/tabLabels), the tabs carry their names and there's no caption.
  */
-function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined; reduced: boolean; caption: Caption }) {
+function ModeBar({ solve, theme, height, onMode, reduced, caption: wanted }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined; reduced: boolean; caption: Caption }) {
   const s = styles(theme)
   const [w, setW] = useState(0)
   const index = MODES.findIndex(([m]) => m === solve.mode)
   const unit = (w - 8) / MODES.length
+  // Each name's box, measured off-screen in the tab's own font (so at the device's font scale).
+  const [boxes, setBoxes] = useState<ReadonlyArray<{ width: number; height: number } | undefined>>(() => MODES.map(() => undefined))
+  const measured = boxes.every((b) => b !== undefined) ? (boxes as ReadonlyArray<{ width: number; height: number }>) : undefined
+  const shown = useRef<TabLabels>("none")
+  // the content box: the bar's 4 px padding, then a space.xs clear of the pill's outline (top and bottom together)
+  const layout = w > 0 ? tabLabels({ tab: unit, height: height - 8 - space.xs, icon: MODE_ICON, gap: space.xs, inset: space.xs, labels: measured, margin: space.sm, shown: shown.current }) : "none"
+  shown.current = layout
+  const names = layout !== "none"
+  // names on the tabs already say which mode is on: no caption then
+  const caption: Caption = names ? "none" : wanted
   const x = useSharedValue(0)
   useEffect(() => {
     x.value = reduced ? index * unit : withTiming(index * unit, SLIDE)
@@ -171,6 +186,21 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: So
   }, [index])
   return (
     <View style={[s.modebar, { height }]} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={s.measure}>
+        {MODES.map(([mode, label], i) => (
+          <Text
+            key={mode}
+            style={s.modeLabel}
+            numberOfLines={1}
+            onLayout={(e) => {
+              const box = { width: Math.ceil(e.nativeEvent.layout.width), height: Math.ceil(e.nativeEvent.layout.height) }
+              setBoxes((b) => (b[i]?.width === box.width && b[i]?.height === box.height ? b : b.map((x, j) => (j === i ? box : x))))
+            }}
+          >
+            {label}
+          </Text>
+        ))}
+      </View>
       {w > 0 && <Animated.View style={[s.modeOn, { width: unit }, slide]} />}
       {MODES.map(([mode, label]) => (
         <Pressable
@@ -192,8 +222,14 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: So
               </Text>
             </Animated.View>
           ) : (
-            <Animated.View key="icon" entering={changed.current ? fadeIn(reduced, dur.fast) : undefined} exiting={fadeOut(reduced)} pointerEvents="none">
+            <Animated.View key="icon" entering={changed.current ? fadeIn(reduced, dur.fast) : undefined} exiting={fadeOut(reduced)} pointerEvents="none" style={names && (layout === "beside" ? s.modeBeside : s.modeBelow)}>
               <ModeIcon mode={mode} color={solve.mode === mode ? theme.ink : theme.ink2} theme={theme} />
+              {names && (
+                // wide enough for every name (ui/tabLabels): the name beside the icon; the tab's label already says it
+                <Text style={[s.modeLabel, { color: solve.mode === mode ? theme.ink : theme.ink2 }]} numberOfLines={1} importantForAccessibility="no" accessibilityElementsHidden>
+                  {label}
+                </Text>
+              )}
             </Animated.View>
           )}
         </Pressable>
@@ -509,6 +545,13 @@ const styles = (t: Theme) =>
     // ink2 outline: the active segment must stand out at ≥ 3:1 (WCAG 1.4.11); line on surface2 is ~1.2:1
     modeOn: { position: "absolute", left: 4, top: 4, bottom: 4, backgroundColor: t.surface, borderRadius: radius.sm, borderWidth: 1.5, borderColor: t.ink2 },
     mode: { flex: 1, alignItems: "center", justifyContent: "center" },
+    // a tab's name beside its icon, where every name fits (ink2, or ink when on: >= 4.5:1 on surface and surface2)
+    modeBeside: { flexDirection: "row", alignItems: "center", gap: space.xs },
+    modeBelow: { alignItems: "center" },
+    // the caption step, set tight (as the digit and letter in the icons) so icon and name stack inside a 52 bar
+    modeLabel: { ...font.caption, lineHeight: 14, fontWeight: "600" },
+    // the names, set off-screen to measure them (invisible, untouchable, hidden from readers)
+    measure: { position: "absolute", left: 0, top: 0, opacity: 0, alignItems: "flex-start" },
     // the new mode's name, for a moment: a small ink label over the bar (the snackbar's look)
     modeName: { position: "absolute", width: NAME_W, alignItems: "center" },
     modeNameText: { ...font.caption, fontWeight: "600", color: t.bg, backgroundColor: t.ink, borderRadius: radius.sm, overflow: "hidden", paddingHorizontal: space.sm, paddingVertical: 2 },
