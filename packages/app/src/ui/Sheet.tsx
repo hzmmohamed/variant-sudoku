@@ -35,7 +35,7 @@ import Animated, {
 } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
-import { radius, type Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
 
 export type Snap = number | "content"
 
@@ -262,6 +262,6 @@ const styles = (t: Theme, bottomInset: number) =>
     grabber: { width: 36, height: 4, borderRadius: radius.pill, backgroundColor: t.line },
     peekRow: { position: "absolute", left: 16, right: 16, top: 2, height: 40, flexDirection: "row", alignItems: "center" },
     header: { height: HEADER, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-    title: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: t.ink, flex: 1 },
+    title: { ...font.title, color: t.ink, flex: 1 },
     footer: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(0, 8 - bottomInset) },
   })

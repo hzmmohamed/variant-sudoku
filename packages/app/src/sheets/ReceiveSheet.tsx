@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Text, useWindowDimensions, View } from "react-native"
 import { Board } from "../Board"
 import type { SavedPuzzle } from "../storage/types"
-import type { Theme } from "../theme"
+import { font, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button } from "../ui/kit"
 
@@ -98,8 +98,8 @@ export function ReceiveSheet({
           ).map(([who, b]) => (
             <View key={who} style={{ width: size }} accessible accessibilityLabel={`${who}: ${b.sub}`}>
               <Board puzzle={incoming.mine.puzzle} view={b.view} pen={b.pen} theme={theme} size={size} />
-              <Text style={{ fontSize: 15, fontWeight: "600", color: theme.ink, marginTop: 6 }}>{who}</Text>
-              <Text style={{ fontSize: 13, color: theme.ink2 }}>{b.sub}</Text>
+              <Text style={{ ...font.body, fontWeight: "600", color: theme.ink, marginTop: 6 }}>{who}</Text>
+              <Text style={{ ...font.footnote, color: theme.ink2 }}>{b.sub}</Text>
             </View>
           ))}
         </View>

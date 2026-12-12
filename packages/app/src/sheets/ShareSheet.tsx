@@ -16,7 +16,7 @@ import { CARD_H, CARD_W, type CardData, ShareCard, type ShareOptions, shareMessa
 import { shareImage } from "../share/exportImage"
 import { makeShareFile, makeShareLink, type ShareLink } from "../share/links"
 import { sendFile, sendLink } from "../share/send"
-import { light, type Theme } from "../theme"
+import { font, light, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { Sheet } from "../ui/Sheet"
 import { Button, Segmented, ToggleRow } from "../ui/kit"
@@ -158,7 +158,7 @@ export function ShareSheet({
       theme={theme}
       title="Share"
       snapPoints={[0.92]}
-      headerRight={<Button theme={theme} kind="text" label="Done" onPress={onClose} height={36} />}
+      headerRight={<Button theme={theme} kind="text" label="Done" onPress={onClose} height={44} />}
       footer={
         <View style={{ gap: 8 }}>
           <Button theme={theme} label={busy === "link" ? (what === "progress" ? "Making the link…" : "Opening…") : "Send link"} onPress={sendTheLink} disabled={!data || !!busy} />
@@ -191,7 +191,7 @@ export function ShareSheet({
               {/* Always dark on light, so every camera reads it. */}
               <Qr text={qr.url} size={previewW} dark={light.ink} light={light.surface} />
             </View>
-            <Button theme={theme} kind="text" height={40} label="Back to the card" onPress={() => setQr(undefined)} />
+            <Button theme={theme} kind="text" height={44} label="Back to the card" onPress={() => setQr(undefined)} />
           </View>
         ) : (
           <View style={{ width: previewW, height: previewW * (CARD_H / CARD_W), borderWidth: 1, borderColor: theme.line }}>
@@ -203,9 +203,9 @@ export function ShareSheet({
           </View>
         )}
       </View>
-      <Text style={{ color: theme.ink2, fontSize: 13, lineHeight: 18, marginTop: 10 }}>{explain}</Text>
+      <Text style={{ ...font.footnote, color: theme.ink2, lineHeight: 18, marginTop: 10 }}>{explain}</Text>
       {note && (
-        <Text accessibilityLiveRegion="polite" style={{ color: note.error ? theme.danger : theme.ink2, fontSize: 13, marginTop: 6 }}>
+        <Text accessibilityLiveRegion="polite" style={{ ...font.footnote, color: note.error ? theme.danger : theme.ink2, marginTop: 6 }}>
           {note.text}
         </Text>
       )}
@@ -216,8 +216,8 @@ export function ShareSheet({
         style={({ pressed }) => [{ minHeight: 52, flexDirection: "row", alignItems: "center", marginTop: 8, borderBottomWidth: 1, borderColor: theme.line }, pressed && { backgroundColor: theme.surface2 }]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 17, fontWeight: "500", color: theme.ink }}>Picture options</Text>
-          <Text style={{ fontSize: 13, color: theme.ink2, marginTop: 2 }}>{pictureSummary}</Text>
+          <Text style={{ ...font.bodyL, fontWeight: "500", color: theme.ink }}>Picture options</Text>
+          <Text style={{ ...font.footnote, color: theme.ink2, marginTop: 2 }}>{pictureSummary}</Text>
         </View>
         <Icon name={pictureOpen ? "chevronUp" : "chevronDown"} color={theme.ink2} size={20} />
       </Pressable>
@@ -234,7 +234,7 @@ export function ShareSheet({
         </>
       )}
       {pictureOpen && what === "progress" && <ToggleRow theme={theme} label="Show the time" value={options.time} onChange={set("time")} />}
-      {pictureOpen && what === "puzzle" && <Text style={{ color: theme.ink2, fontSize: 13, paddingVertical: 12 }}>The picture shows the puzzle as the setter made it.</Text>}
+      {pictureOpen && what === "puzzle" && <Text style={{ ...font.footnote, color: theme.ink2, paddingVertical: 12 }}>The picture shows the puzzle as the setter made it.</Text>}
     </Sheet>
   )
 }

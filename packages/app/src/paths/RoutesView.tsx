@@ -7,7 +7,7 @@ import { foldBranches, OTHERS, type PathsMap, type PathsTree, type Puzzle, regio
 import { Canvas, Path, RoundedRect, Skia } from "@shopify/react-native-skia"
 import { useMemo } from "react"
 import { ActivityIndicator, Pressable, Text, View } from "react-native"
-import { font, space, type Theme } from "../theme"
+import { font, radius, space, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { GlyphShapes, RouteStrip } from "./RouteGlyph"
 import type { MapState } from "./routes"
@@ -78,10 +78,10 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
         {edges.filter((e) => !e.mine).map((e, i) => <Path key={`o${i}`} path={e.path} style="stroke" strokeWidth={e.w} strokeCap="round" color={theme.ink3} />)}
         {edges.filter((e) => e.mine).map((e, i) => <Path key={`m${i}`} path={e.path} style="stroke" strokeWidth={e.w} strokeCap="round" color={theme.me} />)}
         {nodes.map((n, i) => (
-          <RoundedRect key={`c${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={7} color={theme.surface} />
+          <RoundedRect key={`c${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={radius.sm} color={theme.surface} />
         ))}
         {nodes.map((n, i) => (
-          <RoundedRect key={`e${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={7} style="stroke" strokeWidth={n.mine ? 2.5 : 1} color={n.mine ? theme.me : theme.ink3} />
+          <RoundedRect key={`e${i}`} x={n.x - CARD / 2} y={n.y - CARD / 2} width={CARD} height={CARD} r={radius.sm} style="stroke" strokeWidth={n.mine ? 2.5 : 1} color={n.mine ? theme.me : theme.ink3} />
         ))}
         {nodes.filter((n) => n.region !== OTHERS).map((n, i) => (
           <GlyphShapes key={`g${i}`} puzzle={puzzle} region={n.region} seen={n.seen} mine={n.mine} size={GLYPH} theme={theme} x={n.x - GLYPH / 2} y={n.y - GLYPH / 2} />
@@ -100,7 +100,7 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
             style={{ position: "absolute", left: n.x - 30, top: n.y - CARD / 2, width: 60, alignItems: "center" }}
           >
             <View style={{ width: CARD, height: CARD, alignItems: "center", justifyContent: "center" }}>
-              {n.region === OTHERS && <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink2 }}>+</Text>}
+              {n.region === OTHERS && <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink2 }}>+</Text>}
             </View>
             <Text style={{ ...font.caption, marginTop: 3, color: n.mine ? theme.me : theme.ink2, fontWeight: n.mine ? "700" : "500" }} numberOfLines={1}>{label}</Text>
           </Pressable>
@@ -140,14 +140,14 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   const head = routeHeadline(map, route, shared, name)
   return (
     <View style={{ marginTop: 14 }}>
-      <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink }} accessibilityRole="header">{head.title}</Text>
+      <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink }} accessibilityRole="header">{head.title}</Text>
       {head.detail !== "" && <Text style={{ ...font.body, color: theme.ink2, marginTop: space.xs }}>{head.detail}</Text>}
       {!shared && (
         <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: 12 }} />
       )}
       {map.count > 0 && (
         <View style={{ marginTop: 14 }}>
-          <Text style={{ fontSize: 12, color: theme.ink2, textAlign: "center" }}>Start · {map.count} {map.count === 1 ? "solve" : "solves"}</Text>
+          <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }}>Start · {map.count} {map.count === 1 ? "solve" : "solves"}</Text>
           <RouteTree puzzle={puzzle} map={map} route={route} shared={shared} width={width} theme={theme} onJump={onJump} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 4 }}>
             {shared && <Swatch theme={theme} color={theme.me} w={4} label={together ? "your route, together" : "your route"} />}
@@ -155,12 +155,12 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
           </View>
         </View>
       )}
-      <Text style={{ fontSize: 12, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: 20, marginBottom: 8 }}>YOUR WHOLE ROUTE</Text>
+      <Text style={{ ...font.caption, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: 20, marginBottom: 8 }}>YOUR WHOLE ROUTE</Text>
       <RouteStrip puzzle={puzzle} route={route} mine size={22} theme={theme} />
-      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.ink2, marginTop: 10 }}>
+      <Text style={{ ...font.caption, lineHeight: 17, color: theme.ink2, marginTop: 10 }}>
         After a few steps every route meets the same solution.{shared ? " Tap one of your boxes to replay from there." : ""}
       </Text>
-      <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 16, textAlign: "center" }}>Routes are anonymous · box order only, no names, times or digits</Text>
+      <Text style={{ ...font.caption, color: theme.ink2, marginTop: 16, textAlign: "center" }}>Routes are anonymous · box order only, no names, times or digits</Text>
     </View>
   )
 }
@@ -169,7 +169,7 @@ function Swatch({ theme, color, w, label }: { theme: Theme; color: string; w: nu
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <View style={{ width: 20, height: w, borderRadius: w, backgroundColor: color }} />
-      <Text style={{ fontSize: 12, color: theme.ink2 }}>{label}</Text>
+      <Text style={{ ...font.caption, color: theme.ink2 }}>{label}</Text>
     </View>
   )
 }

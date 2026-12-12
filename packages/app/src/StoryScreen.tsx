@@ -17,7 +17,7 @@ import { usePaths } from "./paths/routes"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
-import { radius, type Theme } from "./theme"
+import { font, radius, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
 import { IconButton, Segmented } from "./ui/kit"
 
@@ -154,7 +154,7 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
             </Text>
           </View>
           <Pressable onPress={() => setSharing(true)} hitSlop={8} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button">
-            <Text style={{ color: theme.accent, fontWeight: "600", fontSize: 15 }}>Share</Text>
+            <Text style={{ ...font.body, color: theme.accent, fontWeight: "600" }}>Share</Text>
           </Pressable>
         </View>
 
@@ -267,7 +267,7 @@ function Legend({ theme, color, label, dot }: { theme: Theme; color: string; lab
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <View style={{ width: dot ? 8 : 14, height: dot ? 8 : 10, borderRadius: dot ? 4 : 2, backgroundColor: color, opacity: dot ? 1 : 0.35 }} />
-      <Text style={{ fontSize: 12, color: theme.ink2 }}>{label}</Text>
+      <Text style={{ ...font.caption, color: theme.ink2 }}>{label}</Text>
     </View>
   )
 }
@@ -275,10 +275,10 @@ function Legend({ theme, color, label, dot }: { theme: Theme; color: string; lab
 const styles = (t: Theme) =>
   StyleSheet.create({
     topbar: { height: 52, flexDirection: "row", alignItems: "center", gap: 8 },
-    title: { fontSize: 17, fontWeight: "700", color: t.ink },
-    sub: { fontSize: 12, color: t.ink2 },
+    title: { ...font.bodyL, fontWeight: "700", color: t.ink },
+    sub: { ...font.caption, color: t.ink2 },
     chips: { flexDirection: "row", gap: 6, marginTop: 8 },
-    chip: { fontSize: 12, color: t.ink2, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
+    chip: { ...font.caption, color: t.ink2, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
     legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 6 },
     btn: { width: 48, height: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
     play: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },

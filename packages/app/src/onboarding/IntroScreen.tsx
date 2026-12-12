@@ -12,7 +12,7 @@ import { BackHandler, Image, Platform, Pressable, ScrollView, Text, useWindowDim
 import type { ScrollViewInstance } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { radius, type Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { MiniBoard } from "./MiniBoard"
 
@@ -73,18 +73,18 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
       art: (
         <View style={{ width: Math.min(pageW - 56, 340), gap: 10 }}>
           <View style={{ height: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: theme.ink, backgroundColor: theme.surface, paddingHorizontal: 12, justifyContent: "center" }}>
-            <Text style={{ fontSize: 15, color: theme.ink }} numberOfLines={1}>⧉ sudokupad.app/…</Text>
+            <Text style={{ ...font.body, color: theme.ink }} numberOfLines={1}>⧉ sudokupad.app/…</Text>
           </View>
-          <Text style={{ fontSize: 12, color: theme.ink3, textAlign: "center" }}>or share a link to Cellmates</Text>
+          <Text style={{ ...font.caption, color: theme.ink3, textAlign: "center" }}>or share a link to Cellmates</Text>
           <View style={{ padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}>
             <View style={{ alignSelf: "center", borderRadius: radius.xs, overflow: "hidden" }}>
               <MiniBoard puzzle={demo} theme={theme} size={cardBoard} entered={placed} selection={empty.length > 30 ? [empty[30]!] : []} />
             </View>
-            <Text style={{ fontSize: 15, fontWeight: "700", color: theme.ink, marginTop: 8 }} numberOfLines={1}>{demo.meta.title ?? "A variant sudoku"}</Text>
+            <Text style={{ ...font.body, fontWeight: "700", color: theme.ink, marginTop: 8 }} numberOfLines={1}>{demo.meta.title ?? "A variant sudoku"}</Text>
             <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.line, marginTop: 6, marginBottom: 4 }}>
               <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.ink, width: `${(100 * Object.keys(placed).length) / Math.max(1, empty.length)}%` }} />
             </View>
-            <Text style={{ fontSize: 12, color: theme.ink2 }}>{Object.keys(placed).length} of {empty.length} · yesterday</Text>
+            <Text style={{ ...font.caption, color: theme.ink2 }}>{Object.keys(placed).length} of {empty.length} · yesterday</Text>
           </View>
         </View>
       ),
@@ -105,7 +105,7 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: theme.me }} />
             <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: theme.partner, marginLeft: -12, borderWidth: 2, borderColor: theme.bg }} />
-            <Text style={{ fontSize: 13, color: theme.ink2 }}>on a call</Text>
+            <Text style={{ ...font.footnote, color: theme.ink2 }}>on a call</Text>
           </View>
         </View>
       ),
@@ -136,7 +136,7 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
       <View style={{ height: 52, alignSelf: "stretch", flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 8 }}>
         {!last && (
           <Pressable onPress={onDone} style={{ minWidth: 64, height: 48, alignItems: "center", justifyContent: "center" }} accessibilityRole="button" accessibilityLabel="Skip the guide">
-            <Text style={{ fontSize: 15, fontWeight: "600", color: theme.ink2 }}>Skip</Text>
+            <Text style={{ ...font.body, fontWeight: "600", color: theme.ink2 }}>Skip</Text>
           </Pressable>
         )}
       </View>
@@ -153,10 +153,10 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
           <View key={i} style={{ width: pageW }} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? "auto" : "no-hide-descendants"}>
             <View style={{ height: artH, alignItems: "center", justifyContent: "center" }}>{c.art}</View>
             <View style={{ paddingHorizontal: 28, paddingTop: 8 }}>
-              <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: "700", color: theme.ink, letterSpacing: -0.2 }} accessibilityRole="header">
+              <Text style={{ ...font.h1, color: theme.ink, letterSpacing: -0.2 }} accessibilityRole="header">
                 {c.title}
               </Text>
-              <Text style={{ fontSize: 17, lineHeight: 24, color: theme.ink2, marginTop: 10 }}>{c.body}</Text>
+              <Text style={{ ...font.bodyL, lineHeight: 24, color: theme.ink2, marginTop: 10 }}>{c.body}</Text>
             </View>
           </View>
         ))}

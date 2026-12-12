@@ -276,7 +276,7 @@ export const inputStyle = (theme: Theme, focused = false) =>
     borderWidth: focused ? 2 : 1,
     borderColor: focused ? theme.ink : theme.lineStrong,
     paddingHorizontal: focused ? 11 : 12,
-    fontSize: 15,
+    fontSize: font.body.fontSize,
     color: theme.ink,
     backgroundColor: theme.surface,
     ...noWebOutline,

@@ -9,7 +9,7 @@ import { useMemo } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import Animated, { useReducedMotion } from "react-native-reanimated"
 import { fadeIn, fadeOut } from "../ui/motion"
-import type { Theme } from "../theme"
+import { font, type Theme } from "../theme"
 
 const fmt = (ms: number) => {
   const t = Math.floor(ms / 1000)
@@ -40,12 +40,12 @@ export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed
         <Rect x={2} y={2} width={size - 4} height={size - 4} style="stroke" strokeWidth={Math.max(2, cell * 0.06)} color={theme.line} />
       </Canvas>
       <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: 4 }]} accessibilityLabel={`Paused at ${fmt(elapsedMs)}`}>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: theme.ink }}>Paused</Text>
-        <Text style={{ fontSize: 44, lineHeight: 48, fontWeight: "700", color: theme.ink, fontVariant: ["tabular-nums"] }}>{fmt(elapsedMs)}</Text>
-        <Text style={{ fontSize: 15, color: theme.ink2 }}>
+        <Text style={{ ...font.title, color: theme.ink }}>Paused</Text>
+        <Text style={{ ...font.display, color: theme.ink, fontVariant: ["tabular-nums"] }}>{fmt(elapsedMs)}</Text>
+        <Text style={{ ...font.body, color: theme.ink2 }}>
           {placed} of {toFill} placed
         </Text>
-        {notice && <Text style={{ fontSize: 15, color: theme.ink2, marginTop: 4 }}>{notice}</Text>}
+        {notice && <Text style={{ ...font.body, color: theme.ink2, marginTop: 4 }}>{notice}</Text>}
       </View>
     </Animated.View>
   )

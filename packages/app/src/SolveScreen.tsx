@@ -605,9 +605,9 @@ export function SolveScreen(props: Props) {
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
   const rulesBody = (
     <View style={{ gap: 8 }}>
-      {meta.author && <Text style={{ fontSize: 13, color: theme.ink2 }}>by {meta.author}</Text>}
+      {meta.author && <Text style={{ ...font.footnote, color: theme.ink2 }}>by {meta.author}</Text>}
       {rulesText.split(/\n\s*\n|\n/).map((p, i) => (
-        <Text key={i} style={{ fontSize: 15, lineHeight: 22, color: theme.ink }}>
+        <Text key={i} style={{ ...font.body, lineHeight: 22, color: theme.ink }}>
           {p}
         </Text>
       ))}
@@ -816,7 +816,7 @@ export function SolveScreen(props: Props) {
           <View style={{ flex: 1, alignSelf: "stretch", justifyContent: "flex-end", paddingHorizontal: 4, paddingBottom: tablet ? 16 : insets.bottom + 8 }}>
             {tablet && (
               <ScrollView style={{ maxHeight: 260, marginBottom: 12 }} contentContainerStyle={{ paddingBottom: 8 }}>
-                <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink, marginBottom: 6 }}>Rules</Text>
+                <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink, marginBottom: 6 }}>Rules</Text>
                 {rulesBody}
               </ScrollView>
             )}
@@ -825,7 +825,7 @@ export function SolveScreen(props: Props) {
               {/* with the rules docked over the tools it rises clear of the sheet's top edge (8 above it) */}
               <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: rulesOpen && !tablet ? RULES_OVER : 8 }} pointerEvents="box-none">
                 {lensOn && !paused && (
-                  <Text style={{ textAlign: "center", fontSize: 13, color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
+                  <Text style={{ ...font.footnote, textAlign: "center", color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
                     {lensCount}
                   </Text>
                 )}
@@ -936,11 +936,11 @@ export function SolveScreen(props: Props) {
 const styles = (t: Theme) =>
   StyleSheet.create({
     topbar: { height: TOP_BAR, flexDirection: "row", alignItems: "center", gap: space.xs },
-    title: { fontSize: 17, lineHeight: 22, fontWeight: "700", color: t.ink },
+    title: { ...font.bodyL, lineHeight: 22, fontWeight: "700", color: t.ink },
     sub: { ...font.caption, color: t.ink2 },
     // Header chips: 36 visual, 44 with their hit slop.
     chip: { height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, justifyContent: "center", alignItems: "center" },
-    chipText: { fontSize: 15, fontWeight: "600", color: t.ink },
+    chipText: { ...font.body, fontWeight: "600", color: t.ink },
     timer: { flexDirection: "row", gap: 6, paddingHorizontal: 10, minWidth: 44 },
-    timerText: { fontSize: 15, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
+    timerText: { ...font.body, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })

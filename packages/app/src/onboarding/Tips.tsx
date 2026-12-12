@@ -10,7 +10,7 @@ import { useEffect, useState } from "react"
 import { BackHandler, Platform, Pressable, Text, useWindowDimensions, View } from "react-native"
 import Animated, { useReducedMotion } from "react-native-reanimated"
 import { fadeIn, fadeOut } from "../ui/motion"
-import { alpha, radius, type Theme } from "../theme"
+import { font, alpha, radius, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 
 export interface Rect {
@@ -68,16 +68,16 @@ export function Tips({ theme, tips, onDone }: { theme: Theme; tips: ReadonlyArra
         style={{ position: "absolute", left: 16, right: 16, top: cardTop, maxWidth: 480, alignSelf: "center", backgroundColor: theme.surface, borderRadius: radius.md, padding: 16, borderWidth: 1, borderColor: theme.line }}
         accessibilityLiveRegion="polite"
       >
-        <Text style={{ fontSize: 12, color: theme.ink3 }}>
+        <Text style={{ ...font.caption, color: theme.ink3 }}>
           {i + 1} of {shown.length}
         </Text>
-        <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink, marginTop: 2 }} accessibilityRole="header">
+        <Text style={{ ...font.bodyL, fontWeight: "700", color: theme.ink, marginTop: 2 }} accessibilityRole="header">
           {tip.title}
         </Text>
-        <Text style={{ fontSize: 15, lineHeight: 21, color: theme.ink2, marginTop: 4 }}>{tip.body}</Text>
+        <Text style={{ ...font.body, lineHeight: 21, color: theme.ink2, marginTop: 4 }}>{tip.body}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
-          <Button theme={theme} kind="text" label="Skip tips" height={40} onPress={onDone} style={{ paddingHorizontal: 0 }} />
-          <Button theme={theme} label={i + 1 < shown.length ? "Next" : "Got it"} height={40} onPress={next} />
+          <Button theme={theme} kind="text" label="Skip tips" height={44} onPress={onDone} style={{ paddingHorizontal: 0 }} />
+          <Button theme={theme} label={i + 1 < shown.length ? "Next" : "Got it"} height={44} onPress={next} />
         </View>
       </Animated.View>
     </View>

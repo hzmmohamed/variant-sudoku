@@ -11,7 +11,7 @@
  */
 import { Canvas, Path } from "@shopify/react-native-skia"
 import { Text, View } from "react-native"
-import { radius, type Theme } from "../theme"
+import { font, radius, type Theme } from "../theme"
 import type { Mode } from "../useSolve"
 
 const S = 22
@@ -51,7 +51,7 @@ export function ModeIcon({ mode, color, theme }: { mode: Mode; color: string; th
           </>
         )}
         {mode === "digit" && (
-          <Text style={{ fontSize: 12, lineHeight: 14, fontWeight: "700", color }} maxFontSizeMultiplier={1}>
+          <Text style={{ ...font.caption, lineHeight: 14, fontWeight: "700", color }} maxFontSizeMultiplier={1}>
             5
           </Text>
         )}

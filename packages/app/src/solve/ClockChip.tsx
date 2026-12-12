@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { Pressable, StyleSheet, Text } from "react-native"
-import { radius, space, type Theme } from "../theme"
+import { font, radius, space, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { formatClock } from "./PauseCover"
 
@@ -114,5 +114,5 @@ const styles = (t: Theme) =>
     pill: { height: 36, minWidth: 44, flexDirection: "row", gap: 6, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
     // Plain text, but a full 44 px target.
     quiet: { minWidth: 44, height: 44, paddingHorizontal: space.xs, alignItems: "center", justifyContent: "center" },
-    text: { fontSize: 15, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
+    text: { ...font.body, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })

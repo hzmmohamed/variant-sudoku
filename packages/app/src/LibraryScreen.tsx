@@ -24,7 +24,7 @@ import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { formatClock } from "./solve/PauseCover"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
-import { radius, type Theme } from "./theme"
+import { font, radius, type Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
 import { Button, IconButton, noWebOutline, SectionLabel } from "./ui/kit"
@@ -165,7 +165,7 @@ export function LibraryScreen(props: Props) {
           />
           {canPaste && !link && (
             <Pressable onPress={() => void paste()} hitSlop={8} accessibilityRole="button">
-              <Text style={{ color: theme.accent, fontWeight: "600", fontSize: 15 }}>Paste</Text>
+              <Text style={{ ...font.body, color: theme.accent, fontWeight: "600" }}>Paste</Text>
             </Pressable>
           )}
         </View>
@@ -185,7 +185,7 @@ export function LibraryScreen(props: Props) {
             </View>
             <Button
               theme={theme}
-              height={40}
+              height={44}
               label={preview.existing ? "Continue" : "Open"}
               onPress={() => {
                 if (preview.existing) onOpenSaved(preview.existing)
@@ -270,7 +270,7 @@ function Together({ theme }: { theme: Theme }) {
   return (
     <View style={[s.badgeTogether, { flexDirection: "row", alignItems: "center", gap: 4 }]}>
       <View style={s.badgeDot} />
-      <Text style={{ fontSize: 12, fontWeight: "600", color: theme.ink2 }}>together</Text>
+      <Text style={{ ...font.caption, fontWeight: "600", color: theme.ink2 }}>together</Text>
     </View>
   )
 }
@@ -321,7 +321,7 @@ function ContinueCard(
         <BoardThumb ref={spot.ref} onLayout={spot.onLayout} hidden={spot.hidden} puzzle={puzzle} events={saved?.events ?? []} theme={theme} size={size} selection={saved?.lastSelection ?? []} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
-        <Text style={[s.rowTitle, { fontSize: 17, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}{saved?.label ? ` · ${saved.label}` : ""}</Text>
+        <Text style={[s.rowTitle, { ...font.bodyL, flex: 1 }]} numberOfLines={1}>{puzzle.meta.title ?? "Untitled puzzle"}{saved?.label ? ` · ${saved.label}` : ""}</Text>
         {saved?.invite && <Together theme={theme} />}
       </View>
       {puzzle.meta.author && <Text style={[s.rowSub, { marginTop: 2 }]}>{puzzle.meta.author}</Text>}
@@ -352,7 +352,7 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
       {saved.invite && !saved.solved && <Together theme={theme} />}
       {onStory && (
         <Pressable onPress={onStory} hitSlop={10} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button" accessibilityLabel={`Story of ${meta.title ?? "this solve"}`}>
-          <Text style={{ fontSize: 13, fontWeight: "600", color: theme.accent }}>Story</Text>
+          <Text style={{ ...font.footnote, fontWeight: "600", color: theme.accent }}>Story</Text>
         </Pressable>
       )}
     </Pressable>
@@ -361,15 +361,15 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
 
 const styles = (t: Theme) =>
   StyleSheet.create({
-    h1: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: t.ink },
+    h1: { ...font.h1, color: t.ink },
     inputWrap: { height: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
     // The ring is drawn on the wrapper, so the field itself has no outline (web).
-    input: { flex: 1, fontSize: 15, color: t.ink, height: 44, paddingLeft: 0, ...noWebOutline },
-    hint: { fontSize: 12, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
+    input: { flex: 1, fontSize: font.body.fontSize, color: t.ink, height: 44, paddingLeft: 0, ...noWebOutline },
+    hint: { ...font.caption, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
     card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line },
-    rowTitle: { fontSize: 15, fontWeight: "700", color: t.ink },
-    rowSub: { fontSize: 12, color: t.ink2 },
+    rowTitle: { ...font.body, fontWeight: "700", color: t.ink },
+    rowSub: { ...font.caption, color: t.ink2 },
     // ink2 text (5.9:1 on surface2) with a partner-coloured dot: partner text on surface2 is only 3.7:1 in light.
     badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: "hidden" },
     badgeDot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: t.partner },

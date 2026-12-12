@@ -17,7 +17,7 @@ import Animated, { cancelAnimation, interpolateColor, useAnimatedStyle, useReduc
 import { VideoView } from "../call/rtc"
 import type { Call } from "../call/useCall"
 import type { RoomStatus } from "../room/useRoom"
-import { mix, radius, type Theme } from "../theme"
+import { font, mix, radius, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { ICONS, type IconName } from "../ui/icons"
 import { Sheet } from "../ui/Sheet"
@@ -67,7 +67,7 @@ export function CallPill({ theme, compact = false, peers, call, status, inCall, 
     >
       {peer ? (
         <View style={[styles.avatar, { backgroundColor: theme.partner, opacity: absent ? 0.45 : 1 }]}>
-          <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 13 }} maxFontSizeMultiplier={1.3}>
+          <Text style={{ ...font.footnote, color: theme.surface, fontWeight: "700" }} maxFontSizeMultiplier={1.3}>
             {(peer.name || "?").slice(0, 1).toUpperCase()}
           </Text>
         </View>
@@ -76,7 +76,7 @@ export function CallPill({ theme, compact = false, peers, call, status, inCall, 
         <WaitingSeat theme={theme} />
       )}
       {/* small phones: the seat alone (the state stays in accessibilityLabel) */}
-      {!peer && !compact && <Text style={{ fontSize: 13, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
+      {!peer && !compact && <Text style={{ ...font.footnote, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
       {peer && inCall && <Icon name={call.muted ? "micOff" : "mic"} color={call.muted ? theme.danger : theme.ink} size={18} />}
       {peer && !inCall && call.peerInCall && <Icon name="phone" color={theme.ink2} size={18} />}
     </Pressable>
@@ -141,12 +141,12 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
           <Text style={{ fontSize: GLYPH, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
         )}
       </View>
-      <Text style={{ fontSize: 12, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
+      <Text style={{ ...font.caption, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
     </Pressable>
   )
   return (
     <Sheet open={open} onClose={onClose} theme={theme} title={title}>
-      <Text style={{ fontSize: 15, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
+      <Text style={{ ...font.body, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
       {inCall ? (
         <View style={{ flexDirection: "row", marginBottom: 12 }}>
           {toggle(call.muted ? "Muted" : "Mic on", call.muted ? "micOff" : "mic", !call.muted, call.toggleMute)}
@@ -174,7 +174,7 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
       {/* a section break before the destructive row */}
       <View style={{ marginTop: 32 }}>
         <Row theme={theme} label="Leave the room" danger confirm="Tap again to leave" onPress={onLeave} />
-        <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
+        <Text style={{ ...font.caption, color: theme.ink2, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
       </View>
     </Sheet>
   )
