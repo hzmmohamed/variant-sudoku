@@ -110,7 +110,7 @@ function RouteTree({ puzzle, map, route, shared, width, theme, onJump }: {
   )
 }
 
-export function RoutesView({ puzzle, theme, width, state, route, shared, together, adding, onAdd, onJump, onRetry }: {
+export function RoutesView({ puzzle, theme, width, state, route, shared, together, adding, canAdd, onAdd, onJump, onRetry }: {
   puzzle: Puzzle
   theme: Theme
   width: number
@@ -119,6 +119,8 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   shared: boolean
   together: boolean
   adding: boolean
+  /** The solve may add its route: the same no-clashes gate as the Solved panel. */
+  canAdd: boolean
   onAdd: () => void
   onJump: (region: number) => void
   onRetry: () => void
@@ -138,13 +140,18 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
   }
   const { map } = state
   const head = routeHeadline(map, route, shared, name)
+  // an unclean solve isn't asked to add itself
+  const detail = shared || canAdd ? head.detail : head.detail.replace(/\s*Add yours[^.]*\./, "").trim()
   return (
     <View style={{ marginTop: space.lg }}>
       <Text style={{ ...font.title, color: theme.ink }} accessibilityRole="header">{head.title}</Text>
-      {head.detail !== "" && <Text style={{ ...font.body, color: theme.ink2, marginTop: space.xs }}>{head.detail}</Text>}
-      {!shared && (
-        <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: space.md }} />
-      )}
+      {detail !== "" && <Text style={{ ...font.body, color: theme.ink2, marginTop: space.xs }}>{detail}</Text>}
+      {!shared &&
+        (canAdd ? (
+          <Button theme={theme} label={adding ? "Adding…" : "Add your route"} onPress={onAdd} disabled={adding} style={{ marginTop: space.md }} />
+        ) : (
+          <Text style={{ ...font.footnote, color: theme.ink2, marginTop: space.md }}>Routes come from clean solves. This board has a clash, so it isn't added.</Text>
+        ))}
       {map.count > 0 && (
         <View style={{ marginTop: 14 }}>
           <Text style={{ ...font.caption, color: theme.ink2, textAlign: "center" }}>Start · {map.count} {map.count === 1 ? "solve" : "solves"}</Text>

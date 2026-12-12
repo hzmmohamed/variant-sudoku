@@ -5,7 +5,7 @@
  * itself or on the slider, or play from start to end. A second tab, Routes,
  * maps how everyone played the puzzle (design/solve-paths, 1A in 2A).
  */
-import { compareStamps, regionDoneAt, SolveState, solveArc, stampTime } from "@variant-sudoku/core"
+import { checkMistakes, compareStamps, regionDoneAt, SolveState, solveArc, stampTime } from "@variant-sudoku/core"
 import { Canvas, Circle, Path, Rect, Skia } from "@shopify/react-native-skia"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { BackHandler, type GestureResponderEvent, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
@@ -48,6 +48,12 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
   const names = saved.partnerNames ?? {}
   const paths = usePaths(saved, server ?? "", me, tab === "routes")
   const doneAt = useMemo(() => regionDoneAt(saved.puzzle, events), [saved.puzzle, events])
+  // the Solved panel's gate: a route comes only from a board with no clashes
+  const clean = useMemo(() => {
+    const st = new SolveState(saved.puzzle)
+    for (const e of events) st.apply(e)
+    return checkMistakes(saved.puzzle, st.view()).length === 0
+  }, [saved.puzzle, events])
   const addRoute = async () => {
     if (!(await paths.add())) return
     const next = { ...saved, routeShared: true }
@@ -173,6 +179,7 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
             shared={!!saved.routeShared}
             together={!!partner}
             adding={paths.adding}
+            canAdd={clean}
             onAdd={() => void addRoute()}
             onRetry={paths.reload}
             onJump={(region) => {
