@@ -693,7 +693,7 @@ export function SolveScreen(props: Props) {
         modeH={modeH}
         haptics={settings.haptics}
         patterns={settings.colourPatterns ?? false}
-        lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
+        {...(compact ? {} : { lens: { on: lensOn, onToggle: () => onPairs(!settings.pairs) } })}
         bulb={{
           on: hint.panel && !solved,
           // a partner's unseen ask (partner dot), or a hint parked by a mode change or "I'll do it": its outline
@@ -745,6 +745,8 @@ export function SolveScreen(props: Props) {
         ]
       : [
           { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
+          // small phones: the lens leaves the tool row (six mode tabs keep >= 44 pt to the touch) and lives here
+          { label: "Highlight pairs and triples", toggle: lensOn, onPress: () => onPairs(!settings.pairs), hidden: !compact },
           { label: "Show the clock", toggle: settings.showClock, onPress: () => onShowClock(!settings.showClock) },
         ]),
     { label: "Open the original puzzle", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },

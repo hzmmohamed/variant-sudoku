@@ -4,7 +4,8 @@
  * - One row: the mode bar (six equal icon tabs; the active one an outlined
  *   pill that slides, 180 ms; its name shows above the bar for a moment on
  *   change) and the aids, one segmented control: the lens, the bulb.
- *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop).
+ *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop);
+ *   below 380 pt the lens moves to the ⋯ menu so six tabs keep that width.
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
@@ -63,7 +64,7 @@ interface ToolsProps {
   readonly patterns?: boolean
   /**
    * The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs,
-   * not a mode.
+   * not a mode. Left out on small phones: it lives in the ⋯ menu there.
    */
   readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
   /**
