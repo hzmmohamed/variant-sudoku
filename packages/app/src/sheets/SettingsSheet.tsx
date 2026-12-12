@@ -68,14 +68,22 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
         <PalettePicker theme={theme} value={settings.palette ?? DEFAULT_PALETTE} onChange={(id) => onSave({ palette: id })} />
       </View>
 
-      <View style={{ marginTop: space.lg }}>
+      <View style={{ marginTop: space.xl }}>
+        <FieldLabel theme={theme}>Solving</FieldLabel>
         <ToggleRow theme={theme} label="Show the clock" value={settings.showClock} onChange={(v) => onSave({ showClock: v })} />
         <ToggleRow theme={theme} label="Pause after 5 quiet minutes" value={settings.idlePause} onChange={(v) => onSave({ idlePause: v })} />
-        <ToggleRow theme={theme} label="Offer a share card after a screenshot" value={settings.screenshotNudge} onChange={(v) => onSave({ screenshotNudge: v })} />
         <ToggleRow theme={theme} label="Vibrate on input" value={settings.haptics} onChange={(v) => onSave({ haptics: v })} />
         <ToggleRow theme={theme} label="Glow the hint bulb when I seem stuck" value={settings.stuckGlow ?? true} onChange={(v) => onSave({ stuckGlow: v })} />
         <ToggleRow theme={theme} label="Patterns on colours" value={settings.colourPatterns ?? false} onChange={(v) => onSave({ colourPatterns: v })} />
+      </View>
+
+      <View style={{ marginTop: space.xl }}>
+        <FieldLabel theme={theme}>Sharing</FieldLabel>
+        <ToggleRow theme={theme} label="Offer a share card after a screenshot" value={settings.screenshotNudge} onChange={(v) => onSave({ screenshotNudge: v })} />
         <ToggleRow theme={theme} label="Add my routes to puzzle maps" value={settings.shareRoutes ?? false} onChange={(v) => onSave({ shareRoutes: v })} />
+      </View>
+
+      <View style={{ marginTop: space.xl }}>
         {onReplayGuide && <LinkRow theme={theme} label="Show the guide again" onPress={onReplayGuide} />}
         <LinkRow theme={theme} label="Advanced" onPress={() => setAdvanced(!advanced)} expanded={advanced} />
       </View>

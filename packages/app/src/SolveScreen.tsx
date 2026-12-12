@@ -606,7 +606,7 @@ export function SolveScreen(props: Props) {
   // won't fit (small phones) it lies over the mode bar, letting touches through.
   const gapUnderBoard = tablet ? Number.POSITIVE_INFINITY : free + COL_GAP - boardTop
   const slotPad = rulesOpen && !tablet ? RULES_OVER - 4 : 8
-  const toastRoom = gapUnderBoard - slotPad - 2
+  const toastRoom = gapUnderBoard - slotPad - space.sm // never closer than space.sm to the board's frame
   const toastFit: "full" | "compact" | "over" = toastRoom >= 44 ? "full" : toastRoom >= 36 ? "compact" : "over"
   // A new mode's name: above the bar only when the gap under the board holds it (and the lens line
   // isn't there); otherwise inside the active tab. Never while a sheet covers the tools.

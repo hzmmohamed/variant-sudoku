@@ -17,7 +17,7 @@ import Animated, { cancelAnimation, interpolateColor, useAnimatedStyle, useReduc
 import { VideoView } from "../call/rtc"
 import type { Call } from "../call/useCall"
 import type { RoomStatus } from "../room/useRoom"
-import { font, mix, radius, type Theme } from "../theme"
+import { font, mix, radius, space, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { ICONS, type IconName } from "../ui/icons"
 import { Sheet } from "../ui/Sheet"
@@ -176,9 +176,8 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
       {inCall && <Button theme={theme} kind="secondary" label="Leave the call" onPress={() => (setRoutesOpen(false), onLeaveCall())} style={{ marginBottom: 12 }} accessibilityLabel="Leave the call; you stay on the board" />}
       <Row theme={theme} label="Invite link" onPress={onInvite} right={<Icon name="chevronRight" color={theme.ink2} size={20} />} />
       {/* a section break before the destructive row */}
-      <View style={{ marginTop: 32 }}>
-        <Row theme={theme} label="Leave the room" danger confirm="Tap again to leave" onPress={onLeave} />
-        <Text style={{ ...font.caption, color: theme.ink2, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
+      <View style={{ marginTop: space.xxl }}>
+        <Row theme={theme} label="Leave the room" sub="The puzzle and everything on it stay in your library." danger confirm="Tap again to leave" onPress={onLeave} />
       </View>
     </Sheet>
   )
