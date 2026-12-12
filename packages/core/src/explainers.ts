@@ -10,13 +10,27 @@
  *
  * Examples are synthetic: invented for this file, never a real puzzle's grid.
  */
-import type { Example } from "./practice"
+import { houses } from "./hints"
+import { type Example, examplePuzzle } from "./practice"
 import type { CellIndex } from "./puzzle"
 import type { TechniqueId } from "./techniques"
 
 export interface ExplainerExample extends Example {
   /** The technique's construct, in window cells: ringed on Play's first step. */
   readonly construct: ReadonlyArray<CellIndex>
+  /** Houses of the construct's first cell that Play's first step tints, when its copy points at them. */
+  readonly look?: ReadonlyArray<"row" | "column" | "box">
+}
+
+/** The cells Play's first step tints: the `look` houses of the construct's first cell, less that cell. */
+export const exampleLook = (example: ExplainerExample): Array<CellIndex> => {
+  const cell = example.construct[0]
+  if (!example.look || cell === undefined) return []
+  const kinds = new Set<string>(example.look.map((k) => (k === "box" ? "region" : k)))
+  const out = new Set<CellIndex>()
+  for (const u of houses(examplePuzzle(example).puzzle)) if (kinds.has(u.kind) && u.cells.includes(cell)) for (const c of u.cells) out.add(c)
+  out.delete(cell)
+  return [...out].sort((a, b) => a - b)
 }
 
 export interface Explainer {
@@ -52,7 +66,7 @@ export const EXPLAINERS: Readonly<Record<TechniqueId, Explainer>> = {
   "full-house": {
     title: "Full house",
     body: "A row, column or box with only one empty cell left. Eight digits are there already, so the cell takes the one that’s missing.",
-    example: { rows: ["1 2 3", "4 . 6", "7 8 9"], construct: [4] },
+    example: { rows: ["1 2 3", "4 . 6", "7 8 9"], construct: [4], look: ["box"] },
     steps: ["This box has one empty cell.", "Only 5 is missing, so the 5 goes there."],
     tryOne: {
       rows: ["1 . 3 4 5 . 7 8 9", "4 5 6 7 8 9 1 . 3", "7 . 9 . 2 3 4 5 6"],
@@ -64,7 +78,7 @@ export const EXPLAINERS: Readonly<Record<TechniqueId, Explainer>> = {
   "hidden-single": {
     title: "Hidden single",
     body: "A digit with only one place left in a box, row or column. Every group needs each digit once, so it goes there, whatever else that cell could hold.",
-    example: { rows: ["[35] 1 [356]", "2 [35] 4", "8 7 9"], construct: [2] },
+    example: { rows: ["[35] 1 [356]", "2 [35] 4", "8 7 9"], construct: [2], look: ["box"] },
     steps: ["Where can the 6 go in this box?", "Only one cell has it: the 6 goes there."],
     tryOne: {
       rows: ["[25] 7 [258] 9 [25] 1 3 6 4"],
@@ -76,7 +90,7 @@ export const EXPLAINERS: Readonly<Record<TechniqueId, Explainer>> = {
   "naked-single": {
     title: "Naked single",
     body: "A cell whose row, column and box already hold eight different digits. Only one digit is left for it.",
-    example: { rows: [". . . 2 3 . 4 5 9", "1 . . . . . . . .", "6 . . . . . . . .", "7 . . . . . . . ."], construct: [0] },
+    example: { rows: [". . . 2 3 . 4 5 9", "1 . . . . . . . .", "6 . . . . . . . .", "7 . . . . . . . ."], construct: [0], look: ["row", "column", "box"] },
     steps: ["Look at this cell’s row, column and box.", "They hold every digit but 8, so it’s an 8."],
     tryOne: {
       rows: ["5 . 1 . . 7 . 2 .", ". . . 3 8 . . . .", ". . . . . 9 . . .", ". . . . 4 . . . ."],

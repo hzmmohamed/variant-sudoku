@@ -104,6 +104,8 @@ export interface BoardHint {
   readonly construct?: ReadonlyArray<CellIndex>
   /** Marks struck out in grey ("Show me"): view only. */
   readonly struck?: ReadonlyArray<{ readonly cell: CellIndex; readonly digit: string }>
+  /** Cells tinted faintly in the hint colour: the houses a step asks you to look at. */
+  readonly shade?: ReadonlyArray<CellIndex>
 }
 
 const PAD = 2 // room for the outer thick line
@@ -347,6 +349,10 @@ export function BoardLayers(props: BoardLayersProps) {
             {patterns && <Pattern k={k} x={x + j * w} y={y} w={w} h={cell} theme={theme} stroke={Math.max(1, cell * 0.03)} />}
           </Group>
         ))
+      })}
+      {props.hint?.shade?.map((i) => {
+        const { x, y } = at(i)
+        return <Rect key={`sh${i}`} x={x} y={y} width={cell} height={cell} color={theme.hint} opacity={FIXED_RENDER.shadeAlpha} />
       })}
       {selection.map((i) => {
         const { x, y } = at(i)

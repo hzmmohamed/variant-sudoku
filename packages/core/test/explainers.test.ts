@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { EXPLAINERS, exampleAnswer, examplePuzzle, judgeTap, parseExample, practiceKind, techniques } from "../src"
+import { EXPLAINERS, exampleAnswer, exampleLook, examplePuzzle, judgeTap, parseExample, practiceKind, techniques } from "../src"
 
 const fmt = (a: ReturnType<typeof exampleAnswer>) =>
   a ? [...a.eliminations.map((e) => `-${e.cell}:${e.digit}`), ...a.placements.map((p) => `=${p.cell}:${p.digit}`)].join(" ") : "none"
@@ -47,6 +47,12 @@ describe("explainers", () => {
       })
     })
   }
+
+  it("Play's first step tints the houses its copy names", () => {
+    assert.deepStrictEqual(exampleLook(EXPLAINERS["naked-single"].example), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 27])
+    assert.deepStrictEqual(exampleLook(EXPLAINERS["full-house"].example), [0, 1, 2, 3, 5, 6, 7, 8])
+    assert.deepStrictEqual(exampleLook(EXPLAINERS.pointing.example), [])
+  })
 
   // The steps' copy names these digits; a change to an example shows up here.
   it("answers match what the copy says", () => {

@@ -12,6 +12,7 @@ import {
   type Example,
   type ExampleAnswer,
   exampleAnswer,
+  exampleLook,
   examplePuzzle,
   type Explainer,
   explainerFor,
@@ -30,6 +31,25 @@ import { Sheet } from "../ui/Sheet"
 import { VideoLink } from "./VideoLink"
 
 const MAX_CELL = 52
+
+/**
+ * One status line under the board, in both modes: instructions in ink2,
+ * right / wrong in ink 600; always two lines tall, so the sheet never
+ * changes height as it talks.
+ */
+function Status({ theme, text, tone }: { theme: Theme; text: string; tone: "say" | "verdict" }) {
+  return (
+    <Text
+      style={{ ...font.body, color: tone === "verdict" ? theme.ink : theme.ink2, fontWeight: tone === "verdict" ? "600" : undefined, textAlign: "center", minHeight: 2 * font.body.lineHeight }}
+      accessibilityLiveRegion="polite"
+    >
+      {text}
+    </Text>
+  )
+}
+
+/** The copy above the board: one style in both modes, two lines held so the board doesn't move. */
+const lead = (theme: Theme) => ({ ...font.body, color: theme.ink2, minHeight: 2 * font.body.lineHeight }) as const
 
 export function ExplainerSheet({ technique, onClose, theme }: { technique: string | undefined; onClose: () => void; theme: Theme }) {
   const [shown, setShown] = useState(technique)
@@ -50,29 +70,32 @@ function Worked({ ex, technique, theme, onTry }: { ex: Explainer; technique: Tec
   const [step, setStep] = useState(0)
   useEffect(() => setStep(0), [ex])
   const answer = useMemo(() => exampleAnswer(ex.example, technique, ex.example.construct), [ex, technique])
+  const look = useMemo(() => exampleLook(ex.example), [ex])
   const hint: BoardHint = {
     spots: [],
     construct: step >= 1 ? ex.example.construct : [],
     struck: step >= 2 ? (answer?.eliminations ?? []) : [],
+    // step 1 draws what its copy points at ("look at this cell's row, column and box")
+    shade: step === 1 ? look : [],
   }
   const placed = step >= 2 ? answer?.placements : undefined
+  // the primary action follows the flow: Play / Next while there's more to see, then Try one
+  const seen = step === 2
   return (
     <View style={{ gap: space.md, paddingBottom: space.sm }}>
-      <Text style={{ ...font.body, color: theme.ink2 }}>{ex.body}</Text>
+      <Text style={lead(theme)}>{ex.body}</Text>
       <MiniBoard example={ex.example} hint={hint} placed={placed} theme={theme} />
-      <Text style={{ ...font.footnote, color: theme.ink2, textAlign: "center", minHeight: font.footnote.lineHeight }} accessibilityLiveRegion="polite">
-        {step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]}
-      </Text>
+      <Status theme={theme} tone="say" text={step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]!} />
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button
           theme={theme}
-          kind="secondary"
+          kind={seen ? "secondary" : "primary"}
           style={{ flex: 1 }}
           label={step === 0 ? "Play" : step === 1 ? "Next" : "Play again"}
           accessibilityLabel={step === 0 ? "Play" : step === 1 ? "Next step" : "Play again"}
           onPress={() => setStep((n) => (n + 1) % 3)}
         />
-        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="Try one" onPress={onTry} />
+        <Button theme={theme} kind={seen ? "primary" : "secondary"} style={{ flex: 1 }} label="Try one" onPress={onTry} />
       </View>
       <VideoLink technique={technique} theme={theme} />
     </View>
@@ -88,11 +111,14 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
   const cols = useMemo(() => examplePuzzle(t).puzzle.cols, [t])
   const [found, setFound] = useState<Array<PracticeTap>>([])
   const [selected, setSelected] = useState<CellIndex | undefined>()
-  const [said, setSaid] = useState<string>(t.prompt)
+  // nothing under the board until the first tap: the prompt above already says what to tap
+  const [said, setSaid] = useState<{ text: string; tone: "say" | "verdict" }>({ text: "", tone: "say" })
+  const say = (text: string) => setSaid({ text, tone: "say" })
+  const verdict = (text: string) => setSaid({ text, tone: "verdict" })
   const reset = () => {
     setFound([])
     setSelected(undefined)
-    setSaid(t.prompt)
+    say("")
   }
   useEffect(reset, [t])
   if (!answer) return null
@@ -103,29 +129,30 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
   const tap = (cell: CellIndex, digit?: string) => {
     if (done) return
     const c = view[cell]!
+    // every tap marks its cell, so what's said under the board points at something you can see
+    if (digit === undefined) setSelected(cell)
     if (kind === "strike" && digit === undefined) {
-      setSelected(cell)
-      setSaid(c.value !== null ? "That one’s already filled: no marks there." : c.centre.length === 0 ? "No marks in that cell to cross out." : `Marks in ${cellName(cell, cols)}: tap one to cross it out.`)
+      say(c.value !== null ? "That one’s already filled: no marks there." : c.centre.length === 0 ? "No marks in that cell to cross out." : `Marks in ${cellName(cell, cols)}: tap one to cross it out.`)
       return
     }
     if (kind === "place" && c.value !== null) {
-      setSaid("That one’s already filled.")
+      say("That one’s already filled.")
       return
     }
     const v = judgeTap(answer, found, digit === undefined ? { cell } : { cell, digit })
     if (v._tag === "Again") {
-      setSaid("You’ve already got that one.")
+      say("You’ve already got that one.")
       return
     }
     if (v._tag === "Wrong") {
-      setSaid(t.nudge)
+      verdict(t.nudge)
       return
     }
     setFound((f) => [...f, v.tap])
     if (kind === "place") {
-      setSaid(`Right: it’s a ${answer.placements.find((p) => p.cell === cell)?.digit ?? ""}. Nicely spotted.`)
+      verdict(`Right: it’s a ${answer.placements.find((p) => p.cell === cell)?.digit ?? ""}. Nicely spotted.`)
     } else {
-      setSaid(v.left === 0 ? `Right: the ${digit} goes. That’s all of them, nicely spotted.` : `Right: the ${digit} goes. ${v.left} more to find.`)
+      verdict(v.left === 0 ? `Right: the ${digit} goes. That’s all of them, nicely spotted.` : `Right: the ${digit} goes. ${v.left} more to find.`)
     }
   }
 
@@ -136,14 +163,9 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
 
   return (
     <View style={{ gap: space.md, paddingBottom: space.sm }}>
-      <Text style={{ ...font.body, color: theme.ink }}>{t.prompt}</Text>
+      <Text style={lead(theme)}>{t.prompt}</Text>
       <MiniBoard example={t} hint={hint} placed={placed} theme={theme} selection={selected === undefined ? [] : [selected]} onTap={(cell) => tap(cell)} describe={(cell, c) => describeCell(cell, c, cols, struck)} />
-      <Text
-        style={{ ...font.body, color: theme.ink, textAlign: "center", minHeight: 2 * font.body.lineHeight, fontWeight: said === t.prompt ? undefined : "600" }}
-        accessibilityLiveRegion="polite"
-      >
-        {said === t.prompt ? (kind === "place" ? "Tap a cell." : "Tap a cell to see its marks.") : said}
-      </Text>
+      <Status theme={theme} tone={said.tone} text={said.text} />
       {kind === "strike" && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, justifyContent: "center", minHeight: 44 }}>
           {chips.map((d) => {

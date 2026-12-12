@@ -167,6 +167,8 @@ export interface BoardRender {
   /** Opacity of the selection tint. */
   readonly selectAlpha: number
   readonly sameDigitAlpha: number
+  /** Opacity of a hint's house tint (the explainer's "look at this row, column and box"). */
+  readonly shadeAlpha: number
   /** Opacity of pen strokes. */
   readonly penAlpha: number
   /** Digits and marks get a surface-coloured halo. */
@@ -183,6 +185,7 @@ export interface BoardRender {
 export const FIXED_RENDER: BoardRender = {
   selectAlpha: 0.45,
   sameDigitAlpha: 0.35,
+  shadeAlpha: 0.12,
   penAlpha: 1,
   halo: true,
   casing: true,
@@ -199,6 +202,8 @@ export const cellFills = (p: BoardPalette, r: BoardRender): ReadonlyArray<{ read
     out.push({ name: `${pre}selected`, hex: over(p.select, r.selectAlpha, f.hex) })
     if (p.sameDigit) out.push({ name: `${pre}same digit`, hex: over(p.sameDigit, r.sameDigitAlpha, f.hex) })
   }
+  // the house tint lies on paper only (explainer boards carry no colours)
+  if (p.hint) out.push({ name: "hint tint", hex: over(p.hint, r.shadeAlpha, p.surface) }, { name: "hint tint + selected", hex: over(p.select, r.selectAlpha, over(p.hint, r.shadeAlpha, p.surface)) })
   return out
 }
 
