@@ -48,7 +48,8 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
-        { minHeight: height, borderRadius: radius.md, alignItems: "center", justifyContent: "center", paddingHorizontal: space.lg, backgroundColor: bg },
+        // minWidth: a short text action ("Done", "Share") with its padding trimmed still meets the 44 pt target
+        { minHeight: height, minWidth: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center", paddingHorizontal: space.lg, backgroundColor: bg },
         kind === "secondary" && { borderWidth: 1, borderColor: theme.lineStrong },
         pressed && (kind === "primary" ? { opacity: 0.86 } : { backgroundColor: theme.surface2 }),
         disabled && { opacity: 0.4 },

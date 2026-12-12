@@ -4,7 +4,7 @@
  * - One row: the mode bar (five equal icon tabs; the active one an outlined
  *   pill that slides, 180 ms; its name shows above the bar for a moment on
  *   change) and the aids, one segmented control: ABC, the lens, the bulb.
- *   Every tab stays >= 42 px wide; below 380 pt ABC moves to the ⋯ menu.
+ *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop); below 380 pt ABC moves to the ⋯ menu.
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
@@ -143,7 +143,8 @@ const NAME_W = 80
  * Five equal icon tabs (design/solve-layout 2A, revised: no tab grows, so no
  * name is ever cut off). The active one is an outlined pill that slides; on a
  * change its name shows for a moment, above the bar when the gap under the
- * board holds it, else under the icon inside the active tab.
+ * board holds it, else in the active tab's place (the pill turns ink, the icon cross-fades
+ * with the name in the same box, so nothing moves).
  */
 function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined; reduced: boolean; caption: Caption }) {
   const s = styles(theme)
@@ -157,9 +158,13 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: So
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
   const [named, setNamed] = useState<number | undefined>()
   const last = useRef(index)
+  // icons fade back only after a name has stood in for one (never on first show)
+  const changed = useRef(false)
+  const inside = caption === "inside" && named !== undefined ? MODES[named]![0] : undefined
   useEffect(() => {
     if (index === last.current) return
     last.current = index
+    changed.current = true
     setNamed(index)
     const t = setTimeout(() => setNamed(undefined), NAME_MS)
     return () => clearTimeout(t)
@@ -171,27 +176,25 @@ function ModeBar({ solve, theme, height, onMode, reduced, caption }: { solve: So
         <Pressable
           key={mode}
           onPress={() => (solve.setMode(mode), onMode?.())}
-          hitSlop={{ top: 4, bottom: 4 }}
+          hitSlop={{ top: 4, bottom: 4, left: 1, right: 1 }}
           // a press previews the pill where it will slide
           style={({ pressed }) => [s.mode, pressed && solve.mode !== mode && { backgroundColor: theme.surface, borderRadius: radius.sm }]}
           accessibilityRole="tab"
           accessibilityLabel={label}
           accessibilityState={{ selected: solve.mode === mode }}
         >
-          <ModeIcon mode={mode} color={solve.mode === mode ? theme.ink : theme.ink2} theme={theme} />
-          {caption === "inside" && named !== undefined && MODES[named]![0] === mode && (
-            <Animated.Text
-              key={named}
-              entering={fadeIn(reduced, dur.fast)}
-              exiting={fadeOut(reduced)}
-              style={s.modeNameInside}
-              numberOfLines={1}
-              maxFontSizeMultiplier={1}
-              importantForAccessibility="no"
-              accessibilityElementsHidden
-            >
-              {label}
-            </Animated.Text>
+          {inside === mode ? (
+            // the name takes the tab's place for a moment: the pill turns ink (the above caption's look) and the
+            // icon cross-fades with it in the same box, so nothing in the row moves
+            <Animated.View key="name" entering={fadeIn(reduced, dur.fast)} exiting={fadeOut(reduced)} pointerEvents="none" style={s.modeNameInside}>
+              <Text style={s.modeNameInsideText} numberOfLines={1} maxFontSizeMultiplier={1} importantForAccessibility="no" accessibilityElementsHidden>
+                {label}
+              </Text>
+            </Animated.View>
+          ) : (
+            <Animated.View key="icon" entering={changed.current ? fadeIn(reduced, dur.fast) : undefined} exiting={fadeOut(reduced)} pointerEvents="none">
+              <ModeIcon mode={mode} color={solve.mode === mode ? theme.ink : theme.ink2} theme={theme} />
+            </Animated.View>
           )}
         </Pressable>
       ))}
@@ -517,8 +520,9 @@ const styles = (t: Theme) =>
     // the new mode's name, for a moment: a small ink label over the bar (the snackbar's look)
     modeName: { position: "absolute", width: NAME_W, alignItems: "center" },
     modeNameText: { ...font.caption, fontWeight: "600", color: t.bg, backgroundColor: t.ink, borderRadius: radius.sm, overflow: "hidden", paddingHorizontal: space.sm, paddingVertical: 2 },
-    // the same name inside the active tab, under its icon (no room above the bar)
-    modeNameInside: { ...font.caption, fontWeight: "600", color: t.ink, marginTop: 1 },
+    // the same name inside the active tab, in its place (no room above the bar): the pill's own box, in ink
+    modeNameInside: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.ink, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: 2 },
+    modeNameInsideText: { ...font.caption, fontWeight: "600", color: t.bg },
     key: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: radius.md },
     keyPressed: { backgroundColor: t.surface2, borderColor: t.ink3 },
     keyText: { fontWeight: "500", color: t.ink },
