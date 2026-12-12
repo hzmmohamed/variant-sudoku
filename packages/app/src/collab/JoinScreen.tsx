@@ -114,7 +114,7 @@ const styles = (t: Theme) =>
     wrap: { flex: 1, backgroundColor: t.bg, justifyContent: "center", padding: 24, maxWidth: 480, width: "100%", alignSelf: "center" },
     avatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", alignSelf: "center" },
     avatarText: { color: t.surface, fontWeight: "700", fontSize: 20 },
-    title: { fontSize: 18, fontWeight: "700", color: t.ink, textAlign: "center" },
+    title: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: t.ink, textAlign: "center" },
     sub: { fontSize: 15, color: t.ink2, textAlign: "center" },
     input: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, fontSize: 15, color: t.ink, marginVertical: 8 },
     btnPrimary: { height: 48, borderRadius: 8, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },

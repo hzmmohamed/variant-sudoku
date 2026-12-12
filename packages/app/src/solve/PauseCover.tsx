@@ -38,8 +38,8 @@ export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed
         <Rect x={2} y={2} width={size - 4} height={size - 4} style="stroke" strokeWidth={Math.max(2, cell * 0.06)} color={theme.line} />
       </Canvas>
       <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: 4 }]} accessibilityLabel={`Paused at ${fmt(elapsedMs)}`}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink }}>Paused</Text>
-        <Text style={{ fontSize: 40, fontWeight: "700", color: theme.ink, fontVariant: ["tabular-nums"] }}>{fmt(elapsedMs)}</Text>
+        <Text style={{ fontSize: 20, fontWeight: "700", color: theme.ink }}>Paused</Text>
+        <Text style={{ fontSize: 44, lineHeight: 48, fontWeight: "700", color: theme.ink, fontVariant: ["tabular-nums"] }}>{fmt(elapsedMs)}</Text>
         <Text style={{ fontSize: 14, color: theme.ink2 }}>
           {placed} of {toFill} placed
         </Text>

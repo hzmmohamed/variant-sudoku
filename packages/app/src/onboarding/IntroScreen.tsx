@@ -153,7 +153,7 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
           <View key={i} style={{ width: pageW }} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? "auto" : "no-hide-descendants"}>
             <View style={{ height: artH, alignItems: "center", justifyContent: "center" }}>{c.art}</View>
             <View style={{ paddingHorizontal: 28, paddingTop: 8 }}>
-              <Text style={{ fontSize: 26, fontWeight: "700", color: theme.ink, letterSpacing: -0.2 }} accessibilityRole="header">
+              <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: "700", color: theme.ink, letterSpacing: -0.2 }} accessibilityRole="header">
                 {c.title}
               </Text>
               <Text style={{ fontSize: 16, lineHeight: 23, color: theme.ink2, marginTop: 10 }}>{c.body}</Text>

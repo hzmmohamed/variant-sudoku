@@ -274,13 +274,11 @@ function Legend({ theme, color, label, dot }: { theme: Theme; color: string; lab
 const styles = (t: Theme) =>
   StyleSheet.create({
     topbar: { height: 52, flexDirection: "row", alignItems: "center", gap: 8 },
-    iconBtn: { width: 36, height: 44, alignItems: "center", justifyContent: "center" },
     title: { fontSize: 16, fontWeight: "700", color: t.ink },
     sub: { fontSize: 12, color: t.ink2 },
     chips: { flexDirection: "row", gap: 6, marginTop: 8 },
     chip: { fontSize: 12, color: t.ink2, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
     legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 6 },
     btn: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
-    btnText: { fontSize: 22, color: t.ink },
     play: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   })

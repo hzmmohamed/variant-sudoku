@@ -270,7 +270,7 @@ function Together({ theme }: { theme: Theme }) {
   return (
     <View style={[s.badgeTogether, { flexDirection: "row", alignItems: "center", gap: 4 }]}>
       <View style={s.badgeDot} />
-      <Text style={{ fontSize: 11, fontWeight: "600", color: theme.ink2 }}>together</Text>
+      <Text style={{ fontSize: 12, fontWeight: "600", color: theme.ink2 }}>together</Text>
     </View>
   )
 }
@@ -361,8 +361,7 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
 
 const styles = (t: Theme) =>
   StyleSheet.create({
-    h1: { fontSize: 24, fontWeight: "700", color: t.ink },
-    iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+    h1: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: t.ink },
     inputWrap: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
     // The ring is drawn on the wrapper, so the field itself has no outline (web).
     input: { flex: 1, fontSize: 15, color: t.ink, height: 44, outlineWidth: 0 },
