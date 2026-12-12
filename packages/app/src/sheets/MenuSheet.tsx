@@ -21,8 +21,8 @@ export function MenuSheet({ open, onClose, theme, title, items }: { open: boolea
         .filter((i) => !i.hidden)
         .map((i, k, shown) => (
           <Fragment key={i.label}>
-            {/* destructive (two-step) items start a group of their own */}
-            {i.confirm && k > 0 && !shown[k - 1]!.confirm && <View style={{ height: space.lg }} />}
+            {/* destructive (two-step) items form a group of their own */}
+            {k > 0 && !i.confirm !== !shown[k - 1]!.confirm && <View style={{ height: space.lg }} />}
             <Row
               theme={theme}
               label={i.label}
