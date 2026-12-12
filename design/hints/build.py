@@ -538,11 +538,12 @@ s9b = phone(B_WHERE, tools=hint_tools(panel_body(1, T_WHERE, [("btn btn-primary"
 
 # 10 The partner's side of a shared hint
 B_SPOTS_P = B_SPOTS  # the spots sync: same board on both phones
-dot_tab = modebar(on="Digit", lens="off", modes=HMODES, diff=False).replace(
-    'aria-label="Hint">', 'aria-label="Hint, Hazem asked for a hint" class="rv-diff" style="position:relative">'
-    '<i style="position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--partner)"></i>', 1)
-p10a = phone(B_SPOTS_P, tools=dot_tab + '<div style="height:10px"></div>' + pad3(), key=True, crop=CROP_LOWER,
-             overlay=abs_(30, TOOLS_Y - 44, 330, '<span class="toast rv-diff">Hazem asked for a hint · tap Hint to follow</span>'))
+# Round 3 pick 8B: the dot sits on the bulb key, not on a tab.
+dot_bulb = bulb_key().replace('aria-label="Hint">', 'aria-label="Hint, Hazem asked for a hint">', 1).replace(
+    'style="width:48px;height:48px', 'style="position:relative;width:48px;height:48px', 1).replace(
+    "</span>", '<i style="position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--partner)"></i></span>', 1)
+p10a = phone(B_SPOTS_P, tools=tools2(dot_bulb), key=True, crop=CROP_LOWER,
+             overlay=abs_(30, TOOLS_Y - 44, 330, '<span class="toast rv-diff">Hazem asked for a hint · tap the bulb to follow</span>'))
 SYNC_P = SYNC.replace("avatar me", "avatar partner").replace("Hazem asked · Sara sees this too", "Hazem asked · you both see this")
 p10b = phone(B_SPOTS_P, tools=hint_tools(panel_body(0, T_SPOTS, [("btn btn-primary", "Pick the easiest")], sync=False)
                                          .replace('<div style="display:flex', SYNC_P + '<div style="display:flex', 1)),
