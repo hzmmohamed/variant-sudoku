@@ -113,8 +113,42 @@ export const inverseOps = (
   return out
 }
 
-/** Solved: matches the setter's solution when there is one, otherwise every cell is filled. */
+/**
+ * Letter placeholders (design/letters): A–I stand for digits whose relations
+ * you know but whose values you don't. They are ordinary values and marks
+ * ("A" instead of "1"), so they sync, undo and share like digits.
+ */
+const LETTERS = "ABCDEFGHI"
+
+/** The letter keys for a grid whose digits run 1..size. */
+export const letterKeys = (size: number): Array<string> => LETTERS.slice(0, Math.min(9, size)).split("")
+
+export const isLetter = (key: string): boolean => key.length === 1 && LETTERS.includes(key)
+
+/**
+ * "A is 4": every A, as a cell's value or in its corner or centre marks,
+ * becomes the digit. Givens are never touched. Commit as one step so one
+ * undo brings every A back.
+ */
+export const opsForResolveLetter = (view: ReadonlyArray<CellView>, letter: string, digit: string): Array<SolveOp> => {
+  const ops: Array<SolveOp> = []
+  const values = view.flatMap((c, i) => (!c.given && c.value === letter ? [i] : []))
+  if (values.length > 0) ops.push({ _tag: "SetValue", cells: values, digit })
+  for (const mode of ["corner", "centre"] as const) {
+    const marked = view.flatMap((c, i) => (!c.given && c[mode].includes(letter) ? [i] : []))
+    if (marked.length === 0) continue
+    ops.push({ _tag: "SetMark", cells: marked, mode, digit: letter, on: false })
+    const missing = marked.filter((i) => !view[i]![mode].includes(digit))
+    if (missing.length > 0) ops.push({ _tag: "SetMark", cells: missing, mode, digit, on: true })
+  }
+  return ops
+}
+
+/**
+ * Solved: matches the setter's solution when there is one, otherwise every
+ * cell holds a digit (a letter placeholder is not an answer).
+ */
 export const isSolved = (view: ReadonlyArray<CellView>, solution?: string): boolean =>
   solution !== undefined && solution.length === view.length
     ? view.every((c, i) => c.value === solution[i])
-    : view.every((c) => c.value !== null)
+    : view.every((c) => c.value !== null && !isLetter(c.value))
