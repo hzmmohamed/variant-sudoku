@@ -132,16 +132,16 @@ ICONS = {
 MODES = ("Digit", "Corner", "Centre", "Colour", "Pen")
 
 
-def modebar(on="Centre", lens=None, hint=False, diff=False):
+def modebar(on="Centre", lens=None, hint=False, diff=False, modes=MODES):
     """lens: None (no key), "off" or "on"."""
     seg = []
-    for name in MODES:
+    for name in modes:
         if name == on:
             seg.append(f'<span class="on" style="box-shadow:0 0 0 1px var(--ink-2);display:flex;gap:5px;justify-content:center;'
                        f'align-items:center;font-size:12.5px">{ICONS[name]}{name}</span>')
         else:
             seg.append(f'<span aria-label="{name}">{ICONS[name]}</span>')
-    cols = " ".join("1.7fr" if n == on else "1fr" for n in MODES)
+    cols = " ".join("1.7fr" if n == on else "1fr" for n in modes)
     bar = f'<div class="modebar" style="grid-template-columns:{cols};grid-auto-flow:row;flex:1">{"".join(seg)}</div>'
     extra = ""
     if lens:
@@ -454,7 +454,104 @@ p_sara = phone(inject_top(base_board(), (
     tools=tools(lens="off"), key=True, crop=CROP_LOWER,
     overlay=abs_(40, TOOLS_Y - 44, 310, '<span class="toast rv-diff">Hazem asks: have a look at box 3</span>'))
 
-FRAMES = dict(r2_now=r2_now, r1_now=r1_now, a_stuck=a_stuck, a_where=a_where, a_what=a_what, a_show=a_show,
+# =============================================================================
+# Round 3 (2026-12-12): the hint panel takes the pad's place (no layout shift),
+# and the first tap can show only *where* hints are.
+# =============================================================================
+PAD_Y = TOOLS_Y + 58                      # the pad's top: the panel sits exactly there
+PAD_H = 3 * KEY_H + 2 * GAP               # 204: same height as the pad, so nothing moves
+HMODES = MODES + ("Hint",)
+
+
+def hint_tools(panel_html, *, tab=True, diff=True):
+    """Mode row (with a Hint tab, or the bulb key on) and the panel in the pad's place."""
+    d = " rv-diff" if diff else ""
+    if tab:
+        bar = modebar(on="Hint", lens="off", modes=HMODES)
+    else:
+        bar = modebar(lens="off")
+        i = bar.rindex("</div>")
+        bar = bar[:i] + bulb_key(on=True, diff=diff) + bar[i:]
+    panel = (f'<div class="hint-card{d}" style="height:{PAD_H}px;display:flex;flex-direction:column">{panel_html}</div>')
+    return bar + '<div style="height:10px"></div>' + panel
+
+
+SYNC = ('<p style="margin:0 0 8px;font-size:12px;color:var(--ink-2)">'
+        '<span class="avatar me" style="display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle"></span> '
+        'Hazem asked · Sara sees this too</p>')
+
+
+def panel_body(rung, text, actions, foot="", sync=True):
+    """Round 3: hints are shared room state, so there is no "Show Sara"; a line says who asked."""
+    actions = [a for a in actions if a[1] != "Show Sara"]
+    return (f'{steps_html(rung)}<p style="flex:1">{text}</p>{SYNC if sync else ""}'
+            f'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">{btns(actions, 40)}{foot}</div>')
+
+
+def spot(cells, n, dim=False, anchor=None):
+    """A place where a hint exists: dashed, cased outline and a numbered badge. Says nothing about what."""
+    d = solve.edges(cells, CELL)
+    r0 = min(r for r, _ in cells)
+    c0 = min(c for r, c in cells if r == r0)
+    if anchor:
+        r0, c0 = anchor
+    x, y = c0 * CELL + 2, r0 * CELL + 2
+    op = ' opacity="0.35"' if dim else ""
+    return (f'<g{op}><path class="sv-hint-case" d="{d}" stroke-width="7"/>'
+            f'<path class="sv-hint-unit" d="{d}" stroke-width="2.5" stroke-dasharray="6 4"/>'
+            f'<circle cx="{x + 8}" cy="{y + 8}" r="9" class="sv-hint-cap" style="stroke-width:2"/>'
+            f'<text x="{x + 8}" y="{y + 8.5}" text-anchor="middle" dominant-baseline="central" '
+            f'style="fill:var(--hint);font:700 11px var(--font-ui)">{n}</text></g>')
+
+
+BOX7 = [(r, c) for r in range(6, 9) for c in range(3)]
+SPOTS = [BOX3, solve.WHISPER, BOX7]
+B_SPOTS = inject_top(base_board(), spot(BOX3, 1) + spot(solve.WHISPER, 2, anchor=(3, 8)) + spot(BOX7, 3))
+B_SPOT_PICKED = inject_under_text(inject_top(base_board(), unit_outline(BOX3) + spot(solve.WHISPER, 2, True, anchor=(3, 8)) + spot(BOX7, 3, True)), TRIPLE_CAPS)
+T_SPOTS = "I see <b>3 places</b> where you can make progress. Tap one on the board to hear about it."
+
+# 8A Hint tab: Hint is a sixth mode; choosing it swaps the pad for the panel
+h_off = phone(B_PLAIN, tools=modebar(lens="off", modes=HMODES, diff=False).replace('aria-label="Hint"', 'class="rv-diff" aria-label="Hint"', 1)
+              + '<div style="height:10px"></div>' + pad3(), key=False)
+h_spots = phone(B_SPOTS, tools=hint_tools(panel_body(0, T_SPOTS, [("btn btn-primary", "Pick the easiest"), ("btn", "Show Sara")])))
+h_what = phone(B_WHAT, tools=hint_tools(panel_body(2, T_WHAT, [("btn btn-primary", "Show me"), ("btn", "Show Sara")],
+               '<span class="hint" style="margin-left:auto">‹ all spots</span>')), key=True, crop=CROP_LOWER)
+h_show = phone(B_SHOW, tools=hint_tools(panel_body(3, T_SHOW, [("btn btn-primary", "Cross them out"), ("btn", "I’ll do it")])))
+h_mistake = phone(inject_top(base_board(), cells_outline(ROW6)), tools=hint_tools(panel_body(
+    1, "Before anything new: something in <b>row 6</b> doesn’t add up.", [("btn btn-primary", "Which cell?"), ("btn", "I’ll find it")])))
+h_none = phone(B_PLAIN, tools=hint_tools(panel_body(
+    0, "I can’t find a next step with the rules I know. This one may need an idea of the setter’s; the rules text is worth a re-read.",
+    [("btn", "Read the rules")])))
+
+# 8B Bulb flips the pad: the key after the lens turns the pad over to the panel
+f_what = phone(B_WHAT, tools=hint_tools(panel_body(2, T_WHAT, [("btn btn-primary", "Show me"), ("btn", "Show Sara")],
+               '<span class="hint" style="margin-left:auto">‹ all spots</span>'), tab=False), key=True, crop=CROP_LOWER)
+f_off = phone(B_PLAIN, tools=tools2(bulb_key()))
+
+# 9A Spots first vs 9B One at a time (both drawn in 8A)
+s9a = phone(B_SPOTS, tools=hint_tools(panel_body(0, T_SPOTS, [("btn btn-primary", "Pick the easiest"), ("btn", "Show Sara")]), diff=False),
+            key=True, crop=CROP_LOWER)
+s9a_picked = phone(B_SPOT_PICKED, tools=hint_tools(panel_body(2, T_WHAT, [("btn btn-primary", "Show me"), ("btn", "Show Sara")],
+                   '<span class="hint" style="margin-left:auto">‹ all spots</span>'), diff=False))
+s9b = phone(B_WHERE, tools=hint_tools(panel_body(1, T_WHERE, [("btn btn-primary", "What should I look for?"), ("btn", "Show Sara")]), diff=False),
+            key=True, crop=CROP_LOWER)
+
+# 10 The partner's side of a shared hint
+B_SPOTS_P = B_SPOTS  # the spots sync: same board on both phones
+dot_tab = modebar(on="Digit", lens="off", modes=HMODES, diff=False).replace(
+    'aria-label="Hint">', 'aria-label="Hint, Hazem asked for a hint" class="rv-diff" style="position:relative">'
+    '<i style="position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--partner)"></i>', 1)
+p10a = phone(B_SPOTS_P, tools=dot_tab + '<div style="height:10px"></div>' + pad3(), key=True, crop=CROP_LOWER,
+             overlay=abs_(30, TOOLS_Y - 44, 330, '<span class="toast rv-diff">Hazem asked for a hint · tap Hint to follow</span>'))
+SYNC_P = SYNC.replace("avatar me", "avatar partner").replace("Hazem asked · Sara sees this too", "Hazem asked · you both see this")
+p10b = phone(B_SPOTS_P, tools=hint_tools(panel_body(0, T_SPOTS, [("btn btn-primary", "Pick the easiest")], sync=False)
+                                         .replace('<div style="display:flex', SYNC_P + '<div style="display:flex', 1)),
+             key=True, crop=CROP_LOWER)
+
+R3 = dict(p10a=p10a, p10b=p10b, h_off=h_off, h_spots=h_spots, h_what=h_what, h_show=h_show, h_mistake=h_mistake, h_none=h_none,
+          f_what=f_what, f_off=f_off, s9a=s9a, s9a_picked=s9a_picked, s9b=s9b)
+
+FRAMES = dict(**R3, r2_now=r2_now, r1_now=r1_now, a_stuck=a_stuck, a_where=a_where, a_what=a_what, a_show=a_show,
               a_variant=a_variant, a_unknown=a_unknown, b_what=b_what, b_show=b_show, c_what=c_what, c_show=c_show,
               m1=m1, m2=m2, e6a=e6a, e6b=e6b, p_me=p_me, p_sara=p_sara,
               now=now, v1a=v1a, v1a_tap=v1a_tap, v1b=v1b, v1c=v1c, v1c_next=v1c_next,
