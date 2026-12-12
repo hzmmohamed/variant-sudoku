@@ -12,7 +12,7 @@ import { BackHandler, Image, Platform, Pressable, ScrollView, Text, useWindowDim
 import type { ScrollViewInstance } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { MiniBoard } from "./MiniBoard"
 
@@ -72,17 +72,17 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
       body: "Paste a SudokuPad or f-puzzles link, or share one to Cellmates from any app. Your puzzles wait in the library, just as you left them. Not sure where to look? “Find puzzles” in the library lists good places.",
       art: (
         <View style={{ width: Math.min(pageW - 56, 340), gap: 10 }}>
-          <View style={{ height: 48, borderRadius: 8, borderWidth: 1, borderColor: theme.ink, backgroundColor: theme.surface, paddingHorizontal: 12, justifyContent: "center" }}>
+          <View style={{ height: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: theme.ink, backgroundColor: theme.surface, paddingHorizontal: 12, justifyContent: "center" }}>
             <Text style={{ fontSize: 15, color: theme.ink }} numberOfLines={1}>⧉ sudokupad.app/…</Text>
           </View>
           <Text style={{ fontSize: 12, color: theme.ink3, textAlign: "center" }}>or share a link to Cellmates</Text>
-          <View style={{ padding: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}>
-            <View style={{ alignSelf: "center", borderRadius: 6, overflow: "hidden" }}>
+          <View style={{ padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}>
+            <View style={{ alignSelf: "center", borderRadius: radius.xs, overflow: "hidden" }}>
               <MiniBoard puzzle={demo} theme={theme} size={cardBoard} entered={placed} selection={empty.length > 30 ? [empty[30]!] : []} />
             </View>
             <Text style={{ fontSize: 15, fontWeight: "700", color: theme.ink, marginTop: 8 }} numberOfLines={1}>{demo.meta.title ?? "A variant sudoku"}</Text>
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, marginTop: 6, marginBottom: 4 }}>
-              <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(100 * Object.keys(placed).length) / Math.max(1, empty.length)}%` }} />
+            <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.line, marginTop: 6, marginBottom: 4 }}>
+              <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.ink, width: `${(100 * Object.keys(placed).length) / Math.max(1, empty.length)}%` }} />
             </View>
             <Text style={{ fontSize: 12, color: theme.ink2 }}>{Object.keys(placed).length} of {empty.length} · yesterday</Text>
           </View>
@@ -103,8 +103,8 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
             partnerEntered={empty.length > 40 ? { [empty[40]!]: 8 } : {}}
           />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.me }} />
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.partner, marginLeft: -12, borderWidth: 2, borderColor: theme.bg }} />
+            <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: theme.me }} />
+            <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: theme.partner, marginLeft: -12, borderWidth: 2, borderColor: theme.bg }} />
             <Text style={{ fontSize: 13, color: theme.ink2 }}>on a call</Text>
           </View>
         </View>
@@ -156,7 +156,7 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
               <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: "700", color: theme.ink, letterSpacing: -0.2 }} accessibilityRole="header">
                 {c.title}
               </Text>
-              <Text style={{ fontSize: 16, lineHeight: 23, color: theme.ink2, marginTop: 10 }}>{c.body}</Text>
+              <Text style={{ fontSize: 17, lineHeight: 24, color: theme.ink2, marginTop: 10 }}>{c.body}</Text>
             </View>
           </View>
         ))}
@@ -164,7 +164,7 @@ export function IntroScreen({ theme, demo, onDone }: Props) {
       <View style={{ width: pageW, paddingHorizontal: 20, gap: 18 }}>
         <View style={{ flexDirection: "row", gap: 6, justifyContent: "center" }} accessibilityLabel={`Card ${page + 1} of ${cards.length}`}>
           {cards.map((_, i) => (
-            <View key={i} style={{ width: i === page ? 20 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? theme.ink : theme.line }} />
+            <View key={i} style={{ width: i === page ? 20 : 6, height: 6, borderRadius: radius.pill, backgroundColor: i === page ? theme.ink : theme.line }} />
           ))}
         </View>
         <Button theme={theme} label={last ? "Start solving" : "Next"} onPress={() => (last ? onDone() : go(page + 1))} />

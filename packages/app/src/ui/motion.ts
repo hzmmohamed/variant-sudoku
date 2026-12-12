@@ -11,12 +11,13 @@ export const dur = { fast: 120, base: 200, sheet: 280, close: 220 } as const
 export const ease = {
   out: Easing.out(Easing.cubic),
   in: Easing.in(Easing.quad),
+  inOut: Easing.inOut(Easing.quad),
   sheet: Easing.bezier(0.2, 0.8, 0.2, 1),
 } as const
 
 /** A plain fade in (cross-fades, panels that replace each other). */
-export const fadeIn = (reduced: boolean, ms: number = dur.base) => FadeIn.duration(reduced ? dur.fast : ms).reduceMotion(ReduceMotion.Never)
-export const fadeOut = (reduced: boolean, ms: number = dur.fast) => FadeOut.duration(reduced ? 100 : ms).reduceMotion(ReduceMotion.Never)
+export const fadeIn = (reduced: boolean, ms: number = dur.base) => FadeIn.duration(reduced ? dur.fast : ms).easing(ease.out).reduceMotion(ReduceMotion.Never)
+export const fadeOut = (reduced: boolean, ms: number = dur.fast) => FadeOut.duration(reduced ? 100 : ms).easing(ease.in).reduceMotion(ReduceMotion.Never)
 
 /**
  * A short rise into place: fades in while moving up `by` px from just below

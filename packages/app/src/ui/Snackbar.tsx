@@ -118,10 +118,10 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
   },
-  avatar: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", marginLeft: -4 },
+  avatar: { width: 22, height: 22, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginLeft: -4 },
   avatarText: { fontSize: 12, fontWeight: "700" },
-  text: { fontSize: 14, lineHeight: 19, fontWeight: "500", flexShrink: 1, paddingVertical: 8, paddingRight: space.md },
+  text: { fontSize: 15, lineHeight: 21, fontWeight: "500", flexShrink: 1, paddingVertical: 8, paddingRight: space.md },
   // A 44 px target around a short label or the close icon.
   action: { minWidth: 44, minHeight: 44, paddingHorizontal: space.sm, alignItems: "center", justifyContent: "center" },
-  actionText: { fontSize: 14, fontWeight: "700", textDecorationLine: "underline" },
+  actionText: { fontSize: 15, lineHeight: 21, fontWeight: "700", textDecorationLine: "underline" },
 })

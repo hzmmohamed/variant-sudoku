@@ -17,7 +17,7 @@ import { usePaths } from "./paths/routes"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
-import type { Theme } from "./theme"
+import { radius, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
 import { IconButton, Segmented } from "./ui/kit"
 
@@ -182,7 +182,6 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
         ) : (
         <>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          <Text style={s.chip}>{formatClock(elapsed)}</Text>
           {actors.length > 1 && <Text style={s.chip}>{actors.map((a) => `${nameOf(a)} ${arc.placedBy[a]}`).join(" · ")}</Text>}
           {longestStuck > 0 && <Text style={s.chip}>longest stuck {formatClock(longestStuck)}</Text>}
           {arc.breakthroughs.length > 0 && <Text style={s.chip}>{arc.breakthroughs.length} break-in{arc.breakthroughs.length > 1 ? "s" : ""}</Text>}
@@ -197,11 +196,13 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
               <Rect key={`br${i}`} x={x(sp.from)} y={6} width={Math.max(2, x(sp.to) - x(sp.from))} height={H - 20} color={theme.me} opacity={0.16} />
             ))}
             <Rect x={8} y={H - 14} width={contentW - 16} height={1} color={theme.line} />
-            <Path path={curve} style="stroke" strokeWidth={2} color={theme.ink} strokeJoin="round" end={drawn} />
-            {arc.points.map((p, i) => (
-              <Circle key={i} cx={x(p.t)} cy={y(p.filled)} r={2.5} color={p.actor === me ? theme.me : theme.partner} />
-            ))}
-            <Rect x={x(nowT) - 1} y={6} width={2} height={H - 20} color={theme.ink2} />
+            {/* one chart look (the solved panel's sparkline too): the curve in the accent, 2 px */}
+            <Path path={curve} style="stroke" strokeWidth={2} color={theme.accent} strokeJoin="round" strokeCap="round" end={drawn} />
+            {/* who placed what: only worth dots when two people solved */}
+            {actors.length > 1 &&
+              arc.points.map((p, i) => <Circle key={i} cx={x(p.t)} cy={y(p.filled)} r={2.5} color={p.actor === me ? theme.me : theme.partner} />)}
+            {/* the replay head, while replaying */}
+            {nowT < total && <Rect x={x(nowT) - 1} y={6} width={2} height={H - 20} color={theme.ink2} />}
           </Canvas>
         </View>
         <View style={s.legend}>
@@ -215,10 +216,10 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
           <Board puzzle={saved.puzzle} view={replay.view} pen={replay.pen} me={me} theme={theme} size={Math.min(contentW, 340)} />
         </View>
         <View style={{ height: 44, justifyContent: "center", marginTop: 8 }} {...scrubber(contentW)} accessibilityRole="adjustable" accessibilityLabel="Replay position">
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line }}>
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(nowT / total) * 100}%` }} />
+          <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.line }}>
+            <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.ink, width: `${(nowT / total) * 100}%` }} />
           </View>
-          <View style={{ position: "absolute", left: Math.max(0, (nowT / total) * contentW - 10), width: 20, height: 20, borderRadius: 10, backgroundColor: theme.ink }} />
+          <View style={{ position: "absolute", left: Math.max(0, (nowT / total) * contentW - 10), width: 20, height: 20, borderRadius: radius.pill, backgroundColor: theme.ink }} />
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
           <Pressable onPress={() => setStep(Math.max(0, step - 1))} style={s.btn} accessibilityLabel="Step back">
@@ -274,11 +275,11 @@ function Legend({ theme, color, label, dot }: { theme: Theme; color: string; lab
 const styles = (t: Theme) =>
   StyleSheet.create({
     topbar: { height: 52, flexDirection: "row", alignItems: "center", gap: 8 },
-    title: { fontSize: 16, fontWeight: "700", color: t.ink },
+    title: { fontSize: 17, fontWeight: "700", color: t.ink },
     sub: { fontSize: 12, color: t.ink2 },
     chips: { flexDirection: "row", gap: 6, marginTop: 8 },
-    chip: { fontSize: 12, color: t.ink2, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
+    chip: { fontSize: 12, color: t.ink2, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
     legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 6 },
-    btn: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
-    play: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+    btn: { width: 48, height: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
+    play: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   })

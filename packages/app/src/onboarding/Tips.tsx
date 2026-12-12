@@ -8,8 +8,9 @@
  */
 import { useEffect, useState } from "react"
 import { BackHandler, Platform, Pressable, Text, useWindowDimensions, View } from "react-native"
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
-import { alpha, type Theme } from "../theme"
+import Animated, { useReducedMotion } from "react-native-reanimated"
+import { fadeIn, fadeOut } from "../ui/motion"
+import { alpha, radius, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 
 export interface Rect {
@@ -31,6 +32,7 @@ const PAD = 6
 const CARD_H = 150
 
 export function Tips({ theme, tips, onDone }: { theme: Theme; tips: ReadonlyArray<Tip>; onDone: () => void }) {
+  const reduced = useReducedMotion()
   const { width: W, height: H } = useWindowDimensions()
   const shown = tips.filter((t) => t.target)
   const [i, setI] = useState(0)
@@ -61,9 +63,9 @@ export function Tips({ theme, tips, onDone }: { theme: Theme; tips: ReadonlyArra
       <Pressable style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, borderRadius: tip.radius ?? 12, borderWidth: 2, borderColor: theme.selectEdge }} accessible={false} />
       <Animated.View
         key={i}
-        entering={FadeIn.duration(180)}
-        exiting={FadeOut.duration(120)}
-        style={{ position: "absolute", left: 16, right: 16, top: cardTop, maxWidth: 480, alignSelf: "center", backgroundColor: theme.surface, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: theme.line }}
+        entering={fadeIn(reduced)}
+        exiting={fadeOut(reduced)}
+        style={{ position: "absolute", left: 16, right: 16, top: cardTop, maxWidth: 480, alignSelf: "center", backgroundColor: theme.surface, borderRadius: radius.md, padding: 16, borderWidth: 1, borderColor: theme.line }}
         accessibilityLiveRegion="polite"
       >
         <Text style={{ fontSize: 12, color: theme.ink3 }}>
@@ -72,7 +74,7 @@ export function Tips({ theme, tips, onDone }: { theme: Theme; tips: ReadonlyArra
         <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink, marginTop: 2 }} accessibilityRole="header">
           {tip.title}
         </Text>
-        <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginTop: 4 }}>{tip.body}</Text>
+        <Text style={{ fontSize: 15, lineHeight: 21, color: theme.ink2, marginTop: 4 }}>{tip.body}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
           <Button theme={theme} kind="text" label="Skip tips" height={40} onPress={onDone} style={{ paddingHorizontal: 0 }} />
           <Button theme={theme} label={i + 1 < shown.length ? "Next" : "Got it"} height={40} onPress={next} />

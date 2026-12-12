@@ -449,5 +449,5 @@ const styles = (t: Theme) =>
     chip: { height: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, flexDirection: "row", alignItems: "center", gap: 6 },
     chipOn: { backgroundColor: t.ink, borderColor: t.ink },
     chipText: { fontSize: 13, fontWeight: "500", color: t.ink2 },
-    chipSwatch: { width: 16, height: 16, borderRadius: 4 },
+    chipSwatch: { width: 16, height: 16, borderRadius: radius.xs },
   })

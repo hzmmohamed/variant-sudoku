@@ -35,7 +35,7 @@ import { StatusBar } from "expo-status-bar"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Platform, useColorScheme, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
-import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { JoinScreen } from "./collab/JoinScreen"
 import { baseContext, flushFeedback } from "./feedback"
@@ -55,6 +55,7 @@ import { store } from "./storage/store"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
 import { StoryScreen, type StoryTab } from "./StoryScreen"
 import { paletteById } from "./theme"
+import { fadeIn } from "./ui/motion"
 import { SnackbarProvider, useSnackbar } from "./ui/Snackbar"
 import { useIncomingLinks } from "./useIncomingLinks"
 
@@ -393,7 +394,7 @@ function Shell() {
           onCancel={back}
         />
       ) : (
-        <Animated.View style={{ flex: 1 }} {...(flight?.dir === "out" ? { entering: FadeIn.duration(FLIGHT_MS) } : {})}>
+        <Animated.View style={{ flex: 1 }} {...(flight?.dir === "out" ? { entering: fadeIn(reduced, FLIGHT_MS) } : {})}>
         <LibraryScreen
           theme={theme}
           puzzles={puzzles}

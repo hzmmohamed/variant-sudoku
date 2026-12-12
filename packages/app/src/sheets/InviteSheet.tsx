@@ -8,7 +8,7 @@ import * as Clipboard from "expo-clipboard"
 import { useEffect, useState } from "react"
 import { Pressable, Share, Text, View } from "react-native"
 import { Qr } from "../collab/Qr"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button, TextField } from "../ui/kit"
 
@@ -64,12 +64,12 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
   return (
     <Sheet open={open} onClose={() => (commitName(), onClose())} theme={theme} title="Solve together" keyboard="lift">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: peerName ? theme.me : theme.ink3 }} />
-        <Text style={{ fontSize: 14, color: peerName ? theme.me : theme.ink2, fontWeight: peerName ? "600" : "400" }} accessibilityLiveRegion="polite">
+        <View style={{ width: 8, height: 8, borderRadius: radius.xs, backgroundColor: peerName ? theme.me : theme.ink3 }} />
+        <Text style={{ fontSize: 15, color: peerName ? theme.me : theme.ink2, fontWeight: peerName ? "600" : "400" }} accessibilityLiveRegion="polite">
           {status}
         </Text>
       </View>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2, marginBottom: 12 }}>
+      <Text style={{ fontSize: 15, lineHeight: 21, color: theme.ink2, marginBottom: 12 }}>
         Send a link. When your friend opens it, you're both on this board. A voice call is there if you want one.
       </Text>
       {!name && (
@@ -111,7 +111,7 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
         </View>
       )}
       <Pressable onPress={() => setQr(!qr)} style={{ minHeight: 44, justifyContent: "center", marginTop: 4 }}>
-        <Text style={{ fontSize: 14, color: theme.accent, fontWeight: "600", textAlign: "center" }}>{qr ? "Share a link instead" : "Side by side? Show a QR code"}</Text>
+        <Text style={{ fontSize: 15, color: theme.accent, fontWeight: "600", textAlign: "center" }}>{qr ? "Share a link instead" : "Side by side? Show a QR code"}</Text>
       </Pressable>
     </Sheet>
   )

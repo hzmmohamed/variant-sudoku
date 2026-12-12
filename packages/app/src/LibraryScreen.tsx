@@ -24,7 +24,7 @@ import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { formatClock } from "./solve/PauseCover"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
-import type { Theme } from "./theme"
+import { radius, type Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
 import { Button, IconButton, noWebOutline, SectionLabel } from "./ui/kit"
@@ -325,8 +325,8 @@ function ContinueCard(
         {saved?.invite && <Together theme={theme} />}
       </View>
       {puzzle.meta.author && <Text style={[s.rowSub, { marginTop: 2 }]}>{puzzle.meta.author}</Text>}
-      <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, marginTop: 8, marginBottom: 4 }}>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.ink, width: `${(100 * done) / Math.max(1, fill)}%` }} />
+      <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.line, marginTop: 8, marginBottom: 4 }}>
+        <View style={{ height: 4, borderRadius: radius.pill, backgroundColor: theme.ink, width: `${(100 * done) / Math.max(1, fill)}%` }} />
       </View>
       <Text style={s.rowSub}>{sub}</Text>
     </Pressable>
@@ -362,15 +362,15 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
 const styles = (t: Theme) =>
   StyleSheet.create({
     h1: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: t.ink },
-    inputWrap: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+    inputWrap: { height: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
     // The ring is drawn on the wrapper, so the field itself has no outline (web).
     input: { flex: 1, fontSize: 15, color: t.ink, height: 44, paddingLeft: 0, ...noWebOutline },
     hint: { fontSize: 12, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
-    card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
+    card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line },
     rowTitle: { fontSize: 15, fontWeight: "700", color: t.ink },
     rowSub: { fontSize: 12, color: t.ink2 },
     // ink2 text (5.9:1 on surface2) with a partner-coloured dot: partner text on surface2 is only 3.7:1 in light.
-    badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
-    badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: t.partner },
+    badgeTogether: { backgroundColor: t.surface2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: "hidden" },
+    badgeDot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: t.partner },
   })

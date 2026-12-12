@@ -232,7 +232,7 @@ export const dark: Theme = palettes[0]!.dark
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const
 
 /** Corner radii. */
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const
+export const radius = { xs: 4, sm: 8, md: 12, lg: 16, pill: 999 } as const
 
 /** Type ramp: size / line height / weight. Weights are 500, 600 and 700 only. */
 export const font = {

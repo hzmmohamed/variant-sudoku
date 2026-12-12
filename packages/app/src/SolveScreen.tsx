@@ -32,7 +32,7 @@ import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import type { HostInstance } from "react-native"
-import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withTiming } from "react-native-reanimated"
+import Animated, { Easing, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Board } from "./Board"
 import { useCall } from "./call/useCall"
@@ -61,6 +61,7 @@ import { MODE_GAP, MODE_H, MODE_H_TALL, padHeight, Tools } from "./Tools"
 import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
+import { fadeIn, fadeOut } from "./ui/motion"
 import { Button, IconButton } from "./ui/kit"
 import { useScreenshot } from "./useScreenshot"
 import { useTimer } from "./solve/useTimer"
@@ -110,6 +111,7 @@ export function SolveScreen(props: Props) {
   const compact = !tablet && width < 380
   const s = styles(theme)
   const snack = useSnackbar()
+  const reduced = useReducedMotion()
   const savedRef = useRef(initial)
   const [invite, setInvite] = useState<Invite | undefined>(initial.invite)
   const [sheet, setSheet] = useState<SheetName>()
@@ -616,7 +618,7 @@ export function SolveScreen(props: Props) {
   const board = paused ? (
     <PauseCover size={boardSize} theme={theme} regions={initial.puzzle.regions} rows={initial.puzzle.rows} cols={initial.puzzle.cols} elapsedMs={elapsed} placed={placed} toFill={toFill} {...(pauseNotice ? { notice: pauseNotice } : {})} />
   ) : (
-    <Animated.View entering={FadeIn.duration(180)}>
+    <Animated.View entering={fadeIn(reduced)}>
       <Board
         puzzle={initial.puzzle}
         view={solve.view}
@@ -650,7 +652,7 @@ export function SolveScreen(props: Props) {
   )
 
   const tools = paused ? (
-    <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={{ height: toolsH, justifyContent: "flex-end" }}>
+    <Animated.View entering={fadeIn(reduced)} exiting={fadeOut(reduced)} style={{ height: toolsH, justifyContent: "flex-end" }}>
       <Button theme={theme} label="Resume" height={56} onPress={() => (timer.request({ _tag: "Run" }), (lastTouch.current = Date.now()))} />
     </Animated.View>
   ) : panelShown && solved && arc ? (
@@ -669,7 +671,7 @@ export function SolveScreen(props: Props) {
       onBack={onBack}
     />
   ) : (
-    <Animated.View exiting={FadeOut.duration(160)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
+    <Animated.View exiting={fadeOut(reduced)} style={solved ? { opacity: 0.4 } : undefined} pointerEvents={solved ? "none" : "auto"}>
       <Tools
         solve={solve}
         theme={theme}
@@ -766,9 +768,10 @@ export function SolveScreen(props: Props) {
             </Pressable>
           )}
           <View ref={inviteRef} collapsable={false}>
+          {/* a finished puzzle offers no invite (a room already open stays reachable) */}
           {invite ? (
             <CallPill theme={theme} compact={compact} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
-          ) : (
+          ) : solved ? null : (
             <Pressable
               onPress={startInvite}
               hitSlop={{ top: 4, bottom: 4 }}
@@ -929,7 +932,7 @@ const styles = (t: Theme) =>
     sub: { ...font.caption, color: t.ink2 },
     // Header chips: 36 visual, 44 with their hit slop.
     chip: { height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, justifyContent: "center", alignItems: "center" },
-    chipText: { fontSize: 14, fontWeight: "600", color: t.ink },
+    chipText: { fontSize: 15, fontWeight: "600", color: t.ink },
     timer: { flexDirection: "row", gap: 6, paddingHorizontal: 10, minWidth: 44 },
-    timerText: { fontSize: 14, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
+    timerText: { fontSize: 15, color: t.ink, fontVariant: ["tabular-nums"], fontWeight: "500" },
   })

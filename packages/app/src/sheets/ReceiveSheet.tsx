@@ -98,7 +98,7 @@ export function ReceiveSheet({
           ).map(([who, b]) => (
             <View key={who} style={{ width: size }} accessible accessibilityLabel={`${who}: ${b.sub}`}>
               <Board puzzle={incoming.mine.puzzle} view={b.view} pen={b.pen} theme={theme} size={size} />
-              <Text style={{ fontSize: 14, fontWeight: "600", color: theme.ink, marginTop: 6 }}>{who}</Text>
+              <Text style={{ fontSize: 15, fontWeight: "600", color: theme.ink, marginTop: 6 }}>{who}</Text>
               <Text style={{ fontSize: 13, color: theme.ink2 }}>{b.sub}</Text>
             </View>
           ))}

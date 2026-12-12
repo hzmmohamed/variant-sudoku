@@ -11,7 +11,7 @@ import { Board } from "../Board"
 import { TextField } from "../ui/kit"
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
 import { useRoom } from "../room/useRoom"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 
 interface Props {
   readonly theme: Theme
@@ -102,7 +102,7 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
           </Pressable>
           <Text style={[s.sub, { fontSize: 12, color: theme.ink2 }]}>Apart? Start a voice call from the room whenever you like. It goes directly between your two phones.</Text>
           <Pressable onPress={onCancel} style={{ minHeight: 44, justifyContent: "center" }}>
-            <Text style={[s.sub, { fontSize: 14 }]}>Not now</Text>
+            <Text style={[s.sub, { fontSize: 15 }]}>Not now</Text>
           </Pressable>
         </View>
       )}
@@ -113,12 +113,12 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
 const styles = (t: Theme) =>
   StyleSheet.create({
     wrap: { flex: 1, backgroundColor: t.bg, justifyContent: "center", padding: 24, maxWidth: 480, width: "100%", alignSelf: "center" },
-    avatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", alignSelf: "center" },
+    avatar: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", alignSelf: "center" },
     avatarText: { color: t.surface, fontWeight: "700", fontSize: 20 },
     title: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: t.ink, textAlign: "center" },
     sub: { fontSize: 15, color: t.ink2, textAlign: "center" },
-    btnPrimary: { height: 48, borderRadius: 8, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },
+    btnPrimary: { height: 48, borderRadius: radius.sm, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },
     btnPrimaryText: { color: t.bg, fontWeight: "600", fontSize: 15 },
-    btn: { height: 48, paddingHorizontal: 20, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
+    btn: { height: 48, paddingHorizontal: 20, borderRadius: radius.sm, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },
     btnText: { color: t.ink, fontWeight: "600", fontSize: 15 },
   })

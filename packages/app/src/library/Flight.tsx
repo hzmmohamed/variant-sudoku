@@ -11,7 +11,7 @@ import { useEffect } from "react"
 import { StyleSheet, View } from "react-native"
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
 import type { SavedPuzzle } from "../storage/types"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 import { BoardThumb } from "./BoardThumb"
 
 export interface BoardRect {
@@ -52,7 +52,7 @@ export function Flight({ saved, theme, from, to, onLanded }: Props) {
   })
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: S, height: S, shadowColor: theme.ink, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderRadius: 8 }, style]}>
+      <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: S, height: S, shadowColor: theme.ink, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderRadius: radius.sm }, style]}>
         <BoardThumb puzzle={saved.puzzle} events={saved.events} theme={theme} size={S} selection={saved.lastSelection ?? []} />
       </Animated.View>
     </View>

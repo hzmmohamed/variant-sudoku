@@ -10,18 +10,37 @@
  * - VideoTile: draggable, springs to the nearest corner; tap swaps views.
  */
 import type { AudioRoute, PeerView } from "@variant-sudoku/core"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated"
+import Animated, { cancelAnimation, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated"
 import { VideoView } from "../call/rtc"
 import type { Call } from "../call/useCall"
 import type { RoomStatus } from "../room/useRoom"
-import type { Theme } from "../theme"
+import { mix, radius, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { ICONS, type IconName } from "../ui/icons"
 import { Sheet } from "../ui/Sheet"
 import { Button, Row } from "../ui/kit"
+import { ease } from "../ui/motion"
+
+/** An empty seat: a dashed ring that breathes (1.6 s) while the room waits for someone; still under reduced motion. */
+function WaitingSeat({ theme }: { theme: Theme }) {
+  const reduced = useReducedMotion()
+  const t = useSharedValue(0)
+  useEffect(() => {
+    if (reduced) return
+    t.value = withRepeat(withSequence(withTiming(1, { duration: 800, easing: ease.inOut }), withTiming(0, { duration: 800, easing: ease.inOut })), -1)
+    return () => cancelAnimation(t)
+  }, [reduced, t])
+  const faint = mix(theme.lineStrong, theme.surface, 0.5)
+  const ring = useAnimatedStyle(() => ({ borderColor: interpolateColor(t.value, [0, 1], [theme.lineStrong, faint]) }))
+  return (
+    <Animated.View style={[styles.avatar, { borderWidth: 1.5, borderStyle: "dashed", borderColor: theme.lineStrong }, ring]}>
+      <Icon name="personPlus" color={theme.ink2} size={16} />
+    </Animated.View>
+  )
+}
 
 export function CallPill({ theme, compact = false, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; compact?: boolean; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
   const peer = peers[0]
@@ -48,15 +67,13 @@ export function CallPill({ theme, compact = false, peers, call, status, inCall, 
     >
       {peer ? (
         <View style={[styles.avatar, { backgroundColor: theme.partner, opacity: absent ? 0.45 : 1 }]}>
-          <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 14 }} maxFontSizeMultiplier={1.3}>
+          <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 13 }} maxFontSizeMultiplier={1.3}>
             {(peer.name || "?").slice(0, 1).toUpperCase()}
           </Text>
         </View>
       ) : (
         // Waiting (or connecting): an empty seat, not a spinner.
-        <View style={[styles.avatar, { borderWidth: 1.5, borderStyle: "dashed", borderColor: theme.lineStrong }]}>
-          <Icon name="personPlus" color={theme.ink2} size={16} />
-        </View>
+        <WaitingSeat theme={theme} />
       )}
       {/* small phones: the seat alone (the state stays in accessibilityLabel) */}
       {!peer && !compact && <Text style={{ fontSize: 13, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
@@ -79,6 +96,8 @@ interface SheetProps {
   readonly onLeave: () => void
 }
 
+/** Emoji standing in for the camera and audio-route icons (not drawn yet): sized like a 24 px icon. */
+const GLYPH = 22
 const ROUTE_GLYPH: Record<AudioRoute["kind"], string> = { bluetooth: "🎧", headset: "🎧", speaker: "🔊", earpiece: "📱", other: "🔈" }
 
 export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCall, onLeaveCall, onInvite, onLeave }: SheetProps) {
@@ -119,7 +138,7 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
         {glyph in ICONS ? (
           <Icon name={glyph as IconName} color={on ? theme.bg : theme.ink2} size={24} />
         ) : (
-          <Text style={{ fontSize: 22, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
+          <Text style={{ fontSize: GLYPH, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
         )}
       </View>
       <Text style={{ fontSize: 12, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
@@ -127,7 +146,7 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
   )
   return (
     <Sheet open={open} onClose={onClose} theme={theme} title={title}>
-      <Text style={{ fontSize: 14, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
+      <Text style={{ fontSize: 15, color: theme.ink2, marginBottom: 16 }}>{status}</Text>
       {inCall ? (
         <View style={{ flexDirection: "row", marginBottom: 12 }}>
           {toggle(call.muted ? "Muted" : "Mic on", call.muted ? "micOff" : "mic", !call.muted, call.toggleMute)}
@@ -214,8 +233,8 @@ export function VideoTile({ theme, call, hidden, top }: { theme: Theme; call: Ca
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingLeft: 4, paddingRight: 8, borderRadius: 99, borderWidth: 1, minWidth: 44 },
-  avatar: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  round: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  tile: { position: "absolute", left: 0, top: 0, borderRadius: 12, overflow: "hidden", borderWidth: 1 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingLeft: 4, paddingRight: 8, borderRadius: radius.pill, borderWidth: 1, minWidth: 44 },
+  avatar: { width: 28, height: 28, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  round: { width: 64, height: 64, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  tile: { position: "absolute", left: 0, top: 0, borderRadius: radius.md, overflow: "hidden", borderWidth: 1 },
 })

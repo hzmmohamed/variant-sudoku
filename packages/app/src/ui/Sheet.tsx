@@ -35,7 +35,7 @@ import Animated, {
 } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
-import type { Theme } from "../theme"
+import { radius, type Theme } from "../theme"
 
 export type Snap = number | "content"
 
@@ -251,15 +251,15 @@ const styles = (t: Theme, bottomInset: number) =>
       right: 0,
       // a layer over the page: one step up from the surface in dark
       backgroundColor: t.raised,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       borderWidth: 1,
       borderBottomWidth: 0,
       borderColor: t.line,
       overflow: "hidden",
     },
     handle: { height: HANDLE, alignItems: "center", justifyContent: "center" },
-    grabber: { width: 36, height: 4, borderRadius: 99, backgroundColor: t.line },
+    grabber: { width: 36, height: 4, borderRadius: radius.pill, backgroundColor: t.line },
     peekRow: { position: "absolute", left: 16, right: 16, top: 2, height: 40, flexDirection: "row", alignItems: "center" },
     header: { height: HEADER, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
     title: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: t.ink, flex: 1 },

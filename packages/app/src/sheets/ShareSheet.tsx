@@ -216,7 +216,7 @@ export function ShareSheet({
         style={({ pressed }) => [{ minHeight: 52, flexDirection: "row", alignItems: "center", marginTop: 8, borderBottomWidth: 1, borderColor: theme.line }, pressed && { backgroundColor: theme.surface2 }]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 16, fontWeight: "500", color: theme.ink }}>Picture options</Text>
+          <Text style={{ fontSize: 17, fontWeight: "500", color: theme.ink }}>Picture options</Text>
           <Text style={{ fontSize: 13, color: theme.ink2, marginTop: 2 }}>{pictureSummary}</Text>
         </View>
         <Icon name={pictureOpen ? "chevronUp" : "chevronDown"} color={theme.ink2} size={20} />

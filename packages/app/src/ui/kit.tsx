@@ -50,7 +50,7 @@ export function Button({
         style,
       ]}
     >
-      <Text style={{ color: fg, fontSize: kind === "text" ? 14 : 15, fontWeight: "600" }}>{label}</Text>
+      <Text style={{ color: fg, ...font.body, fontWeight: "600" }}>{label}</Text>
     </Pressable>
   )
 }
@@ -95,7 +95,7 @@ export function Row({
       style={({ pressed }) => [styles.row, { borderColor: theme.line }, pressed && { backgroundColor: theme.surface2 }, disabled && { opacity: 0.4 }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={{ ...font.body, fontSize: 16, fontWeight: "500", color: armed || danger ? theme.danger : theme.ink }}>{armed ? confirm : label}</Text>
+        <Text style={{ ...font.bodyL, fontWeight: "500", color: armed || danger ? theme.danger : theme.ink }}>{armed ? confirm : label}</Text>
         {sub && !armed && <Text style={{ ...font.footnote, color: theme.ink2, marginTop: 2 }}>{sub}</Text>}
       </View>
       {right}
@@ -112,7 +112,7 @@ export function LinkRow({ theme, label, onPress, expanded }: { theme: Theme; lab
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       style={({ pressed }) => [styles.row, { borderColor: theme.line }, pressed && { backgroundColor: theme.surface2 }]}
     >
-      <Text style={{ flex: 1, ...font.body, fontSize: 16, fontWeight: "500", color: theme.ink }}>{label}</Text>
+      <Text style={{ flex: 1, ...font.bodyL, fontWeight: "500", color: theme.ink }}>{label}</Text>
       <Icon name={expanded === undefined ? "chevronRight" : expanded ? "chevronUp" : "chevronDown"} color={theme.ink2} size={20} />
     </Pressable>
   )
@@ -145,7 +145,7 @@ export function Toggle({ theme, value, onChange, label }: { theme: Theme; value:
         borderColor: value ? theme.ink : theme.lineStrong,
       }}
     >
-      <Animated.View style={[{ width: 23, height: 23, borderRadius: 12, backgroundColor: value ? theme.surface : theme.lineStrong }, thumb]} />
+      <Animated.View style={[{ width: 23, height: 23, borderRadius: radius.md, backgroundColor: value ? theme.surface : theme.lineStrong }, thumb]} />
     </Pressable>
   )
 }
@@ -153,7 +153,7 @@ export function Toggle({ theme, value, onChange, label }: { theme: Theme; value:
 export function ToggleRow({ theme, label, value, onChange }: { theme: Theme; label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
     <Pressable onPress={() => onChange(!value)} accessible={false} style={[styles.row, { borderColor: theme.line }]}>
-      <Text style={{ flex: 1, ...font.body, fontSize: 16, fontWeight: "500", color: theme.ink }}>{label}</Text>
+      <Text style={{ flex: 1, ...font.bodyL, fontWeight: "500", color: theme.ink }}>{label}</Text>
       <Toggle theme={theme} label={label} value={value} onChange={onChange} />
     </Pressable>
   )
@@ -193,7 +193,7 @@ export function Segmented<T extends string>({
               on ? { backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.ink2 } : pressed && { backgroundColor: theme.surface },
             ]}
           >
-            <Text style={{ fontSize: 14, fontWeight: "600", color: on ? theme.ink : theme.ink2 }} maxFontSizeMultiplier={1.3}>
+            <Text style={{ ...font.body, fontWeight: "600", color: on ? theme.ink : theme.ink2 }} maxFontSizeMultiplier={1.3}>
               {text}
             </Text>
           </Pressable>
@@ -242,17 +242,20 @@ export function IconButton({
   )
 }
 
+/** One label style for every group and field: 12/600, uppercase, tracked. */
+const labelText = (theme: Theme) => ({ ...font.caption, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, textTransform: "uppercase" }) as const
+
 export function SectionLabel({ theme, children }: { theme: Theme; children: string }) {
   return (
-    <Text style={{ ...font.caption, fontWeight: "600", letterSpacing: 0.6, color: theme.ink2, marginTop: space.xl, marginBottom: space.xs, textTransform: "uppercase" }} accessibilityRole="header">
+    <Text style={{ ...labelText(theme), marginTop: space.xl, marginBottom: space.xs }} accessibilityRole="header">
       {children}
     </Text>
   )
 }
 
-/** A small label over a field or group ("Your name", "Appearance"). */
+/** The same label over a field or group ("Your name", "Appearance"), without the section's top space. */
 export function FieldLabel({ theme, children }: { theme: Theme; children: string }) {
-  return <Text style={{ ...font.caption, fontWeight: "600", color: theme.ink2, marginBottom: 6 }}>{children}</Text>
+  return <Text style={{ ...labelText(theme), marginBottom: 6 }}>{children}</Text>
 }
 
 /**

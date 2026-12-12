@@ -63,8 +63,8 @@ export function ClockChip({ theme, elapsedMs, started, paused, solved, showClock
         accessibilityRole="button"
         accessibilityLabel={solved ? `Solved in ${exact}` : `Resume, ${exact}`}
       >
-        <Icon name={solved ? "check" : "play"} size={14} color={paused ? theme.bg : theme.me} />
-        <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.me, fontWeight: "700" }]} maxFontSizeMultiplier={1.3}>{exact}</Text>
+        <Icon name={solved ? "check" : "play"} size={14} color={paused ? theme.bg : theme.ink2} />
+        <Text style={[s.text, paused && { color: theme.bg }, solved && { color: theme.ink2, fontWeight: "600" }]} maxFontSizeMultiplier={1.3}>{exact}</Text>
       </Pressable>
     )
   }

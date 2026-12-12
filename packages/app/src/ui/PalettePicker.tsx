@@ -82,8 +82,8 @@ function MiniBoard({ t }: { t: Theme }) {
                   selected && { backgroundColor: tint, borderWidth: 1.5, borderColor: t.selectEdge },
                 ]}
               >
-                {r === 0 && c === 0 && <Text style={{ fontSize: 14, lineHeight: 16, fontWeight: "600", color: t.given }} maxFontSizeMultiplier={1}>5</Text>}
-                {selected && <Text style={{ fontSize: 14, lineHeight: 16, fontWeight: "500", color: t.entered }} maxFontSizeMultiplier={1}>3</Text>}
+                {r === 0 && c === 0 && <Text style={{ fontSize: 13, lineHeight: 16, fontWeight: "600", color: t.given }} maxFontSizeMultiplier={1}>5</Text>}
+                {selected && <Text style={{ fontSize: 13, lineHeight: 16, fontWeight: "500", color: t.entered }} maxFontSizeMultiplier={1}>3</Text>}
               </View>
             )
           })}
