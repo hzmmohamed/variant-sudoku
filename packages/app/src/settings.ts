@@ -9,7 +9,7 @@ import { store } from "./storage/store"
 import type { Settings } from "./storage/types"
 
 // Build-time default; the web app served by the room server uses its own origin.
-const DEFAULT_SERVER =
+export const DEFAULT_SERVER =
   process.env.EXPO_PUBLIC_ROOM_SERVER ||
   (Platform.OS === "web" && typeof location !== "undefined" && location.protocol.startsWith("http") ? location.origin : "")
 

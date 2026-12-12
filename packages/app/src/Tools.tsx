@@ -1,7 +1,8 @@
 /**
  * Tools under the board (decisions 1A / 2A, design/ux-audit items 2 and 10).
  *
- * - Mode bar with one sliding active segment (180 ms).
+ * - Mode bar: icon tabs, the active one wider and named (design/solve-layout
+ *   2A); the active segment slides and grows (180 ms).
  * - The pad has the same height in every mode (3 × keyH + 2 × 6), so nothing
  *   jumps when switching: digits (3×3 + undo / redo / delete), colours
  *   (Alternate row + 5×2 swatches), pen (hint, undo / redo, clear mine).
@@ -13,7 +14,9 @@ import * as Haptics from "expo-haptics"
 import { useEffect, useRef, useState } from "react"
 import { Platform, Pressable, type PressableProps, StyleSheet, Text, View } from "react-native"
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
+import { Swatch } from "./patterns"
 import type { Theme } from "./theme"
+import { ModeIcon } from "./ui/ModeIcon"
 import type { Mode, Solve } from "./useSolve"
 
 const MODES: ReadonlyArray<readonly [Mode, string]> = [
@@ -32,15 +35,24 @@ interface ToolsProps {
   readonly theme: Theme
   readonly keyH: number
   readonly haptics: boolean
+  /** Show each colour's pattern on its key (Settings → Patterns on colours). */
+  readonly patterns?: boolean
+  /** The pairs-and-triples lens (design/hints 2A): a toggle after the mode tabs, not a mode. */
+  readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
 }
 
-export function Tools({ solve, theme, keyH, haptics }: ToolsProps) {
+export function Tools({ solve, theme, keyH, haptics, patterns = false, lens }: ToolsProps) {
   return (
     <View style={{ gap: 10 }}>
-      <ModeBar solve={solve} theme={theme} />
+      <View style={{ flexDirection: "row", gap: GAP }}>
+        <View style={{ flex: 1 }}>
+          <ModeBar solve={solve} theme={theme} />
+        </View>
+        {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} />}
+      </View>
       <View style={{ height: padHeight(keyH) }}>
         {solve.mode === "colour" ? (
-          <ColourPad solve={solve} theme={theme} keyH={keyH} />
+          <ColourPad solve={solve} theme={theme} keyH={keyH} patterns={patterns} />
         ) : solve.mode === "pen" ? (
           <PenPad solve={solve} theme={theme} keyH={keyH} />
         ) : (
@@ -51,28 +63,73 @@ export function Tools({ solve, theme, keyH, haptics }: ToolsProps) {
   )
 }
 
+const ACTIVE = 1.7 // the active tab's width, in shares of an idle tab (2A)
+const SLIDE = { duration: 180, easing: Easing.out(Easing.cubic) }
+
+/** Icon tabs; the active one is wider and adds its name (design/solve-layout 2A). */
 function ModeBar({ solve, theme }: { solve: Solve; theme: Theme }) {
   const s = styles(theme)
   const [w, setW] = useState(0)
   const index = MODES.findIndex(([m]) => m === solve.mode)
+  const unit = (w - 8) / (MODES.length - 1 + ACTIVE)
   const x = useSharedValue(0)
-  const segW = (w - 8) / MODES.length
+  const width = useSharedValue(0)
   useEffect(() => {
-    x.value = withTiming(index * segW, { duration: 180, easing: Easing.out(Easing.cubic) })
-  }, [index, segW, x])
-  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
+    x.value = withTiming(index * unit, SLIDE)
+    width.value = withTiming(ACTIVE * unit, SLIDE)
+  }, [index, unit, x, width])
+  const slide = useAnimatedStyle(() => ({ width: width.value, transform: [{ translateX: x.value }] }))
   return (
     <View style={s.modebar} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
-      {w > 0 && <Animated.View style={[s.modeOn, { width: segW }, slide]} />}
-      {MODES.map(([mode, label]) => {
-        const on = solve.mode === mode
-        return (
-          <Pressable key={mode} onPress={() => solve.setMode(mode)} style={s.mode} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-            <Text style={[s.modeText, on && { color: theme.ink }]}>{label}</Text>
-          </Pressable>
-        )
-      })}
+      {w > 0 && <Animated.View style={[s.modeOn, slide]} />}
+      {MODES.map(([mode, label]) => (
+        <ModeTab key={mode} mode={mode} label={label} on={solve.mode === mode} theme={theme} onPress={() => solve.setMode(mode)} />
+      ))}
     </View>
+  )
+}
+
+function ModeTab({ mode, label, on, theme, onPress }: { mode: Mode; label: string; on: boolean; theme: Theme; onPress: () => void }) {
+  const s = styles(theme)
+  const grow = useSharedValue(on ? ACTIVE : 1)
+  useEffect(() => {
+    grow.value = withTiming(on ? ACTIVE : 1, SLIDE)
+  }, [on, grow])
+  const flex = useAnimatedStyle(() => ({ flex: grow.value }))
+  const color = on ? theme.ink : theme.ink2
+  return (
+    <Animated.View style={flex}>
+      <Pressable onPress={onPress} style={s.mode} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+        <ModeIcon mode={mode} color={color} theme={theme} />
+        {on && (
+          <Text style={[s.modeText, { color }]} numberOfLines={1}>
+            {label}
+          </Text>
+        )}
+      </Pressable>
+    </Animated.View>
+  )
+}
+
+/** Two capsules: the pairs-and-triples lens. Filled with ink while on. */
+function LensKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle: () => void }) {
+  const fg = on ? theme.bg : theme.ink
+  const capsule = { width: 9, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: fg }
+  return (
+    <Pressable
+      onPress={onToggle}
+      style={({ pressed }) => [
+        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 3 },
+        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
+        pressed && { transform: [{ scale: 0.96 }] },
+      ]}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel="Highlight pairs and triples"
+    >
+      <View style={capsule} />
+      <View style={capsule} />
+    </Pressable>
   )
 }
 
@@ -193,7 +250,7 @@ function PenPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: numb
   )
 }
 
-function ColourPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: number }) {
+function ColourPad({ solve, theme, keyH, patterns }: { solve: Solve; theme: Theme; keyH: number; patterns: boolean }) {
   const s = styles(theme)
   const { chain } = solve
   const chip = (label: string, on: boolean, onPress: () => void, colour?: string) => (
@@ -220,7 +277,7 @@ function ColourPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: n
               </Key>
             ) : (
               <Key key={k} onPress={() => solve.pressKey(String(k))} style={({ pressed }: { pressed: boolean }) => [s.key, { padding: 5 }, pressed && s.keyPressed]} accessibilityLabel={`Colour ${k}`}>
-                <View style={{ flex: 1, alignSelf: "stretch", borderRadius: 8, backgroundColor: theme.colours[k] }} />
+                <Swatch k={k} theme={theme} patterns={patterns} />
               </Key>
             ),
           )}
@@ -233,9 +290,10 @@ function ColourPad({ solve, theme, keyH }: { solve: Solve; theme: Theme; keyH: n
 const styles = (t: Theme) =>
   StyleSheet.create({
     modebar: { flexDirection: "row", padding: 4, height: 44, backgroundColor: t.surface2, borderRadius: 12 },
-    modeOn: { position: "absolute", left: 4, top: 4, bottom: 4, backgroundColor: t.surface, borderRadius: 8, borderWidth: 1, borderColor: t.line },
-    mode: { flex: 1, alignItems: "center", justifyContent: "center" },
-    modeText: { fontSize: 13, fontWeight: "600", color: t.ink2 },
+    // ink2 outline: the active segment must stand out at ≥ 3:1 (WCAG 1.4.11); line on surface2 is ~1.2:1
+    modeOn: { position: "absolute", left: 4, top: 4, bottom: 4, backgroundColor: t.surface, borderRadius: 8, borderWidth: 1, borderColor: t.ink2 },
+    mode: { flex: 1, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+    modeText: { fontSize: 12.5, fontWeight: "600", color: t.ink2 },
     key: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 12 },
     keyPressed: { backgroundColor: t.surface2, borderColor: t.ink3 },
     keyText: { fontWeight: "500", color: t.ink },

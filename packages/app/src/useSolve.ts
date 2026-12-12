@@ -10,6 +10,7 @@
  */
 import {
   type CellIndex,
+  cellsWithDigit,
   type CellView,
   type InputMode,
   inverseOps,
@@ -22,6 +23,7 @@ import {
   type SolveEvent,
   type SolveOp,
   SolveState,
+  smartSelect,
 } from "@variant-sudoku/core"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
@@ -204,15 +206,21 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
   const setChainNext = useCallback((next: "a" | "b") => setChain((c) => ({ ...c, next })), [])
 
   const drawPen = useCallback(
-    (points: Array<readonly [number, number]>) => commit([{ _tag: "SetPen", cells: [], id: randomId(10), points }]),
+    (points: ReadonlyArray<readonly [number, number]>) => commit([{ _tag: "SetPen", cells: [], id: randomId(10), points }]),
     [commit],
   )
   const erasePen = useCallback((id: string) => commit([{ _tag: "SetPen", cells: [], id, points: null }]), [commit])
 
   /** Long-press a digit key: select every cell that shows it. */
   const selectDigit = useCallback(
-    (digit: string) => setSelection(view.flatMap((c, i) => (c.value === digit ? [i] : []))),
+    (digit: string) => setSelection(cellsWithDigit(view, digit)),
     [view],
+  )
+
+  /** Long-press a cell: select the cells like it, for the current tool (design/long-press). */
+  const smartSelectAt = useCallback(
+    (cell: CellIndex) => setSelection(smartSelect(view, cell, inputMode).cells),
+    [view, inputMode],
   )
 
   const history = useCallback(() => state.history(), [state])
@@ -239,6 +247,7 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     drawPen,
     erasePen,
     selectDigit,
+    smartSelectAt,
     applyRemote,
     history,
     /** Commit ops as one undoable step (e.g. Start over). */

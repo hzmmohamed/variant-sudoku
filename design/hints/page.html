@@ -1,0 +1,191 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Hints: pairs and triples</h1><span>Round 1 · all 3 decided (see decision.md) · design system: design/_kit/kit.css · plan: design/hints/plan.md</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a><a href="#Now">Now</a>
+    <a href="#1A" class="rec">1A Capsules</a><a href="#1B">1B Rings</a><a href="#1C">1C Spotlight</a>
+    <a href="#2A" class="rec">2A Lens key</a><a href="#2B">2B Top bar</a><a href="#2C">2C Menu</a>
+    <a href="#3">3 Hint ladder</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">Step 1 of the hints plan: a switch that highlights every pair and triple in your own centre marks, so you don't have to hold them in your head. It never adds or removes a mark. Step 2 (nudges) is sketched for a direction only.</p>
+
+  <article class="rv-q" data-q="1" data-status="decided">
+    <h3><b>1</b>How do pairs and triples look on the board?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q1" value="A" checked><span><b>1A</b> Capsules <small>· 2 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Rings <small>· 2 days</small></span></label>
+      <label><input type="radio" name="q1" value="C"><span><b>1C</b> Spotlight <small>· 3 days</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1A:</b> the highlight wraps the marks themselves, so the pair's digits are what you see, and cell edges stay free for cages and selection.
+      <span class="rv-principle">Proximity</span><span class="rv-principle">Recognition over recall</span></p>
+    <details><summary>What 1A gives up, and why not 1B or 1C</summary>
+      <ul class="rv-notes">
+        <li><b>1A gives up:</b> with two triples close together you can't see which cells belong to which; tapping a capsule names its group.</li>
+        <li><b>Not 1B:</b> rings sit on the cell edge, next to cage outlines, the selection and corner marks; on a busy variant board they read as one more line.</li>
+        <li><b>Not 1C:</b> one group at a time is clear, but you have to step through them, so it stops being an at-a-glance tool.</li>
+        <li><b>Same in every option:</b> pairs solid, triples dashed; a line above the tools says how many there are (also read out by screen readers); the switch is yours only, never your partner's.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="decided">
+    <h3><b>2</b>Where does the switch live?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A" checked><span><b>2A</b> Lens key beside the tabs <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> Top bar <small>· ½ day</small></span></label>
+      <label><input type="radio" name="q2" value="C"><span><b>2C</b> Menu <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> it sits under your thumb next to Centre, where you write the marks it reads, and shows whether it's on.
+      <span class="rv-principle">Fitts's law</span><span class="rv-principle">Visibility of system status</span></p>
+    <details><summary>What 2A gives up, and why not 2B or 2C</summary>
+      <ul class="rv-notes">
+        <li><b>2A gives up:</b> the mode tabs lose 54 px of width (each idle tab is still 44 px).</li>
+        <li><b>Not 2B:</b> the top bar already holds the title, timer and menu (plus the call pill in a room); it's the far end of the phone.</li>
+        <li><b>Not 2C:</b> two taps each way, and nothing on the solve screen says the tool exists.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="decided">
+    <h3><b>3</b>Step 2 direction: a three-rung hint ladder in a card? (confirm)</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="yes" checked><span>Yes, plan step 2 this way</span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="no"><span>No, rethink it</span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why yes:</b> each tap reveals one rung, where, then what, then the deduction, so you stop the moment you see it.
+      <span class="rv-principle">Progressive disclosure</span></p>
+    <details><summary>More</summary>
+      <ul class="rv-notes">
+        <li>Not built in this round. The sketch shows the rungs, not final copy or layout.</li>
+        <li>Hints are private: "Show Sara" sends your current rung to your partner as a ping-like "look here", never more.</li>
+        <li>"Cross them out" is the only thing that edits the board, and only when you tap it.</li>
+      </ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (0)</summary><ul class="rv-notes"></ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · How pairs and triples look</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th>Now</th><th class="rec">1A Capsules ★</th><th>1B Rings</th><th>1C Spotlight</th></tr></thead>
+    <tbody>
+      <tr><th>All groups at a glance</th><td class="worst">Nothing shown</td><td class="best">Yes</td><td class="best">Yes</td><td class="worst">One at a time</td></tr>
+      <tr><th>Clashes with cages, selection</th><td>—</td><td class="best">No, sits on the marks</td><td class="worst">Shares the cell edge</td><td>Dims the board</td></tr>
+      <tr><th>Which cells go together</th><td>—</td><td>Same digits; tap to name</td><td>Same digits; tap to name</td><td class="best">Named in the bar</td></tr>
+      <tr><th>On coloured cells</th><td>—</td><td class="best">Paper behind the marks</td><td>Cased ring, fill stays</td><td>Cased ring, rest dimmed</td></tr>
+      <tr><th>Cost</th><td>—</td><td class="best">2 days</td><td class="best">2 days</td><td class="worst">3 days</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>2 · Where the switch lives</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">2A Lens key ★</th><th>2B Top bar</th><th>2C Menu</th></tr></thead>
+    <tbody>
+      <tr><th>Taps to turn on</th><td class="best">1</td><td class="best">1</td><td class="worst">2, plus close</td></tr>
+      <tr><th>Reach</th><td class="best">Thumb zone</td><td class="worst">Top of the phone</td><td>Bottom sheet</td></tr>
+      <tr><th>Shows it's on</th><td class="best">Filled key</td><td>Filled icon</td><td class="worst">Only in the menu</td></tr>
+      <tr><th>Costs space</th><td>Tabs 54 px narrower</td><td class="worst">Title shorter</td><td class="best">None</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>3 · Step 2 direction</h2>
+  <p class="rv-notes">Yes: see <a href="#3">3 Hint ladder</a>. No: nothing is drawn.</p>
+</section>
+
+<section class="rv-view" id="Now" data-decision="1">
+  <p class="rv-lede">Now · centre marks show as written; spotting a pair is up to you.</p>
+  <div class="rv-state on" data-state="board">{{now}}</div>
+</section>
+
+<section class="rv-view" id="1A" data-decision="1">
+  <p class="rv-lede"><b>1A Capsules</b> · a paper capsule with a violet edge wraps each pair's and triple's marks · 2 days</p>
+  <div class="rv-states"><button data-state="on">On</button><button data-state="tap">Tap a capsule</button></div>
+  <div class="rv-state" data-state="on">{{v1a}}</div>
+  <div class="rv-state" data-state="tap">{{v1a_tap}}</div>
+  <details><summary>Notes (4)</summary><ul class="rv-notes">
+    <li>Pairs: solid edge. Triples: dashed edge. The difference never relies on colour.</li>
+    <li>The capsule's paper fill keeps the marks at full contrast on any colour (row 7: blue; row 3: amber).</li>
+    <li>Tapping a capsule selects the cell as today and names its group for 2 s, thickening its capsules.</li>
+    <li>A pair in two units (column 2 and box 7) is one group.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="1B" data-decision="1">
+  <p class="rv-lede"><b>1B Rings</b> · a rounded violet ring inside each cell of a group · 2 days</p>
+  <div class="rv-states"><button data-state="on">On</button></div>
+  <div class="rv-state" data-state="on">{{v1b}}</div>
+  <p class="rv-notes">Tap: same as 1A.</p>
+</section>
+
+<section class="rv-view" id="1C" data-decision="1">
+  <p class="rv-lede"><b>1C Spotlight</b> · one group at a time, the rest of the board dimmed; step with ‹ › · 3 days</p>
+  <div class="rv-states"><button data-state="first">First group</button><button data-state="next">Third group</button></div>
+  <div class="rv-state" data-state="first">{{v1c}}</div>
+  <div class="rv-state" data-state="next">{{v1c_next}}</div>
+</section>
+
+<section class="rv-view" id="2A" data-decision="2">
+  <p class="rv-lede"><b>2A Lens key</b> · a key at the end of the tab row, filled while on · ½ day</p>
+  <div class="rv-states"><button data-state="off">Off</button><button data-state="on">On</button></div>
+  <div class="rv-state" data-state="off">{{v2a_off}}</div>
+  <div class="rv-state" data-state="on">{{v2a_on}}</div>
+  <details><summary>Notes (2)</summary><ul class="rv-notes">
+    <li>It's a toggle, not a mode: your current tab stays active and you keep writing marks with it on.</li>
+    <li>Screen readers: "Highlight pairs and triples, switch, on".</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="2B" data-decision="2">
+  <p class="rv-lede"><b>2B Top bar</b> · an icon button between the timer and the menu · ½ day</p>
+  <div class="rv-states"><button data-state="on">On</button></div>
+  <div class="rv-state" data-state="on">{{v2b}}</div>
+</section>
+
+<section class="rv-view" id="2C" data-decision="2">
+  <p class="rv-lede"><b>2C Menu</b> · a switch row in the ⋯ menu · ½ day</p>
+  <div class="rv-states"><button data-state="menu">Menu open</button></div>
+  <div class="rv-state" data-state="menu">{{v2c}}</div>
+</section>
+
+<section class="rv-view" id="3" data-decision="3">
+  <p class="rv-lede"><b>3 Hint ladder</b> (sketch) · a bulb key opens a card; each tap climbs one rung · not in this round</p>
+  <div class="rv-states"><button data-state="s0">Stuck</button><button data-state="s1">1 Where</button><button data-state="s2">2 What</button><button data-state="s3">3 Show</button></div>
+  <div class="rv-state" data-state="s0">{{s0}}</div>
+  <div class="rv-state" data-state="s1">{{s1}}</div>
+  <div class="rv-state" data-state="s2">{{s2}}</div>
+  <div class="rv-state" data-state="s3">{{s3}}</div>
+  <details><summary>Notes (4)</summary><ul class="rv-notes">
+    <li>The bulb never pops anything up. After a long stuck stretch it may glow once; a setting turns that off.</li>
+    <li>If a mark or digit is wrong, the first rung says so ("something in row 3 doesn't add up") before any technique.</li>
+    <li>"What's a triple?" opens a short explainer on a mini board.</li>
+    <li>Closing at any rung leaves the board as it was.</li>
+  </ul></details>
+</section>
+
+<section class="rv-view" id="appendix">
+  <details><summary>Design system used</summary><p class="rv-notes">design/_kit/kit.css, mirrored from packages/app/src/theme.ts. Tabs and top bar as decided in design/solve-layout (icon tabs, the active one named; "Rules ›" under the title). NEW: the <code>--hint</code> token (violet, light and dark) and the <code>sv-hint-*</code>, <code>hint-card</code> and <code>lens</code> classes. The parallel board-contrast work changes the fill palette; the highlight is cased so it doesn't depend on the fills.</p></details>
+  <details><summary>Accessibility (WCAG 2 AA, both themes)</summary><ul class="rv-notes">
+    <li>The violet edge is always cased by paper on both sides, so it needs 3:1 only against the surface: 9.1:1 light, 9.4:1 dark. Against the fills directly it can't pass in dark mode (the mid-tone blue fill leaves 1.7:1), hence the casing.</li>
+    <li>Marks inside a capsule are on paper: pencil on surface 7.0:1 light, 7.8:1 dark, whatever the cell's colour.</li>
+    <li>Not colour only: the capsule or ring shape marks a group; solid vs dashed marks pair vs triple; the count line says it in words; screen readers get "pair 2 8, row 4" on the cell.</li>
+    <li>Dimming (1C) keeps dimmed text at least 4.5:1 on the surface: it covers fills, not ink.</li>
+  </ul></details>
+  <details><summary>For engineering</summary><ul class="rv-notes">
+    <li>Core: <code>houses(puzzle)</code> lists every all-different group (rows, columns, regions, diagonals, disjoint groups, cages, thermos, renbans); <code>markSubsets(puzzle, view)</code> finds naked pairs and triples in centre marks. Corner marks are ignored: in Snyder notation they mean "the digit is in one of these cells", not a cell's candidates.</li>
+    <li>App: the switch is local state per puzzle, not a SolveOp; nothing goes over the wire.</li>
+    <li>Board.tsx draws the capsules after setter lines and before the marks, like the selection fill.</li>
+  </ul></details>
+</section>
+
+</main>

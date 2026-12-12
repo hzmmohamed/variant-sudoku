@@ -24,6 +24,20 @@ export type PuzzleRef =
 
 export const SUDOKUPAD_API = "https://sudokupad.app/api/puzzle/"
 
+const SUDOKUPAD_ID = /^[A-Za-z0-9_-]{4,64}$/
+
+/** A SudokuPad short id (what the room server's `/puzzle/:id` accepts). */
+export const isSudokuPadId = (token: string): boolean => SUDOKUPAD_ID.test(token)
+
+/**
+ * Where to fetch `url` from. Browsers can't read SudokuPad's API directly
+ * (it only allows the origin `http://localhost`), so on web the room server's
+ * `GET /puzzle/:id` proxies it; pass that server as `proxy`. Native fetches
+ * aren't subject to CORS and pass no proxy.
+ */
+export const sudokuPadFetchUrl = (url: string, proxy: string): string =>
+  proxy && url.startsWith(SUDOKUPAD_API) ? `${proxy.replace(/\/+$/, "")}/puzzle/${url.slice(SUDOKUPAD_API.length)}` : url
+
 const INLINE_PREFIXES: ReadonlyArray<readonly [prefix: string, format: "scl" | "fpuzzles"]> = [
   ["fpuzzles", "fpuzzles"],
   ["fpuz", "fpuzzles"],
@@ -38,7 +52,7 @@ const classify = (token: string): PuzzleRef | undefined => {
       return { _tag: "Inline", format, payload: token.slice(prefix.length) }
     }
   }
-  if (/^[A-Za-z0-9_-]{4,64}$/.test(token)) return { _tag: "SudokuPadId", id: token }
+  if (isSudokuPadId(token)) return { _tag: "SudokuPadId", id: token }
   return undefined
 }
 

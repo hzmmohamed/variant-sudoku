@@ -8,6 +8,16 @@ voice (or video) call, and see what the other is pointing at. Puzzles come
 from SudokuPad and f-puzzles links. Every solve keeps its full log, so you
 can replay it and see its arc: where it was hard and where it broke open.
 
+## Install
+
+- **F-Droid (recommended, gets updates):** open
+  <https://variantsudoku-rooms-prod-elid2pbayxgr46go.hzmmohamed.workers.dev/fdroid/> on your phone and tap
+  "Add the repo to F-Droid", then install Cellmates from F-Droid.
+- **APK:** [cellmates.apk](https://github.com/hzmmohamed/variant-sudoku/releases/latest/download/cellmates.apk)
+  from the latest release.
+
+Every merge to `main` publishes a new version to both.
+
 ## What it does
 
 - **Solving**:
@@ -25,7 +35,7 @@ can replay it and see its arc: where it was hard and where it broke open.
   - Edits sync through a small room server.
   - Your partner's selection shows as a dashed outline. Holding a cell pings
     it for both of you, and your partner's new digits flash in their colour.
-  - A peer-to-peer voice call runs alongside, with optional video.
+  - An opt-in peer-to-peer voice call (optional video): joining a room never takes the mic.
 - **Solve story**: a progress curve over solving time with stuck stretches and
   break-ins marked, who placed what, and a replay you can scrub.
 
@@ -85,6 +95,8 @@ under Settings (⚙ in the library).
 - **`/turn`:** short-lived TURN credentials from a Cloudflare Realtime TURN
   key, so calls connect even on strict mobile networks.
 - **The web app** as static assets.
+- **Our F-Droid repo** at `/fdroid/` (landing page) and `/fdroid/repo`, from
+  an R2 bucket that `release.yml` fills.
 
 ```sh
 cd packages/worker
@@ -105,8 +117,14 @@ To run it locally in workerd without a Cloudflare account:
   attaches it as an artifact.
 - `.github/workflows/release.yml` runs on every merge to `main`:
   1. Deploys the Cloudflare stack (`alchemy deploy --stage prod`).
-  2. Builds a signed APK pointing at the deployed URL.
-  3. Publishes it as the `latest` GitHub release, which phones download.
+  2. Builds an APK signed with the release key, pointing at the deployed URL,
+     and checks it isn't debug-signed.
+  3. Publishes it as GitHub release `v0.1.N` (`cellmates-0.1.N.apk`, plus
+     `cellmates.apk` for a stable download link).
+  4. Rebuilds the F-Droid repo (`scripts/fdroid-repo.sh`, app metadata in
+     `fdroid/metadata/`) and uploads it with a landing page to the stack's R2
+     bucket `cellmates-fdroid`; the Worker serves it at `/fdroid/`. The repo
+     index is signed with the same release key.
 
 One-time setup:
 
@@ -151,5 +169,9 @@ PORT=8787 DATA_DIR=./rooms node dist/server.mjs
 
 - Puzzles belong to their setters. Test fixtures are synthetic; never commit
   real puzzles.
-- `packages/core/src/import/puzzlezipper.ts` is ported from SudokuPad's
-  sudokutools and stays under MPL-2.0. The project license is not chosen yet.
+- License: MIT (`LICENSE`), except
+  `packages/core/src/import/puzzlezipper.ts`, which is ported from
+  SudokuPad's sudokutools and stays under MPL-2.0.
+- Android app id: `io.github.hzmmohamed.cellmates`; deep links use
+  `cellmates://` (links with the old `variantsudoku://` scheme still open).
+- Official F-Droid inclusion: see `fdroid/README.md`.

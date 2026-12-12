@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.variantsudoku.app",
+      "package": "io.github.hzmmohamed.cellmates",
       "intentFilters": [
         {
           "action": "VIEW",
@@ -66,12 +66,26 @@
           "android": {
             "enabled": true,
             "singleShareMimeTypes": [
-              "text/plain"
+              "text/plain",
+              "application/json"
             ]
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F4EF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#171614"
           }
         }
       ]
     ],
-    "scheme": "variantsudoku"
+    "scheme": "cellmates"
   }
 }

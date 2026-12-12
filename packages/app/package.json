@@ -1,6 +1,7 @@
 {
   "name": "@variant-sudoku/app",
   "version": "1.0.0",
+  "license": "MIT",
   "main": "index.ts",
   "dependencies": {
     "@config-plugins/react-native-webrtc": "^15.0.2",
@@ -18,6 +19,7 @@
     "expo-linking": "~58.0.17",
     "expo-screen-capture": "~58.0.6",
     "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "qrcode": "^1.5.4",
     "react": "19.3.0",

@@ -13,3 +13,4 @@ packages/server/rooms/
 packages/worker/.local/
 .alchemy/
 packages/worker/.alchemy/
+__pycache__/

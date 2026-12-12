@@ -8,8 +8,14 @@
  */
 import { Schema } from "effect"
 import { SolveEvent } from "./board"
+import { TimerEvent, TimerOp, TimerSeed } from "./timer"
 
-const Peer = Schema.Struct({ actor: Schema.String, name: Schema.String })
+/** How a member who is not connected right now shows to the others (see presence.ts). */
+export const PeerAbsence = Schema.Literals(["away", "reconnecting"])
+export type PeerAbsence = typeof PeerAbsence.Type
+
+/** A member as the server lists them. `status` is absent while they are connected. */
+const Peer = Schema.Struct({ actor: Schema.String, name: Schema.String, status: Schema.optional(PeerAbsence) })
 export type Peer = typeof Peer.Type
 
 export const ClientMessage = Schema.Union([
@@ -23,12 +29,26 @@ export const ClientMessage = Schema.Union([
     events: Schema.optional(Schema.Array(SolveEvent)),
     /** Only look (join screen): get the Welcome without becoming a member. */
     peek: Schema.optional(Schema.Boolean),
+    /** This device's clock, used only to seed a room that has none yet (a solo solve becoming a room). */
+    timer: Schema.optional(TimerSeed),
+    /** Whether the app is in the foreground and in use; absent means yes. */
+    active: Schema.optional(Schema.Boolean),
   }),
   Schema.TaggedStruct("Events", { events: Schema.Array(SolveEvent) }),
   /** Ephemeral: what this member has selected, and an optional ping. */
   Schema.TaggedStruct("Presence", { selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   /** WebRTC signalling for the call, relayed as-is to one member. */
   Schema.TaggedStruct("Signal", { to: Schema.String, data: Schema.Unknown }),
+  /** Start, pause, resume or reset the shared clock; the server stamps the time. */
+  Schema.TaggedStruct("Timer", { id: Schema.String, op: TimerOp }),
+  /** The app went to the background or quiet ("away" / "idle"), or came back. */
+  Schema.TaggedStruct("Active", { active: Schema.Boolean, reason: Schema.optional(Schema.Literals(["away", "idle"])) }),
+  /**
+   * Leaving on purpose, sent just before closing the socket. `away`: the app
+   * went to the background and will be back; otherwise the member left.
+   * A socket that closes without one counts as a dropped connection.
+   */
+  Schema.TaggedStruct("Bye", { away: Schema.Boolean }),
 ])
 export type ClientMessage = typeof ClientMessage.Type
 
@@ -37,13 +57,24 @@ export const ServerMessage = Schema.Union([
     puzzle: Schema.Unknown,
     events: Schema.Array(SolveEvent),
     peers: Schema.Array(Peer),
+    /** The shared clock's events; absent from servers that predate it. */
+    timer: Schema.optional(Schema.Array(TimerEvent)),
+    /** The server's clock (ms) when sent, so the client can measure its offset. */
+    now: Schema.optional(Schema.Number),
   }),
   Schema.TaggedStruct("Events", { events: Schema.Array(SolveEvent) }),
   Schema.TaggedStruct("PeerJoined", { actor: Schema.String, name: Schema.String }),
   Schema.TaggedStruct("PeerLeft", { actor: Schema.String }),
+  /** A member is gone for now but not left: away (backgrounded) or reconnecting. PeerJoined ends it. */
+  Schema.TaggedStruct("PeerAway", { actor: Schema.String, status: PeerAbsence }),
   Schema.TaggedStruct("Presence", { actor: Schema.String, selection: Schema.Array(Schema.Number), ping: Schema.NullOr(Schema.Number) }),
   Schema.TaggedStruct("Signal", { from: Schema.String, data: Schema.Unknown }),
   Schema.TaggedStruct("Error", { reason: Schema.String }),
+  /**
+   * New clock events, sent to every member. The member who asked also gets
+   * `ack` (its request id), even when the request changed nothing.
+   */
+  Schema.TaggedStruct("Timer", { events: Schema.Array(TimerEvent), now: Schema.Number, ack: Schema.optional(Schema.String) }),
 ])
 export type ServerMessage = typeof ServerMessage.Type
 
@@ -91,7 +122,7 @@ export const inviteUrl = (i: Invite): string => `${i.server}/j/${i.room}?k=${i.s
 
 /** The app's own deep link for an invite (what the join page opens). */
 export const inviteAppUrl = (i: Invite): string =>
-  `variantsudoku://join?s=${encodeURIComponent(i.server)}&r=${i.room}&k=${i.secret}`
+  `cellmates://join?s=${encodeURIComponent(i.server)}&r=${i.room}&k=${i.secret}`
 
 /** Recognise an invite in either form; undefined for anything else. */
 export const parseInvite = (text: string): Invite | undefined => {
@@ -101,7 +132,8 @@ export const parseInvite = (text: string): Invite | undefined => {
   } catch {
     return undefined
   }
-  if (url.protocol === "variantsudoku:") {
+  // "variantsudoku:" is the scheme of builds before the rename to Cellmates.
+  if (url.protocol === "cellmates:" || url.protocol === "variantsudoku:") {
     const server = url.searchParams.get("s")
     const room = url.searchParams.get("r")
     const secret = url.searchParams.get("k")

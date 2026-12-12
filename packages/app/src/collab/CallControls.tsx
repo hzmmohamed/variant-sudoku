@@ -2,12 +2,14 @@
  * Call UI (decision 3A, design/ux-audit §3 Together).
  * - CallPill: compact (avatar + mic glyph) in the top bar. Tap: call sheet.
  *   Long-press: toggle mute.
- * - CallSheet: three round toggles labelled with their current state, a
- *   "Join the call" button when not in it, the invite row, and a two-step
+ * - CallSheet: the call is opt-in. Out of it: "Start a call" / "Join the
+ *   call". In it: three round toggles labelled with their current state
+ *   (mic, audio output, camera), the output list when there are more than
+ *   two outputs, and "Leave the call". Then the invite row and a two-step
  *   "Leave the room".
  * - VideoTile: draggable, springs to the nearest corner; tap swaps views.
  */
-import type { Peer } from "@variant-sudoku/core"
+import type { AudioRoute, PeerView } from "@variant-sudoku/core"
 import { useState } from "react"
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
@@ -19,10 +21,20 @@ import type { Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button, Row } from "../ui/kit"
 
-export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<Peer>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
+export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
   const peer = peers[0]
   const connecting = status !== "connected"
-  const label = connecting ? "Connecting to the room" : peer ? `Solving with ${peer.name || "your partner"}${call.muted ? ", muted" : ""}` : "Waiting for your friend"
+  const who = peer?.name || "your partner"
+  const label = connecting
+    ? "Connecting to the room"
+    : !peer
+      ? "Waiting for your friend"
+      : peer.status === "away"
+        ? `${who} stepped away`
+        : peer.status === "reconnecting"
+          ? `${who} is reconnecting`
+          : `Solving with ${who}${inCall ? (call.muted ? ", in the call, muted" : ", in the call") : call.peerInCall ? ", who is in a call" : ""}`
+  const absent = peer !== undefined && peer.status !== "here"
   return (
     <Pressable
       onPress={onPress}
@@ -32,10 +44,11 @@ export function CallPill({ theme, peers, call, status, inCall, onPress, onToggle
       accessibilityLabel={label}
       accessibilityHint="Opens call controls. Hold to mute."
     >
-      <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3 }]}>
-        <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 12 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
+      <View style={[styles.avatar, { backgroundColor: peer ? theme.partner : theme.ink3, opacity: absent ? 0.45 : 1 }]}>
+        <Text style={{ color: theme.surface, fontWeight: "700", fontSize: 19 }}>{peer ? (peer.name || "?").slice(0, 1).toUpperCase() : "…"}</Text>
       </View>
       {peer && inCall && <Text style={{ fontSize: 14, color: call.muted ? theme.partner : theme.ink, textDecorationLine: call.muted ? "line-through" : "none" }}>🎙</Text>}
+      {peer && !inCall && call.peerInCall && <Text style={{ fontSize: 13, color: theme.ink2 }}>📞</Text>}
     </Pressable>
   )
 }
@@ -46,27 +59,50 @@ interface SheetProps {
   readonly theme: Theme
   readonly call: Call
   readonly inCall: boolean
-  readonly peers: ReadonlyArray<Peer>
+  readonly peers: ReadonlyArray<PeerView>
   readonly onJoinCall: () => void
+  readonly onLeaveCall: () => void
   readonly onInvite: () => void
   readonly onLeave: () => void
 }
 
-export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCall, onInvite, onLeave }: SheetProps) {
+const ROUTE_GLYPH: Record<AudioRoute["kind"], string> = { bluetooth: "🎧", headset: "🎧", speaker: "🔊", earpiece: "📱", other: "🔈" }
+
+export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCall, onLeaveCall, onInvite, onLeave }: SheetProps) {
   const peer = peers[0]
+  const [routesOpen, setRoutesOpen] = useState(false)
+  const name = peer?.name || "Your partner"
   const title = peer ? `With ${peer.name || "your partner"}` : "Solving together"
   const status = !peer
     ? "Nobody else is here yet."
-    : !inCall
-      ? "You're not in the call."
-      : call.status === "connected"
-        ? "In a call."
-        : call.status === "failed"
-          ? "The call couldn't connect. You can still solve together."
-          : "Connecting the call…"
-  const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false) => (
-    <Pressable onPress={onPress} style={{ alignItems: "center", gap: 6, flex: 1 }} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label}>
-      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.line, backgroundColor: theme.surface }]}>
+    : peer.status === "away"
+      ? "They stepped away from the app. If they don't come back in a couple of minutes, they'll show as left."
+      : peer.status === "reconnecting"
+        ? "Their connection dropped. Waiting for them to reconnect…"
+        : !inCall
+          ? call.peerInCall
+            ? `${name} is in the call.`
+            : "No call. Solving side by side? You don't need one."
+          : call.status === "waiting"
+            ? `Waiting for ${peer.name || "your partner"} to join the call.`
+            : call.status === "connected"
+              ? "In the call."
+              : call.status === "failed"
+                ? "The call couldn't connect. You can still solve together."
+                : "Connecting the call…"
+  const current = call.routes.find((r) => r.id === call.route) ?? call.routes[0]
+  const pressRoute = () => {
+    if (call.routes.length > 2) return setRoutesOpen(!routesOpen)
+    const next = call.routes.find((r) => r.id !== current?.id)
+    if (next) call.chooseRoute(next.id)
+  }
+  const toggle = (label: string, glyph: string, on: boolean, onPress: () => void, struck = false, a11y?: string) => (
+    <Pressable
+      onPress={onPress}
+      style={{ alignItems: "center", gap: 6, flex: 1 }}
+      {...(a11y ? { accessibilityRole: "button" as const, accessibilityLabel: a11y } : { accessibilityRole: "switch" as const, accessibilityState: { checked: on }, accessibilityLabel: label })}
+    >
+      <View style={[styles.round, on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { borderColor: theme.ink3, backgroundColor: theme.surface }]}>
         <Text style={{ fontSize: 22, color: on ? theme.bg : theme.ink2, textDecorationLine: struck ? "line-through" : "none" }}>{glyph}</Text>
       </View>
       <Text style={{ fontSize: 12, fontWeight: "500", color: theme.ink2 }}>{label}</Text>
@@ -78,16 +114,30 @@ export function CallSheet({ open, onClose, theme, call, inCall, peers, onJoinCal
       {inCall ? (
         <View style={{ flexDirection: "row", marginBottom: 12 }}>
           {toggle(call.muted ? "Muted" : "Mic on", "🎙", !call.muted, call.toggleMute, call.muted)}
-          {toggle(call.speaker ? "Speaker" : "Earpiece", "🔊", call.speaker, call.toggleSpeaker)}
+          {current && toggle(current.label, ROUTE_GLYPH[current.kind], call.routes.length > 1, pressRoute, false, `Sound through ${current.label}. ${call.routes.length > 1 ? "Change output" : "No other output"}`)}
           {toggle(call.videoOn ? "Camera on" : "Camera off", "📷", call.videoOn, () => void call.toggleVideo())}
         </View>
       ) : (
-        peer && <Button theme={theme} label="Join the call" onPress={onJoinCall} style={{ marginBottom: 12 }} />
+        peer && <Button theme={theme} label={call.peerInCall ? "Join the call" : "Start a call"} onPress={onJoinCall} style={{ marginBottom: 12 }} />
       )}
+      {inCall && routesOpen && call.routes.length > 2 && (
+        <View style={{ marginBottom: 12 }} accessibilityRole="radiogroup" accessibilityLabel="Sound through">
+          {call.routes.map((r) => (
+            <Row
+              key={r.id}
+              theme={theme}
+              label={`${ROUTE_GLYPH[r.kind]}  ${r.label}`}
+              onPress={() => (call.chooseRoute(r.id), setRoutesOpen(false))}
+              right={r.id === current?.id ? <Text style={{ color: theme.ink, fontWeight: "700" }}>✓</Text> : undefined}
+            />
+          ))}
+        </View>
+      )}
+      {inCall && <Button theme={theme} kind="secondary" label="Leave the call" onPress={() => (setRoutesOpen(false), onLeaveCall())} style={{ marginBottom: 12 }} accessibilityLabel="Leave the call; you stay on the board" />}
       <Row theme={theme} label="Invite link" onPress={onInvite} right={<Text style={{ color: theme.ink3 }}>›</Text>} />
       <View style={{ marginTop: 16 }}>
         <Row theme={theme} label="Leave the room" danger confirm="Tap again to leave" onPress={onLeave} />
-        <Text style={{ fontSize: 12, color: theme.ink3, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
+        <Text style={{ fontSize: 12, color: theme.ink2, marginTop: 6 }}>The puzzle and everything on it stay in your library.</Text>
       </View>
     </Sheet>
   )

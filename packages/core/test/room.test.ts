@@ -8,6 +8,9 @@ describe("invites", () => {
     assert.match(i.room, /^[a-z0-9]{10}$/)
     assert.deepStrictEqual(parseInvite(inviteUrl(i)), i)
     assert.deepStrictEqual(parseInvite(inviteAppUrl(i)), i)
+    assert.isTrue(inviteAppUrl(i).startsWith("cellmates://join?"))
+    // links from builds before the rename still open
+    assert.deepStrictEqual(parseInvite(inviteAppUrl(i).replace("cellmates:", "variantsudoku:")), i)
     assert.isUndefined(parseInvite("https://sudokupad.app/abc123"))
     assert.strictEqual(roomSocketUrl("https://rooms.example.org"), "wss://rooms.example.org/ws")
     assert.strictEqual(roomSocketUrl("http://127.0.0.1:8787"), "ws://127.0.0.1:8787/ws")

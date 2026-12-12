@@ -159,11 +159,11 @@ export function ShareCard({ data, options, fonts, boardFonts }: { data: CardData
   )
 }
 
-/** Text that travels with the image. */
-export const shareMessage = (data: CardData): string => {
+/** Text that travels with the image (and, without the link, with a share link). */
+export const shareMessage = (data: CardData, withLink = true): string => {
   const title = data.puzzle.meta.title ?? "a variant sudoku"
   const by = data.puzzle.meta.author ? ` by ${data.puzzle.meta.author}` : ""
   const head = data.solved ? `Solved “${title}”${by} in ${clock(data.elapsedMs)}.` : `“${title}”${by}: ${data.placed} of ${data.toFill} in ${clock(data.elapsedMs)}.`
   const withPartner = data.partner ? ` With ${data.partner}.` : ""
-  return `${head}${withPartner}${data.puzzle.meta.origin?.startsWith("http") ? ` ${data.puzzle.meta.origin}` : ""}`
+  return `${head}${withPartner}${withLink && data.puzzle.meta.origin?.startsWith("http") ? ` ${data.puzzle.meta.origin}` : ""}`
 }

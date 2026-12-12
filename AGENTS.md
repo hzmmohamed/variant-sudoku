@@ -24,7 +24,7 @@ pnpm workspace, Nix dev shells. `CLAUDE.md` is a symlink to this file.
   then serve `dist/`.
 - Android: `nix develop --profile .direnv/mobile-profile .#mobile`, then
   `cd packages/app && pnpm android:apk` → `android/app/build/outputs/apk/release/app-release.apk`
-  (arm64, signed with the debug key; ~3.5 min on butternut). `android/` is generated, never committed.
+  (arm64, signed with the debug key; ~3.5 min on a desktop). `android/` is generated, never committed.
 
 ## Rules
 - Puzzles belong to their setters: test fixtures are synthetic; never commit real puzzles.
@@ -32,3 +32,14 @@ pnpm workspace, Nix dev shells. `CLAUDE.md` is a symlink to this file.
 - New screens and redesigns start as mockups (`design/<feature>/`); no UI code
   for a feature until its `decision.md` exists.
 - Board logic goes in core with a test, not in the app.
+- Accessibility: every UI change meets WCAG 2.x AA contrast in both themes:
+  4.5:1 for text (pencil marks, hints and labels included), 3:1 for large
+  digits and for non-text UI (outlines, focus and selection rings, lines,
+  dots). On the board this holds for every layer combination (fills,
+  selection, marks, setter shapes). Colours come only from `theme.ts`
+  tokens (mirrored in `design/_kit/kit.css`), never literals in components.
+  `packages/core/test/contrast.test.ts` enforces it in `pnpm check`: a new
+  token must join a matrix in `packages/core/src/contrast.ts` (or
+  `DECORATIVE_TOKENS`, with a reason), and a new pairing of tokens gets a
+  row there. Colour must never be the only cue (see the board's patterns
+  setting). Decisions: `design/board-contrast/decision.md`.

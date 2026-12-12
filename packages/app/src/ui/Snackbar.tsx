@@ -68,7 +68,7 @@ export function SnackbarSlot({ theme }: { theme: Theme }) {
           hitSlop={8}
           accessibilityRole="button"
         >
-          <Text style={[styles.action, { color: theme.select }]}>{current.action.label}</Text>
+          <Text style={[styles.action, { color: theme.bg, textDecorationLine: "underline" }]}>{current.action.label}</Text>
         </Pressable>
       )}
       {current.sticky && !current.action && (

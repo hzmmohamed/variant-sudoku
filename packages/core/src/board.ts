@@ -89,7 +89,7 @@ export const SolveOp = Schema.Union([
   Schema.TaggedStruct("ClearColours", { cells: Cells }),
   /**
    * Pen: draw (points) or erase (null) the stroke with this id. Points are
-   * [row, col] in cell units, snapped to cell centres and corners by the app.
+   * [row, col] in cell units, cell centres (see `extendPenStroke`).
    * `cells` is unused (empty) for pen ops.
    */
   Schema.TaggedStruct("SetPen", {
@@ -227,4 +227,14 @@ export class SolveState {
   history(): Array<SolveEvent> {
     return [...this.log].sort((a, b) => compareStamps(a.stamp, b.stamp))
   }
+}
+
+/**
+ * The board after a list of events, for a still picture of a solve (the
+ * library's thumbnails). Order does not matter, as with `SolveState`.
+ */
+export const boardAfter = (puzzle: Puzzle, events: ReadonlyArray<SolveEvent>): Array<CellView> => {
+  const s = new SolveState(puzzle)
+  for (const e of events) s.apply(e)
+  return s.view()
 }

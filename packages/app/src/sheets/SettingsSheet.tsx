@@ -17,9 +17,11 @@ interface Props {
   readonly settings: Settings
   readonly onSave: (s: Partial<Settings>) => void
   readonly onFeedback?: () => void
+  /** Show the first-run guide again. */
+  readonly onReplayGuide?: () => void
 }
 
-export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedback }: Props) {
+export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedback, onReplayGuide }: Props) {
   const [name, setName] = useState(settings.name)
   const [server, setServer] = useState(settings.server)
   const [advanced, setAdvanced] = useState(false)
@@ -50,7 +52,14 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
         <ToggleRow theme={theme} label="Pause after 5 quiet minutes" value={settings.idlePause} onChange={(v) => onSave({ idlePause: v })} />
         <ToggleRow theme={theme} label="Offer a share card after a screenshot" value={settings.screenshotNudge} onChange={(v) => onSave({ screenshotNudge: v })} />
         <ToggleRow theme={theme} label="Vibrate on input" value={settings.haptics} onChange={(v) => onSave({ haptics: v })} />
+        <ToggleRow theme={theme} label="Patterns on colours" value={settings.colourPatterns ?? false} onChange={(v) => onSave({ colourPatterns: v })} />
       </View>
+      {onReplayGuide && (
+        <Pressable onPress={onReplayGuide} style={{ minHeight: 52, flexDirection: "row", alignItems: "center" }} accessibilityRole="button">
+          <Text style={{ flex: 1, fontSize: 16, fontWeight: "500", color: theme.ink }}>Show the guide again</Text>
+          <Text style={{ color: theme.ink3 }}>›</Text>
+        </Pressable>
+      )}
       <Pressable onPress={() => setAdvanced(!advanced)} style={{ minHeight: 52, flexDirection: "row", alignItems: "center" }} accessibilityRole="button" accessibilityState={{ expanded: advanced }}>
         <Text style={{ flex: 1, fontSize: 16, fontWeight: "500", color: theme.ink }}>Advanced</Text>
         <Text style={{ color: theme.ink3 }}>{advanced ? "▾" : "▸"}</Text>

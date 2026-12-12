@@ -1,0 +1,28 @@
+Categories:
+  - Games
+License: MIT
+AuthorName: Hazem Fahmi
+WebSite: https://variantsudoku-rooms-prod-elid2pbayxgr46go.hzmmohamed.workers.dev/fdroid/
+SourceCode: https://github.com/hzmmohamed/variant-sudoku
+IssueTracker: https://github.com/hzmmohamed/variant-sudoku/issues
+
+Name: Cellmates
+Summary: Variant sudoku, solved together
+Description: |-
+  Cellmates is a touch-first variant sudoku app built for solving with a
+  friend. Two people share one board, talk over a voice (or video) call, and
+  see what the other is pointing at.
+
+  * Open puzzles from SudokuPad and f-puzzles links: paste a link, or share
+    it to Cellmates from any app.
+  * SudokuPad-style marking: digits, corner and centre marks, colours and a
+    pen. Drag to select; hold a digit to find all of them.
+  * Invite with a link. Your partner's selection shows as a dashed outline
+    and their digits flash in their colour.
+  * A peer-to-peer voice call alongside, with optional video.
+  * After a solve, its story: a progress curve with the stuck stretches and
+    break-ins, who placed what, and a replay.
+
+  Puzzles belong to their setters; Cellmates opens the links you bring.
+  Solving together goes through a small open-source room server (in the
+  same repository); you can run your own and set it in Settings.

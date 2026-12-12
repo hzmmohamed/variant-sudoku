@@ -2,6 +2,7 @@
  * Pause cover (design/ux-audit §3 Pause): a blank sheet of the same paper in
  * place of the board. Only the frame and box lines are drawn; no digits,
  * clues, cages, pen or cursors exist in the tree, so nothing can be read.
+ * `notice` says who or what paused, when it wasn't you (a room's shared clock).
  */
 import { Canvas, Path, Rect, Skia } from "@shopify/react-native-skia"
 import { useMemo } from "react"
@@ -16,7 +17,7 @@ const fmt = (ms: number) => {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}` : `${m}:${String(t % 60).padStart(2, "0")}`
 }
 
-export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed, toFill, partnerName }: { size: number; theme: Theme; regions: ReadonlyArray<number>; rows: number; cols: number; elapsedMs: number; placed: number; toFill: number; partnerName?: string }) {
+export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed, toFill, notice }: { size: number; theme: Theme; regions: ReadonlyArray<number>; rows: number; cols: number; elapsedMs: number; placed: number; toFill: number; notice?: string }) {
   const cell = (size - 4) / cols
   const lines = useMemo(() => {
     const b = Skia.PathBuilder.Make()
@@ -42,7 +43,7 @@ export function PauseCover({ size, theme, regions, cols, rows, elapsedMs, placed
         <Text style={{ fontSize: 14, color: theme.ink2 }}>
           {placed} of {toFill} placed
         </Text>
-        {partnerName && <Text style={{ fontSize: 14, color: theme.partner, marginTop: 4 }}>{partnerName} is still solving.</Text>}
+        {notice && <Text style={{ fontSize: 14, color: theme.ink2, marginTop: 4 }}>{notice}</Text>}
       </View>
     </Animated.View>
   )
