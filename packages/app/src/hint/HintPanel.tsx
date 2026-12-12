@@ -5,13 +5,13 @@
  * strikes). A mistake comes first, unit then cell, and hides the spots.
  */
 import type { CellView } from "@variant-sudoku/core"
-import { applyHintOps, clearMistakeOps } from "@variant-sudoku/core"
+import { applyHintOps, clearMistakeOps, explainerFor } from "@variant-sudoku/core"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import type { Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { coverageLine, type Line, mistakeCellLine, mistakeWhereLine, nothingLine, plain, showLine, solvedLine, spotsLine, whatLine } from "./copy"
-import { EXPLAINERS } from "./explainers"
 import type { HintState } from "./useHint"
+import { VideoLink } from "./VideoLink"
 
 interface Props {
   readonly theme: Theme
@@ -82,7 +82,7 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
     if (hint.rung < 3) {
       line = whatLine(spot)
       actions = [{ label: "Show me", onPress: state.climb }]
-      if (EXPLAINERS[spot.technique]) actions.push({ label: "What’s that?", onPress: () => onExplain(spot.technique), kind: "text" })
+      if (explainerFor(spot.technique)) actions.push({ label: "What’s that?", onPress: () => onExplain(spot.technique), kind: "text" })
     } else {
       line = showLine(spot, view, cols)
       const places = spot.placements.length > 0
@@ -130,6 +130,7 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
             ),
           )}
         </Text>
+        {spot && spot.technique !== "mistake" && hint && hint.rung === 2 && <VideoLink technique={spot.technique} theme={theme} />}
         {coverage && <Text style={{ fontSize: 12.5, lineHeight: 17, color: theme.ink2 }}>{coverage}</Text>}
         {asker && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>

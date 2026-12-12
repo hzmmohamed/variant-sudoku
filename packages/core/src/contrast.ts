@@ -385,6 +385,9 @@ export const uiContrastMatrix = (p: UiPalette): ReadonlyArray<Pair> => {
   // on the page and on the node cards; a step's box filled ink or me on a card.
   for (const bg of ["bg", "surface"] as const) add("ink3", p.ink3, bg, p[bg], "graphic")
   add("ink", p.ink, "surface", p.surface, "graphic")
+  // The stuck glow (design/hints round 3): a hint-coloured ring round the bulb key,
+  // on whatever the tool row sits on, and the key's own face.
+  if (p.hint) for (const bg of UI_SURFACES) add("hint (stuck glow ring)", p.hint, bg, p[bg], "graphic")
   return pairs
 }
 

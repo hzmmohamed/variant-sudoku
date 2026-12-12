@@ -43,6 +43,7 @@ import type { CardData } from "./share/ShareCard"
 import { ExplainerSheet } from "./hint/ExplainerSheet"
 import { HintPanel } from "./hint/HintPanel"
 import { useHint } from "./hint/useHint"
+import { useStuckGlow } from "./hint/useStuckGlow"
 import { FeedbackSheet } from "./sheets/FeedbackSheet"
 import { InviteSheet } from "./sheets/InviteSheet"
 import { type Rect, Tips } from "./onboarding/Tips"
@@ -244,6 +245,12 @@ export function SolveScreen(props: Props) {
     onApplied: (text) => snack.show({ text, action: { label: "Undo", onPress: solve.pressUndo } }),
   })
   hintRemote.current = hint.remote
+  const stuck = useStuckGlow({
+    puzzle: initial.puzzle,
+    view: solve.view,
+    history: solve.history,
+    active: (settings.stuckGlow ?? true) && started && !paused && !solved,
+  })
   const selectCells = useCallback(
     (cells: Array<CellIndex>) => {
       if (cells.length === 1 && hint.tapCell(cells[0]!)) return
@@ -652,8 +659,19 @@ export function SolveScreen(props: Props) {
         bulb={{
           on: hint.panel && !solved,
           dot: hint.unseen,
-          label: hint.unseen && hint.hint ? `Hint. ${nameOf(hint.hint.asker)} asked for a hint` : hint.panel ? "Hint, showing. Tap for the number pad" : "Hint",
-          onPress: hint.toggle,
+          glow: stuck.glow,
+          label:
+            hint.unseen && hint.hint
+              ? `Hint. ${nameOf(hint.hint.asker)} asked for a hint`
+              : hint.panel
+                ? "Hint, showing. Tap for the number pad"
+                : stuck.glow
+                  ? "Hint. Stuck? One is ready whenever you want it"
+                  : "Hint",
+          onPress: () => {
+            stuck.dismiss()
+            hint.toggle()
+          },
         }}
         onMode={hint.later}
         panel={

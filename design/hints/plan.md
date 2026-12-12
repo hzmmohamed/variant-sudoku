@@ -320,5 +320,21 @@ No UI yet; the ladder's look is still in mockups.
   Look again / Back to the pad, rather than flipping on its own. A single's
   cell is ringed only on "show" (ringing it on "what" gives the answer away).
   Faded spots draw at 60 % (3:1 on the surface), not the mockup's 35 %.
-- Not yet: the stuck glow on the bulb, "Try one" in the explainer, 6B video
-  moments, more explainers.
+- Since built (`feat/hints-finish`):
+  - **Stuck glow**: core `stuckGlow` (arc.ts): no new digit for
+    max(90 s, 3× the median gap that wasn't a break), counted from the later of
+    the last digit and the start of the sitting; once per stretch; a bulb tap
+    or a new digit clears it. The ring is solid `hint`, 2.5 px, 4 px outside
+    the key (the mockup's 35 % halo can't reach 3:1); Settings has a switch,
+    on by default.
+  - **Try one** next to Play: tap the cell (singles), or a cell then its marks
+    (44 px chips), to cross out; right or wrong in words; Reset.
+  - **Explainers for all 16 techniques** as data in core (`explainers.ts`). The
+    answers aren't scripted: `practice.ts` runs the technique on the example
+    embedded in an empty 9×9, and a test pins every answer.
+  - **6B mechanism** (`videos.ts`, `VideoLink`): shipped with an empty table;
+    an entry needs a person to confirm the video and the moment.
+  - **Tidy marks, core only** (`tidy.ts`): `tidyMarks(puzzle, view, "seen" |
+    "rules")` with a reason per removal, and `tidyOps`. Rules run on the
+    board's digits only, never the player's marks. No UI until it has a
+    mockup and decision.

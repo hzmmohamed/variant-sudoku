@@ -46,6 +46,8 @@ export interface Settings {
   readonly haptics: boolean
   /** A faint pattern on each solver colour (design/board-contrast 3B). */
   readonly colourPatterns?: boolean
+  /** A quiet ring on the hint bulb after a long stuck stretch (design/hints round 3). On unless turned off. */
+  readonly stuckGlow?: boolean
   /** Highlight pairs and triples in centre marks (design/hints, 2A lens key). */
   readonly pairs?: boolean
   /** The first-launch cards were shown (design/onboarding). */

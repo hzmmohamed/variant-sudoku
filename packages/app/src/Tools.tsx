@@ -48,7 +48,14 @@ interface ToolsProps {
    * The hint bulb (design/hints 8B), after the lens. `dot`: a partner asked
    * and this device hasn't looked yet (10A).
    */
-  readonly bulb?: { readonly on: boolean; readonly dot: boolean; readonly label: string; readonly onPress: () => void }
+  readonly bulb?: {
+    readonly on: boolean
+    readonly dot: boolean
+    /** The stuck glow: a quiet ring round the key, drawn outside it so nothing moves. */
+    readonly glow?: boolean
+    readonly label: string
+    readonly onPress: () => void
+  }
   /** The hint panel: while set, it stands in the pad's place at the pad's height. */
   readonly panel?: ReactNode
   /** A mode tab was tapped (the panel flips back to the pad). */
@@ -165,10 +172,17 @@ function LensKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle:
   )
 }
 
-/** A light bulb: the hint panel. Filled with ink while the panel is up; a partner-coloured dot when a partner asked. */
-function BulbKey({ theme, on, dot, label, onPress }: { theme: Theme; on: boolean; dot: boolean; label: string; onPress: () => void }) {
+/** A light bulb: the hint panel. Filled with ink while the panel is up; a partner-coloured dot when a partner asked; a hint-coloured ring after a long stuck stretch. */
+function BulbKey({ theme, on, dot, glow = false, label, onPress }: { theme: Theme; on: boolean; dot: boolean; glow?: boolean; label: string; onPress: () => void }) {
   const fg = on ? theme.bg : theme.ink
   return (
+    <View style={{ width: 44, height: 44 }}>
+      {glow && !on && (
+        <View
+          pointerEvents="none"
+          style={{ position: "absolute", top: -4, left: -4, right: -4, bottom: -4, borderRadius: 15, borderWidth: 2.5, borderColor: theme.hint }}
+        />
+      )}
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
@@ -186,6 +200,7 @@ function BulbKey({ theme, on, dot, label, onPress }: { theme: Theme; on: boolean
       </Canvas>
       {dot && <View style={{ position: "absolute", top: 5, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: on ? theme.ink : theme.surface }} />}
     </Pressable>
+    </View>
   )
 }
 

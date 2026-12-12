@@ -95,3 +95,80 @@ export const solveArc = (puzzle: Puzzle, history: ReadonlyArray<SolveEvent>, opt
 
   return { points, stuck, breakthroughs, totalMs: t, placedBy, toFill }
 }
+
+// ---------------------------------------------------------------------------
+// The stuck glow (design/hints, round 3): the one signal the app gives unasked.
+
+/**
+ * Wall times (ms) of the moments a new digit appeared on the board (a
+ * non-given cell filled that wasn't before), oldest first. By anyone: in a
+ * room, a partner's digit ends a stuck stretch too.
+ */
+export const placementTimes = (puzzle: Puzzle, history: ReadonlyArray<SolveEvent>): Array<number> => {
+  const events = [...history].sort((a, b) => compareStamps(a.stamp, b.stamp))
+  const state = new SolveState(puzzle)
+  const givens = new Set(puzzle.givens.map((g) => g.cell))
+  const out: Array<number> = []
+  let filled = 0
+  for (const e of events) {
+    state.apply(e)
+    const now = state.view().filter((c, i) => !givens.has(i) && c.value !== null).length
+    if (now > filled) out.push(stampTime(e.stamp))
+    filled = now
+  }
+  return out
+}
+
+export interface StuckGlowInput {
+  /** `placementTimes`, plus any digit placed since. */
+  readonly placements: ReadonlyArray<number>
+  readonly now: number
+  /**
+   * When this sitting began (the screen opened, the app came back, a pause
+   * ended). Time away never counts as stuck, so the stretch starts here when
+   * that's later than the last digit.
+   */
+  readonly since: number
+  /** When the player last tapped the bulb: a stretch glows once, and a tap ends it. */
+  readonly dismissedAt?: number
+  /** Floor for "well over the usual gap" (solveArc's `stuckMs`). */
+  readonly stuckMs?: number
+  /** Gaps longer than this were breaks, not thinking time, and don't set the usual gap. */
+  readonly pauseMs?: number
+}
+
+/** The player's usual gap between digits: the median of the gaps that weren't breaks (0 with fewer than two digits). */
+export const usualGap = (placements: ReadonlyArray<number>, pauseMs = 600_000): number => {
+  const gaps = placements
+    .slice(1)
+    .map((t, i) => t - placements[i]!)
+    .filter((g) => g >= 0 && g <= pauseMs)
+    .sort((a, b) => a - b)
+  return gaps.length ? gaps[Math.floor(gaps.length / 2)]! : 0
+}
+
+/** How long without a new digit counts as stuck: `stuckMs`, or 3× the usual gap when that's longer (solveArc's rule). */
+export const stuckThreshold = (placements: ReadonlyArray<number>, stuckMs = 90_000, pauseMs = 600_000): number =>
+  Math.max(stuckMs, usualGap(placements, pauseMs) * 3)
+
+/**
+ * Whether the hint bulb should glow now: no new digit for well over the
+ * player's usual gap, in this sitting, and the player hasn't tapped the bulb
+ * since the stretch began. Placing a digit starts a new stretch (and so
+ * clears the glow); tapping the bulb clears it until the next digit.
+ */
+export const stuckGlow = ({ placements, now, since, dismissedAt, stuckMs = 90_000, pauseMs = 600_000 }: StuckGlowInput): boolean => {
+  const last = placements.length ? placements[placements.length - 1]! : -Infinity
+  const start = Math.max(last, since)
+  if (dismissedAt !== undefined && dismissedAt >= start) return false
+  return now - start > stuckThreshold(placements, stuckMs, pauseMs)
+}
+
+/** Ms from `now` until `stuckGlow` could turn true (0 when it already is or never will in this stretch). */
+export const msUntilGlow = (input: StuckGlowInput): number => {
+  const { placements, now, since, dismissedAt, stuckMs = 90_000, pauseMs = 600_000 } = input
+  const last = placements.length ? placements[placements.length - 1]! : -Infinity
+  const start = Math.max(last, since)
+  if (dismissedAt !== undefined && dismissedAt >= start) return Infinity
+  return Math.max(0, start + stuckThreshold(placements, stuckMs, pauseMs) + 1 - now)
+}
