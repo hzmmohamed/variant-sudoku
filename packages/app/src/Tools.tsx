@@ -9,9 +9,9 @@
  * - Keys scale to 0.96 on press; optional haptic tick on digit entry.
  * - A digit placed in every row (all `size` cells) dims its key.
  * - Hold Undo to repeat (120 ms after a 400 ms delay).
- * - Letters (design/letters): the ABC key swaps 1–9 for A–I on the digit,
- *   corner and centre pads. Holding a letter key selects its cells and turns
- *   the pad into "A is …": a digit there replaces every A.
+ * - Letters (design/letters, round 2 1A): the second tab. Its pad writes
+ *   A–I (A–F on 6×6) as values. Holding a letter key selects its cells and
+ *   turns the pad into "A is …": a digit there replaces every A.
  */
 import * as Haptics from "expo-haptics"
 import { Canvas, Path } from "@shopify/react-native-skia"
@@ -26,6 +26,7 @@ import type { Mode, Solve } from "./useSolve"
 
 const MODES: ReadonlyArray<readonly [Mode, string]> = [
   ["digit", "Digit"],
+  ["letters", "Letters"],
   ["corner", "Corner"],
   ["centre", "Centre"],
   ["colour", "Colour"],
@@ -77,7 +78,6 @@ export function Tools({ solve, theme, keyH, haptics, patterns = false, lens, bul
         <View style={{ flex: 1 }}>
           <ModeBar solve={solve} theme={theme} onMode={onMode} />
         </View>
-        <LetterKey theme={theme} on={solve.letters} onToggle={() => solve.setLetters(!solve.letters)} />
         {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} />}
         {bulb && <BulbKey theme={theme} {...bulb} />}
       </View>
@@ -102,7 +102,7 @@ export function Tools({ solve, theme, keyH, haptics, patterns = false, lens, bul
   )
 }
 
-const ACTIVE = 1.7 // the active tab's width, in shares of an idle tab (2A)
+const ACTIVE = 2 // the active tab's width, in shares of an idle tab (2A; 2 so six names fit, design/letters)
 const SLIDE = { duration: 180, easing: Easing.out(Easing.cubic) }
 
 /** Icon tabs; the active one is wider and adds its name (design/solve-layout 2A). */
@@ -204,25 +204,6 @@ function BulbKey({ theme, on, dot, glow = false, label, onPress }: { theme: Them
   )
 }
 
-/** "ABC": the pad writes letter placeholders instead of digits. Filled with ink while on. */
-function LetterKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle: () => void }) {
-  return (
-    <Pressable
-      onPress={onToggle}
-      style={({ pressed }) => [
-        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
-        pressed && { transform: [{ scale: 0.96 }] },
-      ]}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
-      accessibilityLabel="Letters instead of digits"
-    >
-      <Text style={{ fontSize: 12.5, fontWeight: "700", letterSpacing: 0.5, color: on ? theme.bg : theme.ink }}>ABC</Text>
-    </Pressable>
-  )
-}
-
 /** A key that scales down a touch while pressed. */
 function Key({ style, children, ...rest }: PressableProps & { style?: object; children: React.ReactNode }) {
   const scale = useSharedValue(1)
@@ -275,7 +256,7 @@ function DigitPad({ solve, theme, keyH, haptics }: { solve: Solve; theme: Theme;
   const undo = useRepeat(solve.pressUndo)
   const redo = useRepeat(solve.pressRedo)
   if (solve.resolving !== null) return <ResolvePad solve={solve} theme={theme} keyH={keyH} size={size} />
-  const letters = solve.letters
+  const letters = solve.mode === "letters"
   const counts = new Map<string, number>()
   for (const c of solve.view) if (c.value) counts.set(c.value, (counts.get(c.value) ?? 0) + 1)
   const fn = [

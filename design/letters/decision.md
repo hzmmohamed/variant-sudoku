@@ -2,7 +2,7 @@
 
 ## Round 2: letters become a tool tab (2026-12-12)
 
-**Status: decided by the owner, 2026-12-12; tab position open.**
+**Status: decided by the owner, 2026-12-12 (all decisions, including the tab position: 1A).**
 Mockup: `design/letters/letters-tab.html` (built by `design/letters/build.py`).
 
 Why: the owner wanted letters to be a tool like Colour and Digit, picked from
@@ -21,8 +21,16 @@ today (37 px vs 36.5). At the app's current active-tab width (1.7 idle tabs)
 to **2 idle tabs** (73.7 px). The Letters icon is a cell with a big A, the
 sibling of Digit's cell with a 5.
 
-Open: **where the tab goes.** 1A after Digit (recommended: the two value tools
-side by side) or 1B last, after Pen (old tab positions unchanged).
+Tab position: **1A, right after Digit** (Digit · Letters · Corner · Centre ·
+Colour · Pen), picked by the owner on 2026-12-12: the two value tools sit side
+by side. Rejected: 1B, last after Pen (kept the old positions, but put a value
+tool five tabs away from Digit).
+
+Built: `Mode` gains `"letters"` (`useSolve.ts`), mapped to digit input; the
+ABC key and `solve.letters` are gone; `ACTIVE` is 2. Core: `opsForKey` refuses
+a letter as a corner or centre mark (`test/input.test.ts`).
+
+No open questions.
 
 For engineering: `Mode` gains `"letters"`; drop `solve.letters` / `setLetters`
 and the `LetterKey`; `opsForResolveLetter` keeps resolving letters found in
