@@ -27,3 +27,43 @@ fills, which the cased capsule doesn't depend on.
 **Open questions:**
 - Tidy marks (owner, 2026-12-09): a tool that removes the marks the rules
   rule out. In the plan as phase 1b; not built in this branch.
+
+# Hints, step 2: the hint ladder (rounds 2 and 3, 2026-12-12)
+
+Same page, rounds 2 and 3. Answers: round 2 `5:yes`, 6 "both, mini board
+first", `7:yes` (then replaced, below); round 3 `8B 9A 10A`.
+
+| # | Decision | Pick | Rejected |
+|---|---|---|---|
+| 4 | Where the ladder sits | **Replaced by 8 and 9.** Owner: no vertical layout shift, no card wedged between board and pad, no empty space when hidden, no change the user didn't trigger | 4A card over the tabs, 4B bottom sheet, 4C top-bar strip |
+| 5 | Mistakes first | **Yes**: if a digit or mark contradicts the solution (or, without one, the rules), the first rung names the unit, the next the cell. Never the right digit | No, techniques only |
+| 6 | "What's that?" | **Both, 6A first**: an in-app explainer on a mini board (reuses `MiniBoard`), one scripted example per technique. 6B video moments (curated timestamp per technique, link out, credit the channel) later beside it | — |
+| 7 | Show Sara | **Replaced**: owner, "hints should be synced state on both, because it's a collaborative game". No private hints, no share button; see 10 | Private hints with a ping |
+| 8 | How the panel opens | **8B Bulb flips the pad**: a bulb key after the pairs lens swaps the number pad for the hint panel, at exactly the pad's height; tap it again to flip back. A short cross-fade, only on the user's tap | 8A Hint tab. Owner: "the tabs are for editing tools", a sibling tab would confuse |
+| 9 | The first look | **9A Spots first**: the board marks every place with a next step (box, row, column or line; never a single cell), dashed and numbered easiest first, at most 5, without saying what. Tap a spot (or "Pick the easiest") for rung 2 *what*, then rung 3 *show* | 9B one place, picked by the app |
+| 10 | Partner's screen | **10A Spots + badge**: the hint is shared room state. The spots and the current rung's outline appear on both boards; the partner's bulb gets a dot and a toast ("Hazem asked for a hint · tap the bulb to follow"); their pad stays until they tap. Either player can climb or close | 10B the panel opens on both |
+
+**Rules that apply to every hint screen (owner, round 3):**
+- Nothing on the vertical axis moves. The panel replaces the pad in place.
+- No layout change, animation or panel the user didn't trigger. The stuck
+  glow on the bulb (once per stuck stretch, setting to turn off) is the only
+  unasked signal.
+- In Hint view, a mistake hides the spots until it's dealt with.
+- "Show me" strikes marks out in grey (view only); "Cross them out" is one
+  undoable, shared SolveOp batch; "I'll do it" flips back to the pad.
+- Puzzles whose rules we can't read: one line in the panel says hints use
+  the sudoku rules only. If nothing is found, say so honestly.
+
+**Engine:** PR #26 (`feat/hint-engine-core`) adds `nextHint`, `checkMistakes`,
+the technique catalogue and thermo/killer propagators. Spots (9A) need a
+list of steps, one per place, easiest first, capped at 5.
+
+**Room protocol:** one shared, non-logged message, `Hint { asker, spots,
+open?: spot index, rung }`, replaced on every change; cleared on close or
+when the board changes under it.
+
+**NEW tokens:** none; everything uses `--hint` from round 1.
+
+**Open questions:**
+- Whether the solve story notes how many hints a room used (only if the
+  players want that).
