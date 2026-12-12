@@ -327,7 +327,7 @@ details[open] > summary { color: var(--rv-ink); }
 </head>
 <body>
 <header class="rv-top"><div class="rv-wrap">
-  <div class="rv-title"><h1>Solve paths</h1><span>Round 1 · 4 decisions open · design system: design/_kit/kit.css</span></div>
+  <div class="rv-title"><h1>Solve paths</h1><span>Round 1 · decided 1A 2A 3A 4:yes (decision.md) · design system: design/_kit/kit.css</span></div>
   <nav class="rv-nav">
     <a href="#decide">Decide</a><a href="#compare">Compare</a>
     <a href="#Now">Now</a><a href="#1A" class="rec">1A Opening tree</a><a href="#1B">1B Fill-order map</a><a href="#1C">1C Route list</a>
@@ -342,10 +342,10 @@ details[open] > summary { color: var(--rv-ink); }
 <section class="rv-view" id="decide">
   <p class="rv-lede">After you finish, see the route you took through the puzzle beside everyone else's: where each solver broke in, where routes split, where they meet. A route is the order the boxes were finished. It must read well with one solve and with hundreds.</p>
 
-  <article class="rv-q" data-q="1" data-status="open">
+  <article class="rv-q" data-q="1" data-status="decided">
     <h3><b>1</b>How do we draw your route against everyone else's?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Opening tree <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q1" value="A" checked><span><b>1A</b> Opening tree <small>· 3 days</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q1" value="B"><span><b>1B</b> Fill-order map <small>· 2 days</small></span></label>
       <label><input type="radio" name="q1" value="C"><span><b>1C</b> Route list <small>· 1 day</small></span></label>
     </div>
@@ -360,10 +360,10 @@ details[open] > summary { color: var(--rv-ink); }
     </details>
   </article>
 
-  <article class="rv-q" data-q="2" data-status="open">
+  <article class="rv-q" data-q="2" data-status="decided">
     <h3><b>2</b>Where do routes appear after a solve?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> A Routes tab on the solve story <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q2" value="A" checked><span><b>2A</b> A Routes tab on the solve story <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q2" value="B"><span><b>2B</b> A section under the progress curve <small>· ½ day</small></span></label>
     </div>
     <p class="rv-why" data-why><b>Why 2A:</b> the story screen is already full (curve, replay, controls); a tab gives routes the whole screen without burying the replay.
@@ -376,10 +376,10 @@ details[open] > summary { color: var(--rv-ink); }
     </details>
   </article>
 
-  <article class="rv-q" data-q="3" data-status="open">
+  <article class="rv-q" data-q="3" data-status="decided">
     <h3><b>3</b>How does someone agree to share their route?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q3" value="A"><span><b>3A</b> Ask at the finish, with "always" <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q3" value="A" checked><span><b>3A</b> Ask at the finish, with "always" <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q3" value="B"><span><b>3B</b> A setting, off by default <small>· ¼ day</small></span></label>
     </div>
     <p class="rv-why" data-why><b>Why 3A:</b> the question comes when the route is on screen and the map is the reward, so people know what they share.
@@ -392,10 +392,10 @@ details[open] > summary { color: var(--rv-ink); }
     </details>
   </article>
 
-  <article class="rv-q" data-q="4" data-status="open">
+  <article class="rv-q" data-q="4" data-status="decided">
     <h3><b>4</b>Confirm: a room's solve counts as one route, not one per player?</h3>
     <div class="rv-opts">
-      <label class="rec"><input type="radio" name="q4" value="yes"><span>Yes, one route per room</span><span class="rv-tag">Recommended</span></label>
+      <label class="rec"><input type="radio" name="q4" value="yes" checked><span>Yes, one route per room</span><span class="rv-tag">Recommended</span></label>
       <label><input type="radio" name="q4" value="no"><span>No, one per player</span></label>
     </div>
     <p class="rv-why" data-why><b>Why yes:</b> players share one board, so splitting it gives each a broken half-route. Who did what stays in the solve story.
