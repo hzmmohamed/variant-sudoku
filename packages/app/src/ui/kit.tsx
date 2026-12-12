@@ -7,7 +7,7 @@
  * controls go to 86 % opacity.
  */
 import { type ReactNode, useEffect, useRef, useState } from "react"
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
+import { Platform, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle } from "react-native"
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated"
 import { font, radius, space, type Theme } from "../theme"
 import { Icon } from "./Icon"
@@ -255,6 +255,12 @@ export function FieldLabel({ theme, children }: { theme: Theme; children: string
   return <Text style={{ ...font.caption, fontWeight: "600", color: theme.ink2, marginBottom: 6 }}>{children}</Text>
 }
 
+/**
+ * Turns off the browser's own focus outline (RN-web needs outlineStyle "none",
+ * which RN's types don't list); fields draw their own ring instead.
+ */
+export const noWebOutline = (Platform.OS === "web" ? { outlineWidth: 0, outlineStyle: "none" } : {}) as TextStyle
+
 /** Text input look: 48 tall, `lineStrong` outline (3:1), ink ring when focused. */
 export const inputStyle = (theme: Theme, focused = false) =>
   ({
@@ -266,9 +272,22 @@ export const inputStyle = (theme: Theme, focused = false) =>
     fontSize: 15,
     color: theme.ink,
     backgroundColor: theme.surface,
-    // The ring above replaces the browser's own focus outline.
-    outlineWidth: 0,
+    ...noWebOutline,
   }) as const
+
+/** A text field in the kit's look, with its own focus ring (`inputStyle`). */
+export function TextField({ theme, style, onFocus, onBlur, ...rest }: TextInputProps & { theme: Theme }) {
+  const [focused, setFocused] = useState(false)
+  return (
+    <TextInput
+      placeholderTextColor={theme.ink3}
+      {...rest}
+      onFocus={(e) => (setFocused(true), onFocus?.(e))}
+      onBlur={(e) => (setFocused(false), onBlur?.(e))}
+      style={[inputStyle(theme, focused), rest.multiline && { height: undefined, minHeight: 96, paddingTop: focused ? 11 : 12, paddingBottom: focused ? 11 : 12, textAlignVertical: "top" }, style]}
+    />
+  )
+}
 
 const styles = StyleSheet.create({
   row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: space.md, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: space.sm },

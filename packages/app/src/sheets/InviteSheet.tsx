@@ -6,11 +6,11 @@
 import { type Invite, inviteUrl } from "@variant-sudoku/core"
 import * as Clipboard from "expo-clipboard"
 import { useEffect, useState } from "react"
-import { Pressable, Share, Text, TextInput, View } from "react-native"
+import { Pressable, Share, Text, View } from "react-native"
 import { Qr } from "../collab/Qr"
 import type { Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
-import { Button } from "../ui/kit"
+import { Button, TextField } from "../ui/kit"
 
 interface Props {
   readonly open: boolean
@@ -73,13 +73,13 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
         Send a link. When your friend opens it, you're both on this board. A voice call is there if you want one.
       </Text>
       {!name && (
-        <TextInput
+        <TextField
+          theme={theme}
           value={draftName}
           onChangeText={setDraftName}
           onBlur={commitName}
           placeholder="Your name (shown to your partner)"
-          placeholderTextColor={theme.ink3}
-          style={{ height: 48, borderRadius: 8, borderWidth: 1, borderColor: theme.lineStrong, paddingHorizontal: 12, fontSize: 15, color: theme.ink, marginBottom: 12 }}
+          style={{ marginBottom: 12 }}
           accessibilityLabel="Your name"
         />
       )}

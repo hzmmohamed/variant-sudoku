@@ -8,7 +8,8 @@ import type { Invite, Peer, Puzzle, SolveEvent } from "@variant-sudoku/core"
 import { SolveState } from "@variant-sudoku/core"
 import { useMemo, useState } from "react"
 import { Board } from "../Board"
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { TextField } from "../ui/kit"
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
 import { useRoom } from "../room/useRoom"
 import type { Theme } from "../theme"
 
@@ -88,12 +89,12 @@ export function JoinScreen({ theme, invite, actor, name, onName, onJoin, onCance
             {found.puzzle.meta.author ? ` · ${found.puzzle.meta.author}` : ""}
             {preview ? ` · ${preview.placed} of ${preview.toFill} placed` : ""}
           </Text>
-          <TextInput
-            style={s.input}
+          <TextField
+            theme={theme}
+            style={{ marginVertical: 8 }}
             value={draftName}
             onChangeText={setDraftName}
             placeholder="Your name (shown to your partner)"
-            placeholderTextColor={theme.ink3}
             accessibilityLabel="Your name"
           />
           <Pressable style={s.btnPrimary} onPress={join}>
@@ -116,7 +117,6 @@ const styles = (t: Theme) =>
     avatarText: { color: t.surface, fontWeight: "700", fontSize: 20 },
     title: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: t.ink, textAlign: "center" },
     sub: { fontSize: 15, color: t.ink2, textAlign: "center" },
-    input: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, fontSize: 15, color: t.ink, marginVertical: 8 },
     btnPrimary: { height: 48, borderRadius: 8, backgroundColor: t.ink, alignItems: "center", justifyContent: "center" },
     btnPrimaryText: { color: t.bg, fontWeight: "600", fontSize: 15 },
     btn: { height: 48, paddingHorizontal: 20, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" },

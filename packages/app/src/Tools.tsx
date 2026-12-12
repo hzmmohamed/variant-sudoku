@@ -33,8 +33,11 @@ const MODES: ReadonlyArray<readonly [Mode, string]> = [
   ["pen", "Pen"],
 ]
 const GAP = 6
-/** Mode bar height (and the lens key beside it). */
+/** Mode bar height (and the lens key beside it): 52, or 56 beside the tallest keys. */
 export const MODE_H = 52
+export const MODE_H_TALL = 56
+/** Gap between the mode bar and the pad. */
+export const MODE_GAP = 10
 
 export const padHeight = (keyH: number) => 3 * keyH + 2 * GAP
 
@@ -42,6 +45,8 @@ interface ToolsProps {
   readonly solve: Solve
   readonly theme: Theme
   readonly keyH: number
+  /** Mode bar height (MODE_H or MODE_H_TALL). */
+  readonly modeH?: number
   readonly haptics: boolean
   /** Show each colour's pattern on its key (Settings → Patterns on colours). */
   readonly patterns?: boolean
@@ -69,20 +74,20 @@ interface ToolsProps {
 const FLIP_IN = FadeIn.duration(140)
 const FLIP_OUT = FadeOut.duration(100)
 
-export function Tools({ solve, theme, keyH, haptics, patterns = false, lens, bulb, panel, onMode }: ToolsProps) {
+export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, lens, bulb, panel, onMode }: ToolsProps) {
   const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const
   // The pad fades back in only after the player flipped it away, never on first show.
   const flipped = useRef(false)
   if (panel) flipped.current = true
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: MODE_GAP }}>
       <View style={{ flexDirection: "row", gap: GAP }}>
         <View style={{ flex: 1 }}>
-          <ModeBar solve={solve} theme={theme} onMode={onMode} />
+          <ModeBar solve={solve} theme={theme} height={modeH} onMode={onMode} />
         </View>
-        <LetterKey theme={theme} on={solve.letters} onToggle={() => solve.setLetters(!solve.letters)} />
-        {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} />}
-        {bulb && <BulbKey theme={theme} {...bulb} />}
+        <LetterKey theme={theme} on={solve.letters} onToggle={() => solve.setLetters(!solve.letters)} size={modeH} />
+        {lens && <LensKey theme={theme} on={lens.on} onToggle={lens.onToggle} size={modeH} />}
+        {bulb && <BulbKey theme={theme} {...bulb} size={modeH} />}
       </View>
       <View style={{ height: padHeight(keyH) }}>
         {panel ? (
@@ -109,7 +114,7 @@ const ACTIVE = 1.7 // the active tab's width, in shares of an idle tab (2A)
 const SLIDE = { duration: 180, easing: Easing.out(Easing.cubic) }
 
 /** Icon tabs; the active one is wider and adds its name (design/solve-layout 2A). */
-function ModeBar({ solve, theme, onMode }: { solve: Solve; theme: Theme; onMode?: (() => void) | undefined }) {
+function ModeBar({ solve, theme, height, onMode }: { solve: Solve; theme: Theme; height: number; onMode?: (() => void) | undefined }) {
   const s = styles(theme)
   const [w, setW] = useState(0)
   const index = MODES.findIndex(([m]) => m === solve.mode)
@@ -122,7 +127,7 @@ function ModeBar({ solve, theme, onMode }: { solve: Solve; theme: Theme; onMode?
   }, [index, unit, x, width])
   const slide = useAnimatedStyle(() => ({ width: width.value, transform: [{ translateX: x.value }] }))
   return (
-    <View style={s.modebar} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
+    <View style={[s.modebar, { height }]} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
       {w > 0 && <Animated.View style={[s.modeOn, slide]} />}
       {MODES.map(([mode, label]) => (
         <ModeTab key={mode} mode={mode} label={label} on={solve.mode === mode} theme={theme} onPress={() => (solve.setMode(mode), onMode?.())} />
@@ -154,13 +159,13 @@ function ModeTab({ mode, label, on, theme, onPress }: { mode: Mode; label: strin
 }
 
 /** Two capsules: the pairs-and-triples lens. Filled with ink while on. */
-function LensKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle: () => void }) {
+function LensKey({ theme, on, onToggle, size }: { theme: Theme; on: boolean; onToggle: () => void; size: number }) {
   const fg = on ? theme.bg : theme.ink
   return (
     <Pressable
       onPress={onToggle}
       style={({ pressed }) => [
-        { width: MODE_H, height: MODE_H, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+        { width: 44, height: size, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
         on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.lineStrong },
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
@@ -174,10 +179,10 @@ function LensKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle:
 }
 
 /** A light bulb: the hint panel. Filled with ink while the panel is up; a partner-coloured dot when a partner asked; a hint-coloured ring after a long stuck stretch. */
-function BulbKey({ theme, on, dot, glow = false, label, onPress }: { theme: Theme; on: boolean; dot: boolean; glow?: boolean; label: string; onPress: () => void }) {
+function BulbKey({ theme, on, dot, glow = false, label, onPress, size }: { theme: Theme; on: boolean; dot: boolean; glow?: boolean; label: string; onPress: () => void; size: number }) {
   const fg = on ? theme.bg : theme.ink
   return (
-    <View style={{ width: 44, height: 44 }}>
+    <View style={{ width: 44, height: size }}>
       {glow && !on && (
         <View
           pointerEvents="none"
@@ -187,8 +192,8 @@ function BulbKey({ theme, on, dot, glow = false, label, onPress }: { theme: Them
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
-        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
+        { width: 44, height: size, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.lineStrong },
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
       accessibilityRole="button"
@@ -203,13 +208,13 @@ function BulbKey({ theme, on, dot, glow = false, label, onPress }: { theme: Them
 }
 
 /** "ABC": the pad writes letter placeholders instead of digits. Filled with ink while on. */
-function LetterKey({ theme, on, onToggle }: { theme: Theme; on: boolean; onToggle: () => void }) {
+function LetterKey({ theme, on, onToggle, size }: { theme: Theme; on: boolean; onToggle: () => void; size: number }) {
   return (
     <Pressable
       onPress={onToggle}
       style={({ pressed }) => [
-        { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.line },
+        { width: 44, height: size, borderRadius: radius.md, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+        on ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.lineStrong },
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
       accessibilityRole="switch"

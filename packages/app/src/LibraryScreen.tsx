@@ -27,7 +27,7 @@ import { puzzleId, type SavedPuzzle } from "./storage/types"
 import type { Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
-import { Button, IconButton, SectionLabel } from "./ui/kit"
+import { Button, IconButton, noWebOutline, SectionLabel } from "./ui/kit"
 
 interface Props {
   readonly theme: Theme
@@ -364,7 +364,7 @@ const styles = (t: Theme) =>
     h1: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: t.ink },
     inputWrap: { height: 48, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, backgroundColor: t.surface, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
     // The ring is drawn on the wrapper, so the field itself has no outline (web).
-    input: { flex: 1, fontSize: 15, color: t.ink, height: 44, outlineWidth: 0 },
+    input: { flex: 1, fontSize: 15, color: t.ink, height: 44, paddingLeft: 0, ...noWebOutline },
     hint: { fontSize: 12, color: t.ink2, marginTop: 6, marginHorizontal: 2 },
     card: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line },

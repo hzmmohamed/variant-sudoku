@@ -57,8 +57,8 @@ import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
 import { font, radius, space, type Theme } from "./theme"
-import { MODE_H, padHeight, Tools } from "./Tools"
-import { Sheet } from "./ui/Sheet"
+import { MODE_GAP, MODE_H, MODE_H_TALL, padHeight, Tools } from "./Tools"
+import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
 import { Button, IconButton } from "./ui/kit"
@@ -92,7 +92,12 @@ interface Props {
 const PING_MS = 2000
 const IDLE_MS = 5 * 60_000
 const TOP_BAR = 48
-const MODE_BAR = MODE_H + 10 // mode bar and the gap under it (Tools)
+const MODE_BAR = MODE_H + MODE_GAP // mode bar and the gap under it (Tools)
+const KEY_MAX = 80
+/** The docked rules sheet's top sits this far above the tools' 8 px bottom padding, i.e. 12 over the tools. */
+const RULES_OVER = 20
+/** Space the column always keeps between the board and the tools. */
+const COL_GAP = 16
 
 type SheetName = "invite" | "call" | "menu" | "feedback" | "share" | "route" | undefined
 
@@ -101,6 +106,8 @@ export function SolveScreen(props: Props) {
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const tablet = width >= 700
+  // Small phones: the header sheds labels so the puzzle's name keeps >= 120 pt.
+  const compact = !tablet && width < 380
   const s = styles(theme)
   const snack = useSnackbar()
   const savedRef = useRef(initial)
@@ -204,6 +211,7 @@ export function SolveScreen(props: Props) {
     setTimeout(() => setPings((p) => p.filter((c) => c !== cell)), PING_MS)
   }, [])
 
+  const arrivedTo = useRef<Set<string>>(new Set())
   const callSignal = useRef<(from: string, data: unknown) => void>(() => undefined)
   const hintRemote = useRef<(actor: string, hint: SharedHint | null) => void>(() => undefined)
   const callLive = useRef(false)
@@ -215,7 +223,9 @@ export function SolveScreen(props: Props) {
     history: solve.history,
     timer: timer.seed,
     active: timer.isActive,
-    onWelcome: (_puzzle, events, _peers, clock, now) => {
+    onWelcome: (_puzzle, events, peers, clock, now) => {
+      // Whoever was already here when we arrived: we joined them, not the other way round.
+      arrivedTo.current = new Set(peers.filter((p) => !prevPeers.current.has(p.actor)).map((p) => p.actor))
       solve.applyRemote(events, { flashDigits: false })
       timer.welcome(clock, now)
     },
@@ -285,7 +295,10 @@ export function SolveScreen(props: Props) {
     for (const p of room.peers) {
       const was = prevPeers.current.get(p.actor)
       const who = p.name || "Your partner"
-      if (was === undefined) snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : `${who} joined.`, avatar: who })
+      if (was === undefined) {
+        const joinedThem = arrivedTo.current.delete(p.actor)
+        snack.show({ text: p.status === "away" ? `${who} is in the room, but stepped away.` : joinedThem ? `You're in ${who}'s room.` : `${who} joined.`, avatar: who })
+      }
       else if (p.status === "away" && was !== "away") snack.show({ text: `${who} stepped away.` })
       else if (p.status === "here" && was === "away") snack.show({ text: `${who} is back.` })
     }
@@ -568,16 +581,20 @@ export function SolveScreen(props: Props) {
 
   // --- layout ------------------------------------------------------------------------------
   // Board first (3A): size the board against the smallest tools (48 px keys),
-  // then let the keys grow, up to 64 px, into whatever height is left.
-  const avail = height - insets.top - insets.bottom - TOP_BAR - 16
+  // then let the keys grow, up to 80 px, into whatever height is left; the
+  // tallest keys get the taller mode bar.
+  const avail = height - insets.top - insets.bottom - TOP_BAR - COL_GAP
   const boardSize = Math.floor(
     tablet ? Math.min(height - insets.top - insets.bottom - TOP_BAR - 24, width * 0.58) : Math.min(Math.min(width, 600) - 16, avail - MODE_BAR - padHeight(48), 560),
   )
-  const keyH = tablet ? 60 : Math.max(48, Math.min(72, Math.floor((avail - boardSize - MODE_BAR - 12) / 3)))
-  const toolsH = MODE_BAR + padHeight(keyH)
-  // Height left over once board and tools fit: a third goes above the board so
-  // it isn't glued to the header; the rest stays above the tools (the toast's slot).
-  const boardTop = tablet ? 0 : Math.max(0, Math.floor((avail - boardSize - toolsH - 24) / 3))
+  const keyH = tablet ? 60 : Math.max(48, Math.min(KEY_MAX, Math.floor((avail - boardSize - MODE_BAR - 4 - 48) / 3)))
+  const modeH = keyH >= 76 ? MODE_H_TALL : MODE_H
+  const toolsH = modeH + MODE_GAP + padHeight(keyH)
+  // Height left over once board and tools fit (less the bottom padding) is
+  // split evenly: above the board, and above the tools, where the toast and
+  // the lens line float.
+  const free = avail - boardSize - toolsH - 8
+  const boardTop = tablet ? 0 : Math.max(0, Math.min(free, Math.floor((free + COL_GAP) / 2) - COL_GAP / 2))
   const { meta } = initial.puzzle
   const rulesText = meta.rules?.trim() || "No rules came with this puzzle. Normal sudoku rules probably apply."
   const rulesBody = (
@@ -657,6 +674,7 @@ export function SolveScreen(props: Props) {
         solve={solve}
         theme={theme}
         keyH={keyH}
+        modeH={modeH}
         haptics={settings.haptics}
         patterns={settings.colourPatterns ?? false}
         lens={{ on: lensOn, onToggle: () => onPairs(!settings.pairs) }}
@@ -729,21 +747,27 @@ export function SolveScreen(props: Props) {
             <Pressable
               ref={titleRef}
               onPress={() => (rulesOpen ? closeRules() : setRulesOpen(true))}
-              style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" }}
+              style={{ flex: 1, minWidth: 120, minHeight: 44, justifyContent: "center" }}
               accessibilityRole="button"
               accessibilityLabel={`${meta.title ?? "Untitled puzzle"}. Rules`}
               accessibilityState={{ expanded: rulesOpen }}
             >
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
-              <Text style={s.sub} numberOfLines={1}>
-                <Text style={{ color: theme.accent, fontWeight: "600" }}>Rules ›</Text>
-                {meta.author ? ` · by ${meta.author}` : ""}
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", minWidth: 0 }}>
+                <Text style={[s.sub, { color: theme.accent, fontWeight: "600" }]}>Rules</Text>
+                <Icon name="chevronRight" size={12} color={theme.accent} />
+                {meta.author && !compact && (
+                  <Text style={[s.sub, { flexShrink: 1 }]} numberOfLines={1}>
+                    {" · by "}
+                    {meta.author}
+                  </Text>
+                )}
+              </View>
             </Pressable>
           )}
           <View ref={inviteRef} collapsable={false}>
           {invite ? (
-            <CallPill theme={theme} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
+            <CallPill theme={theme} compact={compact} peers={room.peers} call={call} status={room.status} inCall={inCall} onPress={() => setSheet("call")} onToggleMute={() => (call.toggleMute(), snack.show({ text: call.muted ? "Microphone on." : "Muted." }))} />
           ) : (
             <Pressable
               onPress={startInvite}
@@ -769,7 +793,7 @@ export function SolveScreen(props: Props) {
           <IconButton theme={theme} icon="more" label="More" onPress={() => setSheet("menu")} />
         </View>
 
-        <View style={{ flexDirection: tablet ? "row" : "column", gap: 16, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
+        <View style={{ flexDirection: tablet ? "row" : "column", gap: COL_GAP, alignItems: tablet ? "flex-start" : "center", flex: 1 }}>
           <View
             ref={boardRef}
             collapsable={false}
@@ -787,7 +811,8 @@ export function SolveScreen(props: Props) {
             )}
             <View>
               {/* floats just above the tools; keeps no empty strip of its own */}
-              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: 8 }} pointerEvents="box-none">
+              {/* with the rules docked over the tools it rises clear of the sheet's top edge (8 above it) */}
+              <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: rulesOpen && !tablet ? RULES_OVER : 8 }} pointerEvents="box-none">
                 {lensOn && !paused && (
                   <Text style={{ textAlign: "center", fontSize: 13, color: theme.ink2, marginBottom: 4 }} accessibilityLiveRegion="polite">
                     {lensCount}
@@ -808,7 +833,7 @@ export function SolveScreen(props: Props) {
           theme={theme}
           title="Rules"
           modal={false}
-          snapPoints={[toolsH + insets.bottom + 20, 0.88]}
+          snapPoints={[toolsH + insets.bottom + RULES_OVER, 0.88]}
         >
           {rulesFirst && <Button theme={theme} label="Start solving" onPress={closeRules} style={{ marginBottom: 12 }} />}
           {rulesBody}
@@ -830,6 +855,8 @@ export function SolveScreen(props: Props) {
 
       <VideoTile theme={theme} call={call} hidden={paused || sheet !== undefined} top={insets.top + TOP_BAR} />
 
+      {/* sheets over the solve screen cover the tools whole: no half-cut mode bar */}
+      <SheetFloor.Provider value={tablet ? 0 : toolsH + insets.bottom + 16}>
       <MenuSheet open={sheet === "menu"} onClose={() => setSheet(undefined)} theme={theme} items={menuItems} />
       <InviteSheet
         open={sheet === "invite"}
@@ -890,6 +917,7 @@ export function SolveScreen(props: Props) {
         />
       )}
       <ShareSheet open={sheet === "share"} onClose={() => setSheet(undefined)} theme={theme} server={settings.server} data={sheet === "share" ? shareData() : undefined} />
+      </SheetFloor.Provider>
     </View>
   )
 }

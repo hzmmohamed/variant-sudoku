@@ -23,7 +23,7 @@ import { ICONS, type IconName } from "../ui/icons"
 import { Sheet } from "../ui/Sheet"
 import { Button, Row } from "../ui/kit"
 
-export function CallPill({ theme, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
+export function CallPill({ theme, compact = false, peers, call, status, inCall, onPress, onToggleMute }: { theme: Theme; compact?: boolean; peers: ReadonlyArray<PeerView>; call: Call; status: RoomStatus; inCall: boolean; onPress: () => void; onToggleMute: () => void }) {
   const peer = peers[0]
   const connecting = status !== "connected"
   const who = peer?.name || "your partner"
@@ -41,7 +41,7 @@ export function CallPill({ theme, peers, call, status, inCall, onPress, onToggle
     <Pressable
       onPress={onPress}
       onLongPress={inCall && peer ? onToggleMute : undefined}
-      style={({ pressed }) => [styles.pill, { borderColor: theme.lineStrong, backgroundColor: pressed ? theme.surface2 : theme.surface }]}
+      style={({ pressed }) => [styles.pill, compact && !peer && { paddingRight: 4 }, { borderColor: theme.lineStrong, backgroundColor: pressed ? theme.surface2 : theme.surface }]}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint="Opens call controls. Hold to mute."
@@ -58,7 +58,8 @@ export function CallPill({ theme, peers, call, status, inCall, onPress, onToggle
           <Icon name="personPlus" color={theme.ink2} size={16} />
         </View>
       )}
-      {!peer && <Text style={{ fontSize: 13, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
+      {/* small phones: the seat alone (the state stays in accessibilityLabel) */}
+      {!peer && !compact && <Text style={{ fontSize: 13, fontWeight: "600", color: theme.ink2 }} maxFontSizeMultiplier={1.3}>{connecting ? "…" : "Waiting"}</Text>}
       {peer && inCall && <Icon name={call.muted ? "micOff" : "mic"} color={call.muted ? theme.danger : theme.ink} size={18} />}
       {peer && !inCall && call.peerInCall && <Icon name="phone" color={theme.ink2} size={18} />}
     </Pressable>

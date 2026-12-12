@@ -14,10 +14,14 @@
  *   unmounting (the rules).
  * - Keyboard: the sheet lifts with it (`keyboard="lift"`).
  * - Width ≥ 700: modal sheets are 480 wide and centred.
+ * - Height: a sheet never reaches into the screen's header row (it stops
+ *   `TOP_CLEAR` below the safe area, so the header stays whole above the
+ *   scrim), and a modal sheet is at least as tall as the `SheetFloor` its
+ *   screen sets (the solve screen: its tools), so nothing peeks out half-cut.
  * The parent owns `open`: set it false (Android back, a button) and the sheet
  * animates out.
  */
-import { type ReactNode, useEffect, useState } from "react"
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import Animated, {
@@ -67,6 +71,11 @@ const CLOSE = { duration: 220, easing: Easing.bezier(0.4, 0, 1, 1) }
 const SPRING = { damping: 28, stiffness: 320, mass: 0.9 }
 const HANDLE = 28
 const HEADER = 44
+/** Kept clear above every sheet: a screen header row (48) and a gap. */
+export const TOP_CLEAR = 56
+
+/** The least height a modal sheet opens to on this screen (px from the bottom edge). */
+export const SheetFloor = createContext(0)
 
 export function Sheet(props: SheetProps) {
   const { open, onClose, theme, title, snapPoints = ["content"], initialSnap = 0, modal = true, scrimFrom = 0, peek = 0, peekContent, headerRight, footer, keyboard = "none", scroll = true, onSnap, children } =
@@ -78,9 +87,10 @@ export function Sheet(props: SheetProps) {
   const [mounted, setMounted] = useState(open || docked)
   const [contentH, setContentH] = useState(0)
   const [kb, setKb] = useState(0)
-  const maxH = H - insets.top - 8 - kb
+  const floor = useContext(SheetFloor)
+  const maxH = H - insets.top - TOP_CLEAR - kb
   const chrome = HANDLE + (title || headerRight ? HEADER : 0) + Math.max(16, insets.bottom)
-  const heights = snapPoints.map((p) => Math.min(maxH, p === "content" ? chrome + contentH + (footer ? 64 : 0) : p <= 1 ? H * p : p))
+  const heights = snapPoints.map((p) => Math.min(maxH, Math.max(modal ? floor : 0, p === "content" ? chrome + contentH + (footer ? 64 : 0) : p <= 1 ? H * p : p)))
   const maxSnapH = Math.max(...heights, peek)
   // y = translateY of a panel whose height is maxSnapH: 0 = highest snap open.
   const yFor = (h: number) => maxSnapH - h

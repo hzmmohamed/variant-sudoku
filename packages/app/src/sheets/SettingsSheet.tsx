@@ -5,11 +5,11 @@
  * appearance and toggles apply at once.
  */
 import { useEffect, useRef, useState } from "react"
-import { Pressable, Text, TextInput, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
 import { appVersion } from "../feedback"
 import type { Settings } from "../storage/types"
 import { DEFAULT_PALETTE, font, space, type Theme } from "../theme"
-import { FieldLabel, inputStyle, LinkRow, Segmented, ToggleRow } from "../ui/kit"
+import { FieldLabel, LinkRow, Segmented, TextField, ToggleRow } from "../ui/kit"
 import { PalettePicker } from "../ui/PalettePicker"
 import { Sheet } from "../ui/Sheet"
 
@@ -34,7 +34,6 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
   const [name, setName] = useState(settings.name)
   const [server, setServer] = useState(settings.server)
   const [advanced, setAdvanced] = useState(false)
-  const [focus, setFocus] = useState<"name" | "server" | undefined>()
   const draft = useRef({ name, server })
   draft.current = { name, server }
 
@@ -55,14 +54,11 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
   return (
     <Sheet open={open} onClose={close} theme={theme} title="Settings" keyboard="lift" snapPoints={["content"]}>
       <FieldLabel theme={theme}>Your name</FieldLabel>
-      <TextInput
-        style={inputStyle(theme, focus === "name")}
+      <TextField
+        theme={theme}
         value={name}
         onChangeText={setName}
-        onFocus={() => setFocus("name")}
-        onBlur={() => setFocus(undefined)}
         placeholder="Shown to your partner"
-        placeholderTextColor={theme.ink3}
         accessibilityLabel="Your name"
       />
 
@@ -86,14 +82,11 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
       {advanced && (
         <View style={{ gap: 6, marginTop: space.md }}>
           <FieldLabel theme={theme}>Room server</FieldLabel>
-          <TextInput
-            style={inputStyle(theme, focus === "server")}
+          <TextField
+            theme={theme}
             value={server}
             onChangeText={setServer}
-            onFocus={() => setFocus("server")}
-            onBlur={() => setFocus(undefined)}
             placeholder="https://rooms.example.org"
-            placeholderTextColor={theme.ink3}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"

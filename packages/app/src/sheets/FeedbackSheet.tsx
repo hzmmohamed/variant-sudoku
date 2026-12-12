@@ -5,11 +5,11 @@
  */
 import { type Feedback, type FeedbackRating, randomId } from "@variant-sudoku/core"
 import { useEffect, useState } from "react"
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { sendFeedback } from "../feedback"
 import type { Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
-import { Button, Toggle } from "../ui/kit"
+import { Button, TextField, Toggle } from "../ui/kit"
 
 interface Props {
   readonly open: boolean
@@ -98,12 +98,11 @@ export function FeedbackSheet({ open, onClose, theme, server, context, board, qu
           </Text>
           {!noteSent && (
             <>
-              <TextInput
-                style={s.input}
+              <TextField
+                theme={theme}
                 value={text}
                 onChangeText={setText}
                 placeholder={placeholder}
-                placeholderTextColor={theme.ink3}
                 multiline
                 maxLength={2000}
                 accessibilityLabel="Your note"
@@ -132,5 +131,4 @@ const styles = (t: Theme) =>
     choiceOn: { backgroundColor: t.ink, borderColor: t.ink },
     choiceText: { fontSize: 15, fontWeight: "600", color: t.ink },
     hint: { fontSize: 12, color: t.ink3, marginTop: 10, lineHeight: 17 },
-    input: { minHeight: 96, borderRadius: 8, borderWidth: 1, borderColor: t.lineStrong, padding: 12, fontSize: 15, color: t.ink, textAlignVertical: "top" },
   })

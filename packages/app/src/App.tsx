@@ -99,6 +99,12 @@ const withProgress = (base: SavedPuzzle, progress: Progress, actor: string): Sav
 }
 
 const reason = (e: unknown) => (e !== null && typeof e === "object" && "reason" in e && typeof e.reason === "string" ? e.reason : undefined)
+/** Core's reasons are for logs unless written for people ("That link…", "The progress…"). */
+const shareFailure = (e: unknown) => {
+  const r = reason(e)
+  if (r && /^(That|The) /.test(r)) return r
+  return r ? "That link didn't open a board. Ask for a fresh one." : "That share couldn't be opened. Check your connection and try again."
+}
 
 export default function App() {
   return (
@@ -235,7 +241,7 @@ function Shell() {
     setRoute({ _tag: "Solve", saved })
   }, [incoming])
   const failedShare = useCallback(
-    (e: unknown) => snack.show({ text: reason(e) ?? "That share couldn't be opened. Check your connection and try again." }),
+    (e: unknown) => snack.show({ text: shareFailure(e) }),
     [snack],
   )
 
