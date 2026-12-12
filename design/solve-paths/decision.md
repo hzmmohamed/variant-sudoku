@@ -31,3 +31,18 @@ no actors, times, digits). Write-up: `docs/research/2026-12-12-solve-paths.md`.
 ## Tokens
 
 None new.
+
+## Implemented (2026-12-12)
+
+- Core `paths.ts`: `puzzleKey` (content hash, no source link), `routeKey` (room id or
+  device, hashed with the puzzle), `aggregatePaths`, `foldBranches`, `routeHeadline`,
+  `regionName`, `regionDoneAt`.
+- Server: `GET/POST /paths/<puzzle key>` (`packages/server/src/paths.ts`), one JSON
+  file per puzzle under `DATA_DIR/paths`; posting the same key replaces the route.
+- App: `paths/` (RoutesView, RouteGlyph, RouteSheet, routes.ts). Routes tab on the
+  story screen; the sheet when the Solved panel appears; Settings "Add my routes to
+  puzzle maps". A failed add says so and can be retried from the Routes tab.
+- Differs from the page: the per-step mini grids draw the puzzle's own regions (so
+  jigsaw puzzles work); box names are positional ("the centre box") for classic grids.
+- Not built: "Sara added your route" in rooms (the shared key keeps it to one route
+  anyway).

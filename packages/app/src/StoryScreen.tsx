@@ -2,21 +2,38 @@
  * Solve story (decision 8A; entry points per design/ux-audit §3 Story: only
  * after solving). Stat chips, the progress curve (stuck stretches and
  * break-ins shaded, dots by player), and a replay you scrub on the chart
- * itself or on the slider, or play from start to end.
+ * itself or on the slider, or play from start to end. A second tab, Routes,
+ * maps how everyone played the puzzle (design/solve-paths, 1A in 2A).
  */
-import { compareStamps, SolveState, solveArc, stampTime } from "@variant-sudoku/core"
+import { compareStamps, regionDoneAt, SolveState, solveArc, stampTime } from "@variant-sudoku/core"
 import { Canvas, Circle, Path, Rect, Skia } from "@shopify/react-native-skia"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { BackHandler, type GestureResponderEvent, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { Easing, useSharedValue, withTiming } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Board } from "./Board"
+import { RoutesView } from "./paths/RoutesView"
+import { usePaths } from "./paths/routes"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
 import type { Theme } from "./theme"
+import { Segmented } from "./ui/kit"
 
-export function StoryScreen({ saved, theme, me, server, onBack }: { saved: SavedPuzzle; theme: Theme; me: string; server?: string; onBack: () => void }) {
+export type StoryTab = "solve" | "routes"
+
+export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab = "solve", onSaved, onBack }: {
+  saved: SavedPuzzle
+  theme: Theme
+  me: string
+  server?: string
+  tab?: StoryTab
+  /** The puzzle changed (its route was added to the map). */
+  onSaved?: (saved: SavedPuzzle) => void
+  onBack: () => void
+}) {
+  const [saved, setSaved] = useState(initial)
+  const [tab, setTab] = useState<StoryTab>(initialTab)
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const s = styles(theme)
@@ -27,6 +44,14 @@ export function StoryScreen({ saved, theme, me, server, onBack }: { saved: Saved
   const [playing, setPlaying] = useState(false)
   const [sharing, setSharing] = useState(false)
   const names = saved.partnerNames ?? {}
+  const paths = usePaths(saved, server ?? "", me, tab === "routes")
+  const doneAt = useMemo(() => regionDoneAt(saved.puzzle, events), [saved.puzzle, events])
+  const addRoute = async () => {
+    if (!(await paths.add())) return
+    const next = { ...saved, routeShared: true }
+    setSaved(next)
+    onSaved?.(next)
+  }
 
   useEffect(() => {
     if (Platform.OS === "web") return
@@ -134,6 +159,29 @@ export function StoryScreen({ saved, theme, me, server, onBack }: { saved: Saved
           </Pressable>
         </View>
 
+        <View style={{ marginTop: 4 }}>
+          <Segmented theme={theme} label="Story view" value={tab} onChange={setTab} options={[["solve", "Your solve"], ["routes", "Routes"]]} />
+        </View>
+
+        {tab === "routes" ? (
+          <RoutesView
+            puzzle={saved.puzzle}
+            theme={theme}
+            width={contentW}
+            state={paths.state}
+            route={paths.mine.summary.route}
+            shared={!!saved.routeShared}
+            together={!!partner}
+            adding={paths.adding}
+            onAdd={() => void addRoute()}
+            onRetry={paths.reload}
+            onJump={(region) => {
+              setStep(doneAt.get(region) ?? events.length)
+              setTab("solve")
+            }}
+          />
+        ) : (
+        <>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
           <Text style={s.chip}>{formatClock(elapsed)}</Text>
           {actors.length > 1 && <Text style={s.chip}>{actors.map((a) => `${nameOf(a)} ${arc.placedBy[a]}`).join(" · ")}</Text>}
@@ -187,6 +235,8 @@ export function StoryScreen({ saved, theme, me, server, onBack }: { saved: Saved
         <Text style={[s.sub, { textAlign: "center", marginTop: 6 }]}>
           {formatClock(nowT)} · move {step} of {events.length}
         </Text>
+        </>
+        )}
       </ScrollView>
       <ShareSheet
         server={server ?? ""}
