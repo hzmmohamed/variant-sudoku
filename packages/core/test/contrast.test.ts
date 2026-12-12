@@ -13,6 +13,8 @@ import {
   legibleOn,
   over,
   setterInk,
+  shadeAlphaOn,
+  distance,
   toHex,
   type Pair,
   uiContrastMatrix,
@@ -52,6 +54,14 @@ describe("contrast", () => {
     it(`the ${name} solver colours stay apart for colour-blind eyes`, () => {
       for (const c of closestFills(theme.colours, theme.surface))
         assert.isAtLeast(c.d, 6, `${c.vision}: colours ${c.a} and ${c.b} are ${c.d.toFixed(1)} apart`)
+    })
+
+    it(`the ${name} house tint is a visible step off the paper`, () => {
+      // dark surfaces get the stronger tint (0.12 barely shows there); both stay a quiet wash
+      const a = shadeAlphaOn(theme, FIXED_RENDER)
+      assert.strictEqual(a, theme.scheme === "dark" ? FIXED_RENDER.shadeAlphaDark : FIXED_RENDER.shadeAlpha)
+      const d = 100 * distance(over(theme.hint, a, theme.surface), theme.surface)
+      assert.isAtLeast(d, 4, `tint is ${d.toFixed(1)} from the surface`)
     })
 
     it(`any setter colour comes out legible on the ${name} board`, () => {

@@ -25,7 +25,7 @@
  */
 import type { BoxShape, CellIndex, CellView, InputMode, LineShape, MarkSubset, PenPoint, PenStroke, Point, Puzzle } from "@variant-sudoku/core"
 import { extendPenStroke } from "@variant-sudoku/core"
-import { boxColours, cageColours, FIXED_RENDER, lineColours } from "@variant-sudoku/core"
+import { boxColours, cageColours, FIXED_RENDER, lineColours, shadeAlphaOn } from "@variant-sudoku/core"
 import {
   Canvas,
   Circle,
@@ -352,7 +352,7 @@ export function BoardLayers(props: BoardLayersProps) {
       })}
       {props.hint?.shade?.map((i) => {
         const { x, y } = at(i)
-        return <Rect key={`sh${i}`} x={x} y={y} width={cell} height={cell} color={theme.hint} opacity={FIXED_RENDER.shadeAlpha} />
+        return <Rect key={`sh${i}`} x={x} y={y} width={cell} height={cell} color={theme.hint} opacity={shadeAlphaOn(theme, FIXED_RENDER)} />
       })}
       {selection.map((i) => {
         const { x, y } = at(i)

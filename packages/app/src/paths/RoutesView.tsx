@@ -168,11 +168,16 @@ export function RoutesView({ puzzle, theme, width, state, route, shared, togethe
         </View>
       )}
       <Text style={{ ...labelText(theme), marginTop: space.xl, marginBottom: space.sm }} accessibilityRole="header">Your whole route</Text>
-      <RouteStrip puzzle={puzzle} route={route} mine size={22} theme={theme} />
-      <Text style={{ ...font.caption, color: theme.ink2, marginTop: space.md }}>
-        After a few steps every route meets the same solution.{shared ? " Tap one of your boxes to replay from there." : ""}
-      </Text>
-      <Text style={{ ...font.caption, color: theme.ink2, marginTop: space.lg }}>Routes are anonymous · box order only, no names, times or digits</Text>
+      {/* 32 px boxes: the route reads as the page's object, not a row of specks */}
+      <RouteStrip puzzle={puzzle} route={route} mine size={32} theme={theme} />
+      {/* the two notes as one small group under its own label, not loose whispers down the page */}
+      <Text style={{ ...labelText(theme), marginTop: space.xl, marginBottom: space.sm }} accessibilityRole="header">About routes</Text>
+      <View style={{ gap: space.xs }}>
+        <Text style={{ ...font.footnote, color: theme.ink2 }}>
+          After a few steps every route meets the same solution.{shared ? " Tap one of your boxes to replay from there." : ""}
+        </Text>
+        <Text style={{ ...font.footnote, color: theme.ink2 }}>Routes are anonymous: box order only, no names, times or digits.</Text>
+      </View>
     </View>
   )
 }

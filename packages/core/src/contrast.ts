@@ -169,6 +169,8 @@ export interface BoardRender {
   readonly sameDigitAlpha: number
   /** Opacity of a hint's house tint (the explainer's "look at this row, column and box"). */
   readonly shadeAlpha: number
+  /** The same tint on a dark surface, where 0.12 barely shows (default: `shadeAlpha`). */
+  readonly shadeAlphaDark?: number
   /** Opacity of pen strokes. */
   readonly penAlpha: number
   /** Digits and marks get a surface-coloured halo. */
@@ -186,12 +188,16 @@ export const FIXED_RENDER: BoardRender = {
   selectAlpha: 0.45,
   sameDigitAlpha: 0.35,
   shadeAlpha: 0.12,
+  shadeAlphaDark: 0.18,
   penAlpha: 1,
   halo: true,
   casing: true,
   setterCasing: true,
   adaptSetter: true,
 }
+
+/** The house tint's opacity on this palette's surface (stronger on dark surfaces). */
+export const shadeAlphaOn = (p: Pick<BoardPalette, "surface">, r: BoardRender): number => (isDark(p.surface) ? (r.shadeAlphaDark ?? r.shadeAlpha) : r.shadeAlpha)
 
 /** The solver-colour fills as drawn (opaque) and those with the selection or same-digit tint over them. */
 export const cellFills = (p: BoardPalette, r: BoardRender): ReadonlyArray<{ readonly name: string; readonly hex: string }> => {
@@ -203,7 +209,8 @@ export const cellFills = (p: BoardPalette, r: BoardRender): ReadonlyArray<{ read
     if (p.sameDigit) out.push({ name: `${pre}same digit`, hex: over(p.sameDigit, r.sameDigitAlpha, f.hex) })
   }
   // the house tint lies on paper only (explainer boards carry no colours)
-  if (p.hint) out.push({ name: "hint tint", hex: over(p.hint, r.shadeAlpha, p.surface) }, { name: "hint tint + selected", hex: over(p.select, r.selectAlpha, over(p.hint, r.shadeAlpha, p.surface)) })
+  const shade = shadeAlphaOn(p, r)
+  if (p.hint) out.push({ name: "hint tint", hex: over(p.hint, shade, p.surface) }, { name: "hint tint + selected", hex: over(p.select, r.selectAlpha, over(p.hint, shade, p.surface)) })
   return out
 }
 
