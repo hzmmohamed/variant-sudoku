@@ -209,46 +209,46 @@ interface Aid {
 function Aids({ theme, aids, height }: { theme: Theme; aids: ReadonlyArray<Aid>; height: number }) {
   return (
     <View>
-    {aids.map((a, i) =>
-      a.glow && !a.on ? (
-        <View
-          key={`glow-${a.key}`}
-          pointerEvents="none"
-          style={{ position: "absolute", top: -4, bottom: -4, left: i * AID_W - 3, width: AID_W + 9, borderRadius: radius.md + 4, borderWidth: 2.5, borderColor: theme.hint }}
-        />
-      ) : null,
-    )}
-    <View style={{ flexDirection: "row", height, borderRadius: radius.md, borderWidth: 1, borderColor: theme.lineStrong, backgroundColor: theme.surface, overflow: "hidden" }}>
-      {aids.map((a, i) => {
-        const fg = a.on ? theme.bg : theme.ink
-        return (
-          <Pressable
-            key={a.key}
-            onPress={a.onPress}
-            disabled={a.disabled}
-            style={({ pressed }) => [
-              { width: AID_W, alignItems: "center", justifyContent: "center" },
-              i > 0 && { borderLeftWidth: 1, borderLeftColor: a.on || aids[i - 1]!.on ? theme.ink : theme.line },
-              a.on ? { backgroundColor: theme.ink } : pressed && { backgroundColor: theme.surface2 },
-              pressed && a.on && { opacity: 0.86 },
-              a.disabled && { opacity: 0.4 },
-            ]}
-            accessibilityRole={a.role}
-            accessibilityState={a.role === "switch" ? { checked: a.on, disabled: !!a.disabled } : { expanded: a.on }}
-            accessibilityLabel={a.label}
-          >
-            {a.icon ? (
-              <Icon name={a.icon} color={fg} size={24} />
-            ) : (
-              <Text style={{ ...labelText(theme), fontWeight: "700", color: fg }} maxFontSizeMultiplier={1.15}>
-                {a.text}
-              </Text>
-            )}
-            {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
-          </Pressable>
-        )
-      })}
-    </View>
+      {aids.map((a, i) =>
+        a.glow && !a.on ? (
+          <View
+            key={`glow-${a.key}`}
+            pointerEvents="none"
+            style={{ position: "absolute", top: -4, bottom: -4, left: i * AID_W - 3, width: AID_W + 9, borderRadius: radius.md + 4, borderWidth: 2.5, borderColor: theme.hint }}
+          />
+        ) : null,
+      )}
+      <View style={{ flexDirection: "row", height, borderRadius: radius.md, borderWidth: 1, borderColor: theme.lineStrong, backgroundColor: theme.surface, overflow: "hidden" }}>
+        {aids.map((a, i) => {
+          const fg = a.on ? theme.bg : theme.ink
+          return (
+            <Pressable
+              key={a.key}
+              onPress={a.onPress}
+              disabled={a.disabled}
+              style={({ pressed }) => [
+                { width: AID_W, alignItems: "center", justifyContent: "center" },
+                i > 0 && { borderLeftWidth: 1, borderLeftColor: a.on || aids[i - 1]!.on ? theme.ink : theme.line },
+                a.on ? { backgroundColor: theme.ink } : pressed && { backgroundColor: theme.surface2 },
+                pressed && a.on && { opacity: 0.86 },
+                a.disabled && { opacity: 0.4 },
+              ]}
+              accessibilityRole={a.role}
+              accessibilityState={a.role === "switch" ? { checked: a.on, disabled: !!a.disabled } : { expanded: a.on }}
+              accessibilityLabel={a.label}
+            >
+              {a.icon ? (
+                <Icon name={a.icon} color={fg} size={24} />
+              ) : (
+                <Text style={{ ...labelText(theme), fontWeight: "700", color: fg }} maxFontSizeMultiplier={1.15}>
+                  {a.text}
+                </Text>
+              )}
+              {a.dot && <View style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: radius.pill, backgroundColor: theme.partner, borderWidth: 1.5, borderColor: a.on ? theme.ink : theme.surface }} />}
+            </Pressable>
+          )
+        })}
+      </View>
     </View>
   )
 }

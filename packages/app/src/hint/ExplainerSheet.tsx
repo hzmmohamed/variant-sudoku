@@ -24,7 +24,7 @@ import { Canvas } from "@shopify/react-native-skia"
 import { useEffect, useMemo, useState } from "react"
 import { Pressable, Text, useWindowDimensions, View } from "react-native"
 import { type BoardHint, BoardLayers, useBoardFonts } from "../Board"
-import { font, space, type Theme } from "../theme"
+import { font, radius, space, type Theme } from "../theme"
 import { Button } from "../ui/kit"
 import { Sheet } from "../ui/Sheet"
 import { VideoLink } from "./VideoLink"
@@ -57,18 +57,18 @@ function Worked({ ex, technique, theme, onTry }: { ex: Explainer; technique: Tec
   }
   const placed = step >= 2 ? answer?.placements : undefined
   return (
-    <View style={{ gap: 12, paddingBottom: 8 }}>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink2 }}>{ex.body}</Text>
+    <View style={{ gap: space.md, paddingBottom: space.sm }}>
+      <Text style={{ ...font.body, color: theme.ink2 }}>{ex.body}</Text>
       <MiniBoard example={ex.example} hint={hint} placed={placed} theme={theme} />
-      <Text style={{ fontSize: 13, color: theme.ink2, textAlign: "center", minHeight: 18 }} accessibilityLiveRegion="polite">
+      <Text style={{ ...font.footnote, color: theme.ink2, textAlign: "center", minHeight: font.footnote.lineHeight }} accessibilityLiveRegion="polite">
         {step === 0 ? "Play it step by step, then try one yourself." : ex.steps[step - 1]}
       </Text>
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button
           theme={theme}
           kind="secondary"
           style={{ flex: 1 }}
-          label={step === 0 ? "▶ Play" : step === 1 ? "▶ Next" : "↺ Again"}
+          label={step === 0 ? "Play" : step === 1 ? "Next" : "Play again"}
           accessibilityLabel={step === 0 ? "Play" : step === 1 ? "Next step" : "Play again"}
           onPress={() => setStep((n) => (n + 1) % 3)}
         />
@@ -135,17 +135,17 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
   const chips = kind === "strike" && selected !== undefined ? view[selected]!.centre : []
 
   return (
-    <View style={{ gap: 12, paddingBottom: 8 }}>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: theme.ink }}>{t.prompt}</Text>
+    <View style={{ gap: space.md, paddingBottom: space.sm }}>
+      <Text style={{ ...font.body, color: theme.ink }}>{t.prompt}</Text>
       <MiniBoard example={t} hint={hint} placed={placed} theme={theme} selection={selected === undefined ? [] : [selected]} onTap={(cell) => tap(cell)} describe={(cell, c) => describeCell(cell, c, cols, struck)} />
       <Text
-        style={{ fontSize: 14, lineHeight: 20, color: theme.ink, textAlign: "center", minHeight: 40, fontWeight: said === t.prompt ? "400" : "600" }}
+        style={{ ...font.body, color: theme.ink, textAlign: "center", minHeight: 2 * font.body.lineHeight, fontWeight: said === t.prompt ? undefined : "600" }}
         accessibilityLiveRegion="polite"
       >
         {said === t.prompt ? (kind === "place" ? "Tap a cell." : "Tap a cell to see its marks.") : said}
       </Text>
       {kind === "strike" && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", minHeight: 44 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, justifyContent: "center", minHeight: 44 }}>
           {chips.map((d) => {
             const gone = struck.some((s) => s.cell === selected && s.digit === d)
             return (
@@ -153,20 +153,23 @@ function TryOne({ ex, technique, theme, onBack }: { ex: Explainer; technique: Te
                 key={d}
                 onPress={() => tap(selected!, d)}
                 disabled={gone || done}
-                style={{ minWidth: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 }}
+                style={({ pressed }) => [
+                  { minWidth: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: theme.lineStrong, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: space.md },
+                  pressed && { backgroundColor: theme.surface2 },
+                ]}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: gone || done }}
                 accessibilityLabel={gone ? `${d}, crossed out` : `Cross out ${d}`}
               >
-                <Text style={{ fontSize: 17, fontWeight: "600", color: gone ? theme.ink2 : theme.ink, textDecorationLine: gone ? "line-through" : "none" }}>{d}</Text>
+                <Text style={{ ...font.bodyL, fontWeight: "600", color: gone ? theme.ink2 : theme.ink, textDecorationLine: gone ? "line-through" : "none" }}>{d}</Text>
               </Pressable>
             )
           })}
         </View>
       )}
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="↺ Reset" accessibilityLabel="Reset the practice board" onPress={reset} />
-        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="‹ The example" accessibilityLabel="Back to the example" onPress={onBack} />
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="Reset" accessibilityLabel="Reset the practice board" onPress={reset} />
+        <Button theme={theme} kind="secondary" style={{ flex: 1 }} label="The example" accessibilityLabel="Back to the example" onPress={onBack} />
       </View>
     </View>
   )
