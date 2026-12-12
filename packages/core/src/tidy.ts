@@ -18,9 +18,9 @@
  * tidy remove a right one.
  */
 import type { CellView, SolveOp } from "./board"
-import { candidateGrid, forbiddenByPlaced, type Forbidden } from "./candidates"
+import { type CandidateGrid, candidateGrid, forbiddenByPlaced, type Forbidden } from "./candidates"
 import { houses, type Unit, unitLabel } from "./hints"
-import { propagators } from "./propagators"
+import { killerSum, type Narrowing, thermometer } from "./propagators"
 import type { CellIndex, Constraint, Puzzle } from "./puzzle"
 
 export type TidyLevel = "seen" | "rules"
@@ -100,9 +100,7 @@ export const ruleNarrowings = (puzzle: Puzzle, view: ReadonlyArray<CellView>, un
   for (let round = 0; round < 50; round++) {
     let changed = false
     for (const c of puzzle.constraints) {
-      const p = propagators.find((x) => x.tag === c._tag)
-      if (!p) continue
-      for (const n of (p.narrow as (c: Constraint, g: typeof grid) => ReturnType<typeof p.narrow>)(c, grid)) {
+      for (const n of narrowBy(c, grid)) {
         const k = `${n.cell}:${n.digit}`
         if (found.has(k) || !grid.candidates[n.cell]!.has(n.digit)) continue
         found.set(k, n)
@@ -115,6 +113,10 @@ export const ruleNarrowings = (puzzle: Puzzle, view: ReadonlyArray<CellView>, un
   }
   return [...found.values()]
 }
+
+/** One constraint's narrowing, through its propagator (none for the rest). */
+const narrowBy = (c: Constraint, grid: CandidateGrid): Array<Narrowing> =>
+  c._tag === "Thermometer" ? thermometer.narrow(c, grid) : c._tag === "Killer" ? killerSum.narrow(c, grid) : []
 
 /** The removals as one SolveOp batch (one undo step, shared in a room like any edit). */
 export const tidyOps = (removals: ReadonlyArray<TidyRemoval>): Array<SolveOp> =>
