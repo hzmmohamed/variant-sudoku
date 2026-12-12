@@ -622,9 +622,7 @@ export function SolveScreen(props: Props) {
         </Text>
       ))}
       {meta.origin?.startsWith("http") && (
-        <Pressable onPress={() => void Linking.openURL(meta.origin!)} style={{ minHeight: 44, justifyContent: "center" }}>
-          <Text style={{ color: theme.accent, fontWeight: "600" }}>Open the original puzzle</Text>
-        </Pressable>
+        <Button theme={theme} kind="link" label="Open the original puzzle" height={44} onPress={() => void Linking.openURL(meta.origin!)} style={{ alignSelf: "flex-start", paddingHorizontal: 0 }} />
       )}
     </View>
   )
@@ -776,11 +774,10 @@ export function SolveScreen(props: Props) {
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", minWidth: 0 }}>
                 <Text style={[s.sub, { color: theme.accent, fontWeight: "600" }]}>Rules</Text>
-                <Icon name="chevronRight" size={12} color={theme.accent} />
+                <Icon name="chevronRight" size={16} color={theme.accent} />
                 {meta.author && !compact && (
-                  <Text style={[s.sub, { flexShrink: 1 }]} numberOfLines={1}>
-                    {" · by "}
-                    {meta.author}
+                  <Text style={[s.sub, { flexShrink: 1, marginLeft: space.xs }]} numberOfLines={1}>
+                    by {meta.author}
                   </Text>
                 )}
               </View>

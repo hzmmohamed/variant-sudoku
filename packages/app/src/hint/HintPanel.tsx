@@ -33,7 +33,7 @@ interface Props {
 interface Action {
   readonly label: string
   readonly onPress: () => void
-  readonly kind?: "primary" | "secondary" | "text"
+  readonly kind?: "primary" | "secondary" | "text" | "link"
 }
 
 export function HintPanel({ theme, state, view, cols, height, me, room, onReadRules, onExplain }: Props) {
@@ -86,7 +86,7 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
     if (hint.rung < 3) {
       line = whatLine(spot)
       actions = [{ label: "Show me", onPress: state.climb }]
-      if (explainerFor(spot.technique)) actions.push({ label: "What’s that?", onPress: () => onExplain(spot.technique), kind: "text" })
+      if (explainerFor(spot.technique)) actions.push({ label: "What’s that?", onPress: () => onExplain(spot.technique), kind: "link" })
     } else {
       line = showLine(spot, view, cols)
       const places = spot.placements.length > 0

@@ -24,7 +24,7 @@ import type { BoardRect } from "./library/Flight"
 import { MenuSheet } from "./sheets/MenuSheet"
 import { formatClock } from "./solve/PauseCover"
 import { puzzleId, type SavedPuzzle } from "./storage/types"
-import { font, radius, type Theme } from "./theme"
+import { font, radius, space, type Theme } from "./theme"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { Icon } from "./ui/Icon"
 import { Button, IconButton, noWebOutline, SectionLabel } from "./ui/kit"
@@ -164,9 +164,7 @@ export function LibraryScreen(props: Props) {
             accessibilityLabel="Puzzle link"
           />
           {canPaste && !link && (
-            <Pressable onPress={() => void paste()} hitSlop={8} accessibilityRole="button">
-              <Text style={{ ...font.body, color: theme.accent, fontWeight: "600" }}>Paste</Text>
-            </Pressable>
+            <Button theme={theme} kind="link" label="Paste" height={44} onPress={() => void paste()} style={{ paddingHorizontal: space.sm }} />
           )}
         </View>
         {preview._tag === "Idle" && <Text style={s.hint}>From SudokuPad, f-puzzles, Logic Masters or a video description.</Text>}
@@ -351,9 +349,7 @@ function Row(props: Landing & { saved: SavedPuzzle; theme: Theme; onPress: (from
       </View>
       {saved.invite && !saved.solved && <Together theme={theme} />}
       {onStory && (
-        <Pressable onPress={onStory} hitSlop={10} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button" accessibilityLabel={`Story of ${meta.title ?? "this solve"}`}>
-          <Text style={{ ...font.footnote, fontWeight: "600", color: theme.accent }}>Story</Text>
-        </Pressable>
+        <Button theme={theme} kind="link" label="Story" height={44} accessibilityLabel={`Story of ${meta.title ?? "this solve"}`} onPress={onStory} style={{ paddingHorizontal: space.sm }} />
       )}
     </Pressable>
   )

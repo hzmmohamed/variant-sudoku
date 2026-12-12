@@ -7,11 +7,11 @@ import { PUZZLE_SOURCES } from "../sources"
 import { font, type Theme } from "../theme"
 import { Icon } from "../ui/Icon"
 import { Sheet } from "../ui/Sheet"
-import { SectionLabel } from "../ui/kit"
+import { Button, SectionLabel } from "../ui/kit"
 
 export function FindPuzzlesSheet({ open, onClose, theme }: { open: boolean; onClose: () => void; theme: Theme }) {
   return (
-    <Sheet open={open} onClose={onClose} theme={theme} title="Find puzzles" snapPoints={[0.6, 0.92]}>
+    <Sheet open={open} onClose={onClose} theme={theme} title="Find puzzles" snapPoints={[0.6, 0.92]} headerRight={<Button theme={theme} kind="text" label="Done" height={44} onPress={onClose} />}>
       <Text style={{ ...font.body, lineHeight: 21, color: theme.ink2 }}>
         This app opens puzzle links. The puzzles belong to the people who set them, so none are bundled here.
       </Text>

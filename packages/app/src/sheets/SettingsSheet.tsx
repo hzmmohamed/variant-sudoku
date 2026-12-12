@@ -9,7 +9,7 @@ import { Pressable, Text, View } from "react-native"
 import { appVersion } from "../feedback"
 import type { Settings } from "../storage/types"
 import { DEFAULT_PALETTE, font, space, type Theme } from "../theme"
-import { FieldLabel, LinkRow, Segmented, TextField, ToggleRow } from "../ui/kit"
+import { Button, FieldLabel, LinkRow, Segmented, TextField, ToggleRow } from "../ui/kit"
 import { PalettePicker } from "../ui/PalettePicker"
 import { Sheet } from "../ui/Sheet"
 
@@ -52,7 +52,7 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
   }
 
   return (
-    <Sheet open={open} onClose={close} theme={theme} title="Settings" keyboard="lift" snapPoints={["content"]}>
+    <Sheet open={open} onClose={close} theme={theme} title="Settings" keyboard="lift" snapPoints={["content"]} headerRight={<Button theme={theme} kind="text" label="Done" height={44} onPress={close} />}>
       <FieldLabel theme={theme}>Your name</FieldLabel>
       <TextField
         theme={theme}
@@ -98,9 +98,7 @@ export function SettingsSheet({ open, onClose, theme, settings, onSave, onFeedba
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: space.md }}>
         <Text style={{ ...font.caption, color: theme.ink2 }}>Cellmates {appVersion()}</Text>
         {onFeedback && (
-          <Pressable onPress={onFeedback} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", paddingLeft: space.md }}>
-            <Text style={{ ...font.footnote, color: theme.accent, fontWeight: "600" }}>Send feedback</Text>
-          </Pressable>
+          <Button theme={theme} kind="link" label="Send feedback" height={44} onPress={onFeedback} style={{ paddingHorizontal: space.sm }} />
         )}
       </View>
     </Sheet>

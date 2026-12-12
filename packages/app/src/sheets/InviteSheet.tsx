@@ -8,7 +8,7 @@ import * as Clipboard from "expo-clipboard"
 import { useEffect, useState } from "react"
 import { Pressable, Share, Text, View } from "react-native"
 import { Qr } from "../collab/Qr"
-import { font, radius, type Theme } from "../theme"
+import { font, radius, space, type Theme } from "../theme"
 import { Sheet } from "../ui/Sheet"
 import { Button, TextField } from "../ui/kit"
 
@@ -110,9 +110,7 @@ export function InviteSheet({ open, onClose, theme, invite, title, peerName, con
           />
         </View>
       )}
-      <Pressable onPress={() => setQr(!qr)} style={{ minHeight: 44, justifyContent: "center", marginTop: 4 }}>
-        <Text style={{ ...font.body, color: theme.accent, fontWeight: "600", textAlign: "center" }}>{qr ? "Share a link instead" : "Side by side? Show a QR code"}</Text>
-      </Pressable>
+      <Button theme={theme} kind="link" height={44} label={qr ? "Share a link instead" : "Side by side? Show a QR code"} onPress={() => setQr(!qr)} style={{ marginTop: space.xs }} />
     </Sheet>
   )
 }

@@ -71,7 +71,7 @@ export function SolvedPanel({ theme, arc, elapsedMs, width, animate, together, m
       </View>
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button theme={theme} kind="text" label="Back to puzzles" onPress={onBack} height={44} style={{ flex: 1 }} />
-        {onRoute && <Button theme={theme} kind="text" label="Add your route" accessibilityLabel="Add your route to the puzzle's map" onPress={onRoute} height={44} style={{ flex: 1 }} />}
+        {onRoute && <Button theme={theme} kind="link" label="Add your route" accessibilityLabel="Add your route to the puzzle's map" onPress={onRoute} height={44} style={{ flex: 1 }} />}
       </View>
     </Animated.View>
   )

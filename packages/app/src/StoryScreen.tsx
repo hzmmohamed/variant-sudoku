@@ -17,9 +17,9 @@ import { usePaths } from "./paths/routes"
 import { ShareSheet } from "./sheets/ShareSheet"
 import { formatClock } from "./solve/PauseCover"
 import type { SavedPuzzle } from "./storage/types"
-import { font, radius, type Theme } from "./theme"
+import { font, radius, space, type Theme } from "./theme"
 import { Icon } from "./ui/Icon"
-import { IconButton, Segmented } from "./ui/kit"
+import { Button, IconButton, Segmented } from "./ui/kit"
 
 export type StoryTab = "solve" | "routes"
 
@@ -160,9 +160,7 @@ export function StoryScreen({ saved: initial, theme, me, server, tab: initialTab
               {partner ? ` · with ${names[partner] ?? "your partner"}` : ""}
             </Text>
           </View>
-          <Pressable onPress={() => setSharing(true)} hitSlop={8} style={{ height: 44, justifyContent: "center" }} accessibilityRole="button">
-            <Text style={{ ...font.body, color: theme.accent, fontWeight: "600" }}>Share</Text>
-          </Pressable>
+          <Button theme={theme} kind="link" label="Share" height={44} onPress={() => setSharing(true)} style={{ paddingHorizontal: space.sm }} />
         </View>
 
         <View style={{ marginTop: 4 }}>

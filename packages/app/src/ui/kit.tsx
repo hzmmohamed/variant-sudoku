@@ -14,6 +14,11 @@ import { Icon } from "./Icon"
 import type { IconName } from "./icons"
 import { ease } from "./motion"
 
+/**
+ * Buttons. Text actions follow one rule: `link` (accent) goes somewhere or
+ * opens something (Share, Show a QR code, What's that?); `text` (ink2)
+ * dismisses or steps back (Done, Not now, Back to puzzles, Skip tips).
+ */
 export function Button({
   theme,
   label,
@@ -27,14 +32,14 @@ export function Button({
   theme: Theme
   label: string
   onPress: () => void
-  kind?: "primary" | "secondary" | "text" | "danger"
+  kind?: "primary" | "secondary" | "text" | "link" | "danger"
   disabled?: boolean
   style?: ViewStyle
   height?: number
   accessibilityLabel?: string
 }) {
   const bg = kind === "primary" ? theme.ink : kind === "secondary" ? theme.surface : "transparent"
-  const fg = kind === "primary" ? theme.bg : kind === "danger" ? theme.danger : kind === "text" ? theme.ink2 : theme.ink
+  const fg = kind === "primary" ? theme.bg : kind === "danger" ? theme.danger : kind === "text" ? theme.ink2 : kind === "link" ? theme.accent : theme.ink
   return (
     <Pressable
       onPress={onPress}
