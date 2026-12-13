@@ -51,8 +51,25 @@ export const HintSpot = Schema.Struct({
 export type HintSpot = typeof HintSpot.Type
 
 /**
+ * A sure cell as the room sees it (design/sure-cell): its chain as spots, the
+ * first opening at "what". `follows` counts the cells implied by it, which are
+ * never sent or drawn. The chain's last spot places the cell; its digit is
+ * shown only on "Show me".
+ */
+export const SureSpot = Schema.Struct({
+  cell: Schema.Number,
+  level: Schema.Number,
+  depth: Schema.Number,
+  chain: Schema.Array(HintSpot),
+  follows: Schema.Number,
+})
+export type SureSpot = typeof SureSpot.Type
+
+/**
  * The hint a room shares (decision 10A). `rung`: 0 the spots, 1 a mistake's
  * unit, 2 what (a technique's name, or a mistake's cell), 3 show.
+ * With `sure` (design/sure-cell 1A): 1 the ringed cell, 2 what (its chain's
+ * first step), 3 show.
  * `watch` and `key` say which cells it was made for and what they held, so
  * every device can tell when the board has changed under it.
  */
@@ -63,6 +80,10 @@ export const SharedHint = Schema.Struct({
   /** The spot being looked at, by index; absent on the spots rung. */
   open: Schema.optional(Schema.Number),
   rung: Schema.Number,
+  /** The cell rung: up to 3 sure cells, easiest first, and which one is ringed. */
+  sure: Schema.optional(Schema.Struct({ cells: Schema.Array(SureSpot), at: Schema.Number })),
+  /** The count under the spots (3A): sure cells one step away, and the nearest one's depth. */
+  reach: Schema.optional(Schema.Struct({ near: Schema.Number, nearest: Schema.Number })),
   watch: Schema.Array(Schema.Number),
   key: Schema.String,
 })
@@ -100,7 +121,8 @@ const homeOf = (units: ReadonlyArray<Unit>, cell: CellIndex): Unit | undefined =
 
 const toUnit = (u: Unit): HintSpot["place"] => ({ kind: u.kind, index: u.index, cells: [...u.cells] })
 
-const fromStep = (step: Step, level: number, units: ReadonlyArray<Unit>): HintSpot | undefined => {
+/** A technique step as a spot: its place is its first unit, else the box of what changes. */
+export const stepSpot = (step: Step, level: number, units: ReadonlyArray<Unit>): HintSpot | undefined => {
   // Where to look: the step's first unit, else the box of what changes.
   const anchor = step.eliminations[0]?.cell ?? step.placements[0]?.cell ?? step.cells[0]
   const place = step.where[0] ?? (anchor === undefined ? undefined : homeOf(units, anchor))
@@ -164,7 +186,7 @@ export const hintSpots = (puzzle: Puzzle, view: ReadonlyArray<CellView>, options
     const found = list.flatMap((t) => t.find(grid, units).map((step) => ({ step, level: t.level })))
     const moving = found.filter(({ step }) => movesBoard(step, view))
     if (moving.length > 0) {
-      const spots = moving.flatMap(({ step, level }) => fromStep(step, level, units) ?? [])
+      const spots = moving.flatMap(({ step, level }) => stepSpot(step, level, units) ?? [])
       return { _tag: "Spots", spots: distinctPlaces(spots, max), coverage }
     }
     // Nothing the player can see yet: apply the cheapest silent step and look again.
