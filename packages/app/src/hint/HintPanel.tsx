@@ -183,6 +183,12 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
             ))}
           </View>
         )}
+        {/* "1 of 3" (2A) sits by the bar: the actions row has no room left at phone width. Said with the line. */}
+        {tally && (
+          <Text style={{ ...font.footnote, color: theme.ink2, fontWeight: "600" }} importantForAccessibility="no" accessibilityElementsHidden>
+            {tally}
+          </Text>
+        )}
         {/* 44 × 44, overlapping the padding so the header row stays 28 */}
         <IconButton theme={theme} icon="close" label="Close the hint" color={theme.ink2} size={20} onPress={state.close} style={{ marginVertical: -8, marginRight: -10 }} />
       </View>
@@ -210,11 +216,6 @@ export function HintPanel({ theme, state, view, cols, height, me, room, onReadRu
           {actions.map((a) => (
             <Button key={a.label} theme={theme} label={a.label} onPress={a.onPress} kind={a.kind ?? "primary"} height={44} style={{ paddingHorizontal: space.md }} />
           ))}
-          {tally && (
-            <Text style={{ marginLeft: "auto", ...font.footnote, color: theme.ink2 }} importantForAccessibility="no" accessibilityElementsHidden>
-              {tally}
-            </Text>
-          )}
           {foot && (
             <Pressable
               onPress={foot.onPress}
