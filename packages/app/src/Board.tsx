@@ -106,6 +106,8 @@ export interface BoardHint {
   readonly struck?: ReadonlyArray<{ readonly cell: CellIndex; readonly digit: string }>
   /** Cells tinted faintly in the hint colour: the houses a step asks you to look at. */
   readonly shade?: ReadonlyArray<CellIndex>
+  /** The next cell you can be sure of (design/sure-cell 2A): one ring inside the cell edge. */
+  readonly sure?: CellIndex
 }
 
 const PAD = 2 // room for the outer thick line
@@ -577,6 +579,27 @@ function HintSpots({ hint, view, cols, cell, font, theme, labelled }: { hint: Bo
           {!hint.focus && badge(hint.spots[open], open + 1)}
         </Group>
       )}
+      {hint.sure !== undefined && <SureRing cell={hint.sure} cols={cols} size={cell} theme={theme} />}
+    </Group>
+  )
+}
+
+/**
+ * The sure cell (design/sure-cell 2A): a rounded ring just inside the cell
+ * edge, cased in the surface so it reads on any cell colour (9.1:1 light,
+ * 9.4:1 dark). It leaves the marks untouched.
+ */
+function SureRing({ cell: i, cols, size, theme }: { cell: CellIndex; cols: number; size: number; theme: Theme }) {
+  const sw = Math.max(2.5, size * 0.075)
+  const inset = Math.max(3, size * 0.08) + sw / 2
+  const x = PAD + (i % cols) * size + inset
+  const y = PAD + Math.floor(i / cols) * size + inset
+  const w = size - inset * 2
+  const r = size * 0.2
+  return (
+    <Group>
+      <RoundedRect x={x} y={y} width={w} height={w} r={r} style="stroke" strokeWidth={sw + CASE * 2 + 1} color={theme.surface} />
+      <RoundedRect x={x} y={y} width={w} height={w} r={r} style="stroke" strokeWidth={sw} color={theme.hint} />
     </Group>
   )
 }
