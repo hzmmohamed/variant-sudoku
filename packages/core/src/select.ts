@@ -83,3 +83,49 @@ export const smartSelect = (view: ReadonlyArray<CellView>, cell: CellIndex, mode
   }
   return { match: { kind: "none" }, cells: [cell] }
 }
+
+/*
+ * Adding cells that aren't connected (design/multi-select/decision.md).
+ * A selection is an ordered list of distinct cells; these keep that order
+ * and append what's new, so the first cell stays first.
+ */
+
+/** Add `cell` if it isn't selected, else remove it. */
+export const toggleCell = (selection: ReadonlyArray<CellIndex>, cell: CellIndex): Array<CellIndex> =>
+  selection.includes(cell) ? selection.filter((c) => c !== cell) : [...selection, cell]
+
+/** The selection plus `cells`, each once, in order. */
+export const addCells = (selection: ReadonlyArray<CellIndex>, cells: ReadonlyArray<CellIndex>): Array<CellIndex> => {
+  const out = [...selection]
+  for (const c of cells) if (!out.includes(c)) out.push(c)
+  return out
+}
+
+/**
+ * How a gesture extends the selection instead of replacing it:
+ * - "tap-toggle": Add on, by touch (1A). A tap adds or removes its cell; a drag adds every cell it crosses.
+ * - "toggle": Ctrl/Cmd held (4A). A click adds or removes; a drag adds or removes, as its first cell decides.
+ * - "add": Shift held (4A). A click or drag only adds.
+ */
+export type ExtendHow = "tap-toggle" | "toggle" | "add"
+
+/**
+ * The selection while a gesture that has crossed `cells` (first touched
+ * first) extends `base`, the selection before the gesture began.
+ */
+export const extendSelection = (base: ReadonlyArray<CellIndex>, cells: ReadonlyArray<CellIndex>, how: ExtendHow): Array<CellIndex> => {
+  const first = cells[0]
+  if (first === undefined) return [...base]
+  if (how === "add") return addCells(base, cells)
+  if (cells.length === 1) return toggleCell(base, first)
+  if (how === "toggle" && base.includes(first)) return base.filter((c) => !cells.includes(c))
+  return addCells(base, cells)
+}
+
+/**
+ * Back (Android Back, the iOS top bar's ‹, Esc on the web) clears the
+ * selection first when it is two or more cells or Add is on (3A); with one
+ * cell or none it leaves the puzzle, as before.
+ */
+export const backClearsSelection = (selection: ReadonlyArray<CellIndex>, adding: boolean): boolean =>
+  adding || selection.length >= 2
