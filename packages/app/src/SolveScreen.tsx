@@ -259,7 +259,7 @@ export function SolveScreen(props: Props) {
     send: (h) => void room.sendHint(h),
     applyOps: solve.applyOps,
     nameOf,
-    onPartnerAsked: (name) => snack.show({ text: `${name} asked for a hint · tap the bulb to follow` }),
+    onPartnerAsked: (name, cell) => snack.show({ text: `${name} asked ${cell ? "which cell is next" : "for a hint"} · tap the bulb to follow` }),
     onApplied: (text) => snack.show({ text, action: { label: "Undo", onPress: solve.pressUndo } }),
   })
   hintRemote.current = hint.remote
