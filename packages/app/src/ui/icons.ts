@@ -31,6 +31,8 @@ export const ICONS = {
   lens: { stroke: "M3.5 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM10.5 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0z" },
   clock: { stroke: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM12 7v5l3 2" },
   bulb: { stroke: "M12 3.4a6 6 0 0 0-3.6 10.8v2.6h7.2v-2.6a6 6 0 0 0-3.6-10.8zM9.6 20.2h4.8" },
+  // a dashed cell and a plus: "add to selection" (design/multi-select 6A)
+  addCell: { stroke: "M3 5.5V3h2.5M8 3h2M12.5 3H15v2.5M3 8v2M15 8v2M3 12.5V15h2.5M8 15h2M17.5 13v8M13.5 17h8" },
   personPlus: { stroke: "M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" },
 } as const satisfies Record<string, IconDef>
 
