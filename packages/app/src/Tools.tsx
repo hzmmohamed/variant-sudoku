@@ -3,9 +3,13 @@
  *
  * - One row: the mode bar (six equal icon tabs; the active one an outlined
  *   pill that slides, 180 ms; its name shows above the bar for a moment on
- *   change) and the aids, one segmented control: the lens, the bulb.
- *   Every tab stays >= 42 px wide (44 to the touch, with a 1 px side slop);
- *   below 380 pt the lens moves to the ⋯ menu so six tabs keep that width.
+ *   change) and the aids, one segmented control: the lens, the bulb, Add
+ *   (design/multi-select 6A). Every tab stays >= 42 px wide (44 to the touch,
+ *   with a 1 px side slop), and >= 60 side by side; where three aids would
+ *   break that (ui/solveLayout `lensInRow`) the lens moves to the ⋯ menu and
+ *   Add takes its place before the bulb. Turning Add on shows "Add · tap
+ *   cells to add or remove" above the bar for a moment, like a mode name,
+ *   where the gap under the board holds it (caption "above").
  *   Where every name fits (measured, at the font scale; see ui/tabLabels)
  *   and the tabs are at least 60 wide (design/tablet-tools 3), the tabs show
  *   their names, beside the icon or under it, and the caption stays away.
@@ -55,6 +59,8 @@ interface ToolsProps {
    * not a mode. Left out on small phones: it lives in the ⋯ menu there.
    */
   readonly lens?: { readonly on: boolean; readonly onToggle: () => void }
+  /** Add to selection (design/multi-select 1A / 6A): a switch beside the bulb. */
+  readonly add?: { readonly on: boolean; readonly onToggle: () => void }
   /**
    * The hint bulb (design/hints 8B), after the lens. `dot`: "partner" when a
    * partner asked and this device hasn't looked yet (10A); "hint" when a hint
@@ -85,7 +91,7 @@ type Dot = "partner" | "hint"
 /** The room the caption needs above the bar: its 20 px pill and a space.xs gap each side. */
 export const CAPTION_ROOM = 20 + 2 * space.xs
 
-export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, lens, bulb, panel, onMode, caption = "above" }: ToolsProps) {
+export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = false, lens, add, bulb, panel, onMode, caption = "above" }: ToolsProps) {
   const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const
   const reduced = useReducedMotion()
   // What the pad shows; every swap is the same short cross-fade, never on first show.
@@ -93,10 +99,26 @@ export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = 
   const first = useRef(face)
   const swapped = useRef(false)
   if (face !== first.current) swapped.current = true
+  const addAid: Array<Aid> = add ? [{ key: "add", icon: "addCell", on: add.on, role: "switch", label: "Add to selection", onPress: add.onToggle }] : []
+  // with the lens in the row, Add goes after the bulb; without it, Add takes the lens's place (6A)
   const aids: Array<Aid> = [
-    ...(lens ? [{ key: "lens", icon: "lens" as const, on: lens.on, role: "switch" as const, label: "Highlight pairs and triples", onPress: lens.onToggle }] : []),
+    ...(lens ? [{ key: "lens", icon: "lens" as const, on: lens.on, role: "switch" as const, label: "Highlight pairs and triples", onPress: lens.onToggle }] : addAid),
     ...(bulb ? [{ key: "bulb", icon: "bulb" as const, on: bulb.on, dot: bulb.dot, glow: bulb.glow, role: "button" as const, label: bulb.label, onPress: bulb.onPress }] : []),
+    ...(lens ? addAid : []),
   ]
+  // "Add · tap cells to add or remove" for a moment after Add turns on (only where the mode name would show above)
+  const [addNote, setAddNote] = useState(false)
+  const addOn = !!add?.on
+  const wasOn = useRef(addOn)
+  useEffect(() => {
+    const turnedOn = addOn && !wasOn.current
+    wasOn.current = addOn
+    if (!turnedOn) return setAddNote(false)
+    setAddNote(true)
+    const t = setTimeout(() => setAddNote(false), ADD_NOTE_MS)
+    return () => clearTimeout(t)
+  }, [addOn])
+  const s = styles(theme)
   return (
     <View style={{ gap: MODE_GAP }}>
       <View style={{ flexDirection: "row", gap: GAP }}>
@@ -104,6 +126,13 @@ export function Tools({ solve, theme, keyH, modeH = MODE_H, haptics, patterns = 
           <ModeBar solve={solve} theme={theme} height={modeH} onMode={onMode} reduced={reduced} caption={caption} />
         </View>
         {aids.length > 0 && <Aids theme={theme} aids={aids} height={modeH} />}
+        {addNote && caption === "above" && (
+          <Animated.View entering={riseIn(reduced, 4)} exiting={fadeOut(reduced)} pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[s.addNote, { bottom: modeH + space.xs }]}>
+            <Text style={s.modeNameText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {ADD_NOTE}
+            </Text>
+          </Animated.View>
+        )}
       </View>
       <View style={{ height: padHeight(keyH) }}>
         <Animated.View key={face} entering={swapped.current ? fadeIn(reduced, dur.fast) : undefined} exiting={fadeOut(reduced, 100)} style={fill}>
@@ -126,6 +155,9 @@ const SLIDE = { duration: 180, easing: ease.out }
 /** How long a new mode's name stays above the bar. */
 const NAME_MS = 1200
 const NAME_W = 80
+/** What turning Add on says, and for how long (a little longer than a mode name: it's a sentence). */
+const ADD_NOTE = "Add · tap cells to add or remove"
+const ADD_NOTE_MS = 1800
 
 /**
  * Six equal icon tabs (design/solve-layout 2A, revised: no tab grows, so no
@@ -538,6 +570,7 @@ const styles = (t: Theme) =>
     measure: { position: "absolute", left: 0, top: 0, opacity: 0, alignItems: "flex-start" },
     // the new mode's name, for a moment: a small ink label over the bar (the snackbar's look)
     modeName: { position: "absolute", width: NAME_W, alignItems: "center" },
+    addNote: { position: "absolute", right: 0, alignItems: "flex-end" },
     modeNameText: { ...font.caption, fontWeight: "600", color: t.bg, backgroundColor: t.ink, borderRadius: radius.sm, overflow: "hidden", paddingHorizontal: space.sm, paddingVertical: 2 },
     // the same name inside the active tab, in its place (no room above the bar): the pill's own box with an ink
     // outline, not an ink fill, so it reads as a label and never as a second "on" block beside the lens

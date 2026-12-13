@@ -15,8 +15,13 @@
  * Touch: one pan gesture.
  * - Touching a cell selects it; dragging adds cells whose centre zone the
  *   finger passes through, so diagonal drags don't catch corner cells.
+ * - With Add on (`adding`, design/multi-select 1A) a touch extends the
+ *   selection the touch began with instead: a tap adds or removes its cell, a
+ *   drag adds. On the web Ctrl/Cmd toggles and Shift only adds (4A), with or
+ *   without Add (core `extendSelection`).
  * - Holding still on a cell for 450 ms smart-selects cells like it
  *   (design/long-press/decision.md); the rest of that touch is ignored.
+ *   While extending, the matches join the selection (multi-select 2A).
  * - A two-finger tap on a cell pings it ("look here") when `onPing` is set
  *   (only while a partner is in the room); the selection stays as it was.
  * - Colour mode with Alternate on: a tap paints instead of selecting.
@@ -24,7 +29,7 @@
  *   tapping a stroke erases it.
  */
 import type { BoxShape, CellIndex, CellView, InputMode, LineShape, MarkSubset, PenPoint, PenStroke, Point, Puzzle } from "@variant-sudoku/core"
-import { extendPenStroke } from "@variant-sudoku/core"
+import { type ExtendHow, extendPenStroke, extendSelection } from "@variant-sudoku/core"
 import { boxColours, cageColours, FIXED_RENDER, lineColours, shadeAlphaOn } from "@variant-sudoku/core"
 import {
   Canvas,
@@ -47,6 +52,7 @@ import { View } from "react-native"
 import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler"
 import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 import { Pattern } from "./patterns"
+import { useModifiers } from "./ui/keys"
 import type { Theme } from "./theme"
 import type { Chain } from "./useSolve"
 
@@ -73,10 +79,13 @@ export interface BoardProps {
   readonly flash?: ReadonlySet<CellIndex>
   /** Pairs and triples to highlight in the centre marks (design/hints 1A capsules). */
   readonly subsets?: ReadonlyArray<MarkSubset>
-  readonly onSelect?: (cells: Array<CellIndex>) => void
+  /** Touches extend the selection instead of replacing it (Add on, design/multi-select 1A). */
+  readonly adding?: boolean
+  /** The new selection; `touched` is the cell a touch just went down on (not set while dragging). */
+  readonly onSelect?: (cells: Array<CellIndex>, touched?: CellIndex) => void
   readonly onPaint?: (cell: CellIndex) => void
-  /** Held still on a cell: smart select. */
-  readonly onLongPress?: (cell: CellIndex) => void
+  /** Held still on a cell: smart select. `base`: the selection to add the matches to (Add on, or a modifier held). */
+  readonly onLongPress?: (cell: CellIndex, base?: ReadonlyArray<CellIndex>) => void
   /** Two-finger tap on a cell. Pass it only while a partner is in the room. */
   readonly onPing?: (cell: CellIndex) => void
   readonly onPen?: (points: ReadonlyArray<PenPoint>) => void
@@ -130,6 +139,9 @@ export function Board(props: BoardProps) {
   const held = useRef(false)
   /** The selection before this touch, restored when it turns out to be a ping. */
   const before = useRef<ReadonlyArray<CellIndex>>([])
+  /** This touch extends `before` instead of replacing it, and how (design/multi-select). */
+  const extending = useRef<ExtendHow | undefined>(undefined)
+  const modifiers = useModifiers()
   const [stroke, setStroke] = useState<ReadonlyArray<PenPoint>>([])
   const strokeRef = useRef<ReadonlyArray<PenPoint>>([])
 
@@ -182,6 +194,8 @@ export function Board(props: BoardProps) {
       if (target === undefined) return
       held.current = false
       before.current = selection
+      const keys = modifiers.current
+      extending.current = keys.toggle ? "toggle" : keys.add ? "add" : props.adding ? "tap-toggle" : undefined
       const painting = mode === "colour" && chain?.on
       if (props.onLongPress && !painting) {
         cancelHold()
@@ -189,7 +203,7 @@ export function Board(props: BoardProps) {
           hold.current = undefined
           if (dragging.current.length > 1) return
           held.current = true
-          props.onLongPress?.(target)
+          props.onLongPress?.(target, extending.current ? before.current : undefined)
         }, HOLD_MS)
       }
       if (painting) {
@@ -198,7 +212,7 @@ export function Board(props: BoardProps) {
         return
       }
       dragging.current = [target]
-      props.onSelect?.([target])
+      props.onSelect?.(extending.current ? extendSelection(before.current, [target], extending.current) : [target], target)
     },
     onUpdate: (e) => {
       if (mode === "pen") {
@@ -215,7 +229,7 @@ export function Board(props: BoardProps) {
       if (target === undefined || dragging.current.includes(target)) return
       cancelHold()
       dragging.current = [...dragging.current, target]
-      props.onSelect?.(dragging.current)
+      props.onSelect?.(extending.current ? extendSelection(before.current, dragging.current, extending.current) : dragging.current)
     },
     onFinalize: (e) => {
       cancelHold()
