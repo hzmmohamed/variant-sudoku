@@ -15,6 +15,10 @@
  *   the rest, capped at 58% of the width as before. It yields at most 15%, so
  *   a small landscape phone never gets a cramped board for the sake of names
  *   (the tabs there stay >= 44 and show names only where they fit).
+ * - Three aids (lens, hint, Add; design/multi-select 6A): the lens stays in
+ *   the row only where the six tabs keep 42 px (44 to the touch) in a column,
+ *   or 60 px (their names) side by side and on big stacked screens; elsewhere
+ *   it lives in the ⋯ menu. The tools never shrink the board for it.
  */
 import type { Mode } from "../useSolve"
 
@@ -90,14 +94,18 @@ export interface SolveLayout {
   readonly maxWidth: number | undefined
   /** The tools column's width, padding included (big stacked screens), if fixed. */
   readonly toolsWidth: number | undefined
+  /** The pairs lens fits in the row beside the hint and Add (6A); else it lives in ⋯. */
+  readonly lensInRow: boolean
 }
 
 /** The touch size every tab keeps. */
 const TAB_TOUCH = 44
 /** The tools column's width beside a board of this size. */
 const columnBeside = (width: number, board: number) => width - 2 * SCREEN_PAD - COL_GAP - board
-/** One tab's width in a tools column this wide (the inverse of TOOLS_COLUMN_MIN). */
-const tabIn = (column: number) => (column - 2 * TOOLS_PAD - (2 * AID_W + 2) - GAP - 8) / MODES.length
+/** One tab's width in a tools column this wide beside `aids` aid segments (with 2, the inverse of TOOLS_COLUMN_MIN). */
+const tabIn = (column: number, aids = 2) => (column - 2 * TOOLS_PAD - (aids * AID_W + aids) - GAP - 8) / MODES.length
+/** The narrowest a tab may be drawn in a column (44 to the touch with its 1 px side slop). */
+const TAB_DRAWN = 42
 
 /** Side by side, the board yields to the tools (1A), at most MAX_YIELD of its natural size. */
 const sideBoard = (width: number, height: number, insetTop: number, insetBottom: number) => {
@@ -130,6 +138,9 @@ export function solveLayout({ width, height, insetTop, insetBottom }: SolveLayou
   const free = avail - boardSize - toolsH - 8
   const boardTop = side ? 0 : Math.max(0, Math.min(free, Math.floor((free + COL_GAP) / 2) - COL_GAP / 2))
   const gapUnderBoard = side ? Number.POSITIVE_INFINITY : free + COL_GAP - boardTop
+  const toolsWidth = wide ? Math.min(Math.max(boardSize, STACK_TOOLS_MIN_W), width - 2 * SCREEN_PAD - 2 * TOOLS_PAD, STACK_TOOLS_MAX_W) + 2 * TOOLS_PAD : undefined
+  const column = side ? columnBeside(width, boardSize) : toolsWidth ?? Math.min(width, PHONE_MAX_W) - 2 * SCREEN_PAD
+  const lensInRow = tabIn(column, 3) >= (side || wide ? TAB_NAMED : TAB_DRAWN)
   return {
     side,
     wide,
@@ -142,6 +153,7 @@ export function solveLayout({ width, height, insetTop, insetBottom }: SolveLayou
     gapUnderBoard,
     maxWidth: side || wide ? undefined : PHONE_MAX_W,
     // as wide as the board, but never so narrow the tabs lose their names (a small board in a square window)
-    toolsWidth: wide ? Math.min(Math.max(boardSize, STACK_TOOLS_MIN_W), width - 2 * SCREEN_PAD - 2 * TOOLS_PAD, STACK_TOOLS_MAX_W) + 2 * TOOLS_PAD : undefined,
+    toolsWidth,
+    lensInRow,
   }
 }

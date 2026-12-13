@@ -27,8 +27,12 @@
  * - Together: edits sync through the room server, the partner's selection is
  *   a dashed outline, a two-finger tap pings a cell, their digits flash (4A), and a
  *   P2P call runs alongside.
+ * - Scattered selection (design/multi-select): the Add aid beside the bulb
+ *   makes touches extend the selection; Back (Android), the top bar's ‹ (iOS)
+ *   and Esc (web) clear a selection of two or more cells, or Add, before
+ *   they leave. Ctrl/Cmd and Shift extend on the web (Board).
  */
-import { type CellIndex, checkMistakes, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
+import { backClearsSelection, type CellIndex, checkMistakes, type Feedback, houses, type Invite, isSolved, type SharedHint, markSubsets, newInvite, ROOM_ACTOR, type SolveOp, solveArc, type TimerEvent, unitLabel } from "@variant-sudoku/core"
 import * as Haptics from "expo-haptics"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
@@ -58,11 +62,12 @@ import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
 import { font, radius, space, type Theme } from "./theme"
-import { CAPTION_ROOM, padHeight, Tools } from "./Tools"
+import { ADD_NOTE, CAPTION_ROOM, padHeight, Tools } from "./Tools"
 import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { COL_GAP, solveLayout, TOP_BAR } from "./ui/solveLayout"
 import { Icon } from "./ui/Icon"
+import { useEscape } from "./ui/keys"
 import { fadeIn, fadeOut } from "./ui/motion"
 import { Button, IconButton } from "./ui/kit"
 import { useScreenshot } from "./useScreenshot"
@@ -265,8 +270,9 @@ export function SolveScreen(props: Props) {
     active: (settings.stuckGlow ?? true) && started && !paused && !solved,
   })
   const selectCells = useCallback(
-    (cells: Array<CellIndex>) => {
-      if (cells.length === 1 && hint.tapCell(cells[0]!)) return
+    (cells: Array<CellIndex>, touched?: CellIndex) => {
+      // a touch on a hint spot opens it while the panel is up, whatever the selection mode
+      if (touched !== undefined && hint.tapCell(touched)) return
       solve.setSelection(cells)
     },
     [hint.tapCell, solve.setSelection],
@@ -335,8 +341,8 @@ export function SolveScreen(props: Props) {
   )
 
   const longPress = useCallback(
-    (cell: CellIndex) => {
-      solve.smartSelectAt(cell)
+    (cell: CellIndex, base?: ReadonlyArray<CellIndex>) => {
+      solve.smartSelectAt(cell, base)
       if (settings.haptics && Platform.OS !== "web") void Haptics.selectionAsync()
     },
     [solve.smartSelectAt, settings.haptics],
@@ -372,7 +378,7 @@ export function SolveScreen(props: Props) {
   useEffect(() => {
     if (!justSolved) return
     setSheet(undefined)
-    solve.setSelection([])
+    solve.clearSelection()
     if (settings.haptics && Platform.OS !== "web") void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     ring.value = 0
     ring.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) })
@@ -469,6 +475,8 @@ export function SolveScreen(props: Props) {
   })
 
   // --- back -----------------------------------------------------------------------------
+  // Back clears two or more cells, or Add, before it leaves (design/multi-select 3A).
+  const clearsFirst = !solved && backClearsSelection(solve.selection, solve.adding)
   useEffect(() => {
     if (Platform.OS === "web") return
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -476,13 +484,19 @@ export function SolveScreen(props: Props) {
       else if (explain) setExplain(undefined)
       else if (rulesOpen) closeRules()
       else if (hint.panel) hint.later()
+      else if (clearsFirst) solve.clearSelection()
       else onBack()
       return true
     })
     return () => sub.remove()
     // closeRules reads current state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, rulesOpen, onBack, explain, hint.panel])
+  }, [sheet, rulesOpen, onBack, explain, hint.panel, clearsFirst])
+  // iPhones have no system Back: the top bar's ‹ clears first (3A). Web: Esc clears whatever is selected.
+  const topBackClears = Platform.OS === "ios" && clearsFirst
+  useEscape(!solved && !paused && sheet === undefined && explain === undefined && !rulesOpen, () => {
+    if (solve.selection.length > 0 || solve.adding) solve.clearSelection()
+  })
 
   // --- actions --------------------------------------------------------------------------
   const touch = () => {
@@ -633,6 +647,7 @@ export function SolveScreen(props: Props) {
         {...(solved
           ? {}
           : {
+              adding: solve.adding,
               onSelect: selectCells,
               onPaint: solve.paintChain,
               onLongPress: longPress,
@@ -674,7 +689,16 @@ export function SolveScreen(props: Props) {
         modeH={modeH}
         haptics={settings.haptics}
         patterns={settings.colourPatterns ?? false}
-        {...(compact ? {} : { lens: { on: lensOn, onToggle: () => onPairs(!settings.pairs) } })}
+        {...(layout.lensInRow ? { lens: { on: lensOn, onToggle: () => onPairs(!settings.pairs) } } : {})}
+        add={{
+          on: solve.adding,
+          onToggle: () => {
+            const on = !solve.adding
+            solve.setAdding(on)
+            // no room above the bar for the note: say it in the snackbar instead
+            if (on && caption === "inside") snack.show({ text: ADD_NOTE })
+          },
+        }}
         bulb={{
           on: hint.panel && !solved,
           // a partner's unseen ask (partner dot), or a hint parked by a mode change or "I'll do it": its outline
@@ -726,8 +750,9 @@ export function SolveScreen(props: Props) {
         ]
       : [
           { label: "Share where you are", onPress: () => setSheet("share"), disabled: paused },
-          // small phones: the lens leaves the tool row (six mode tabs keep >= 44 pt to the touch) and lives here
-          { label: "Highlight pairs and triples", toggle: lensOn, onPress: () => onPairs(!settings.pairs), hidden: !compact },
+          // phones and the narrowest tools columns: the lens leaves the tool row so six mode tabs keep
+          // their touch size beside the hint and Add (design/multi-select 6A), and lives here
+          { label: "Highlight pairs and triples", toggle: lensOn, onPress: () => onPairs(!settings.pairs), hidden: layout.lensInRow },
           { label: "Show the clock", toggle: settings.showClock, onPress: () => onShowClock(!settings.showClock) },
         ]),
     { label: "Open the original puzzle", onPress: () => void Linking.openURL(meta.origin ?? ""), hidden: !meta.origin?.startsWith("http") },
@@ -741,7 +766,7 @@ export function SolveScreen(props: Props) {
     <View style={{ flex: 1, backgroundColor: theme.bg, overflow: "hidden" }} onTouchStart={touch}>
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 8, maxWidth: layout.maxWidth, width: "100%", alignSelf: "center" }}>
         <View style={s.topbar}>
-          <IconButton theme={theme} icon="chevronLeft" label="Back to puzzles" onPress={onBack} />
+          <IconButton theme={theme} icon="chevronLeft" label={topBackClears ? "Clear selection" : "Back to puzzles"} onPress={topBackClears ? solve.clearSelection : onBack} />
           {side ? (
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.title} numberOfLines={1}>{meta.title ?? "Untitled puzzle"}</Text>

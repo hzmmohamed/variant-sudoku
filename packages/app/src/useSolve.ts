@@ -9,6 +9,7 @@
  * the partner colour for 2 s (decision 4A).
  */
 import {
+  addCells,
   type CellIndex,
   cellsWithDigit,
   type CellView,
@@ -81,6 +82,8 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
   const redo = useRef<Array<UndoEntry>>([])
   const [version, setVersion] = useState(0)
   const [selection, setSelection] = useState<ReadonlyArray<CellIndex>>([])
+  /** Add on (design/multi-select 1A): touches add to the selection instead of replacing it. */
+  const [adding, setAdding] = useState(false)
   const [mode, setModeState] = useState<Mode>("digit")
   const [chain, setChain] = useState<Chain>(NO_CHAIN)
   /** The letter whose "A is …" pad is open, after a long-press on its key. */
@@ -221,11 +224,23 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     [view],
   )
 
-  /** Long-press a cell: select the cells like it, for the current tool (design/long-press). */
+  /**
+   * Long-press a cell: select the cells like it, for the current tool (design/long-press).
+   * With `base` (Add on, or a modifier held), the matches join it instead (design/multi-select 2A).
+   */
   const smartSelectAt = useCallback(
-    (cell: CellIndex) => setSelection(smartSelect(view, cell, inputMode).cells),
+    (cell: CellIndex, base?: ReadonlyArray<CellIndex>) => {
+      const cells = smartSelect(view, cell, inputMode).cells
+      setSelection(base ? addCells(base, cells) : cells)
+    },
     [view, inputMode],
   )
+
+  /** Back, Esc, or the iOS ‹ with a selection to clear (design/multi-select 3A): nothing selected, Add off. */
+  const clearSelection = useCallback(() => {
+    setSelection([])
+    setAdding(false)
+  }, [])
 
   const setMode = useCallback((m: Mode) => {
     setModeState(m)
@@ -263,6 +278,9 @@ export const useSolve = (puzzle: Puzzle, { actor, events, onChange, onEvents }: 
     flash,
     selection,
     setSelection,
+    adding,
+    setAdding,
+    clearSelection,
     mode,
     setMode,
     chain,
