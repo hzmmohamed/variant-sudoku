@@ -1,0 +1,214 @@
+<header class="rv-top"><div class="rv-wrap">
+  <div class="rv-title"><h1>Selecting cells that aren’t connected</h1><span>Round 1 · 6 decisions open · design system: design/_kit/kit.css</span></div>
+  <nav class="rv-nav">
+    <a href="#decide">Decide</a><a href="#compare">Compare</a>
+    <a href="#Now1">Now</a><a href="#1A" class="rec">1A Add toggle</a><a href="#1B">1B Tap toggles</a><a href="#1C">1C Grow from the selection</a>
+    <a href="#2A" class="rec">2A Hold adds</a><a href="#2B">2B Hold replaces</a>
+    <a href="#3A" class="rec">3A Back clears</a><a href="#3B">3B Clear button</a><a href="#3C">3C Tap outside</a>
+    <a href="#5A" class="rec">5A Outline</a><a href="#5B">5B Outline + count</a>
+    <a href="#6A" class="rec">6A Beside the hint</a><a href="#6B">6B Chip under the board</a>
+    <a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="rv-wrap">
+
+<section class="rv-view" id="decide">
+  <p class="rv-lede">In SudokuPad you can select cells all over the grid and give them one colour or one pencil mark in a single go. Cellmates already handles any set of cells (one key press, one undo step, and your partner sees the whole set), but every touch starts a new selection, so on a phone you can only select cells you can drag through. This round picks how you add a cell that isn’t next to the others.</p>
+
+  <article class="rv-q" data-q="1" data-status="open">
+    <h3><b>1</b>On touch, how do you add a cell that isn’t connected?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q1" value="A"><span><b>1A</b> Add toggle <small>· 1 day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q1" value="B"><span><b>1B</b> Tap toggles while cells are selected <small>· ½ day</small></span></label>
+      <label><input type="radio" name="q1" value="C"><span><b>1C</b> Grow from the selection <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 1A:</b> taps keep meaning “go here” until you ask for more; Add on is a visible state you can see and undo.
+      <span class="rv-principle">Visibility of system status</span><span class="rv-principle">Error prevention</span></p>
+    <details><summary>What 1A gives up, and why not 1B or 1C</summary>
+      <ul class="rv-notes">
+        <li><b>1A gives up:</b> one more control in the tool row (decision 6), and a tap to turn it on; forgetting it is on makes the next taps add.</li>
+        <li><b>In 1A:</b> with Add on, a tap on an unselected cell adds it, a tap on a selected cell removes it, a drag adds every cell it crosses. Turn it off with the toggle or Back; it also turns off when you leave the puzzle.</li>
+        <li><b>Not 1B:</b> the everyday tap-to-move stops working whenever anything is selected; you must clear first, every time.</li>
+        <li><b>Not 1C:</b> a far cell is reached only by dragging through every cell between, so the set is never truly scattered; it also fights the long-press on a selected cell.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="2" data-status="open">
+    <h3><b>2</b>With Add on, does holding a cell add its matches or replace?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q2" value="A"><span><b>2A</b> Adds the matches <small>· with 1A</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q2" value="B"><span><b>2B</b> Still replaces <small>· nothing to build</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 2A:</b> Add means “keep what I have”; a hold that throws it away breaks that promise mid-gesture.
+      <span class="rv-principle">Consistency</span></p>
+    <details><summary>What 2A gives up, and why not 2B</summary>
+      <ul class="rv-notes">
+        <li><b>2A gives up:</b> with Add on, the only way to start over is Back (decision 3) or turning Add off.</li>
+        <li><b>Not 2B:</b> a hold silently drops cells you spent several taps collecting.</li>
+        <li>With Add off, nothing changes: a hold replaces, as today. The match rules (same digit, same marks, all colours) stay as decided for long-press.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="3" data-status="open">
+    <h3><b>3</b>How do you clear the selection?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q3" value="A"><span><b>3A</b> Back clears, then leaves <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q3" value="B"><span><b>3B</b> Clear button <small>· 1 day</small></span></label>
+      <label><input type="radio" name="q3" value="C"><span><b>3C</b> Tap outside the grid <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 3A:</b> Back already means “undo the last step of where I am”, and it costs no screen room on any phone.
+      <span class="rv-principle">Consistency (Jakob’s law)</span><span class="rv-principle">Error prevention</span></p>
+    <details><summary>What 3A gives up, and why not 3B or 3C</summary>
+      <ul class="rv-notes">
+        <li><b>3A gives up:</b> nothing on screen says Back clears; iPhones have no system Back, so there the top bar’s ‹ does it (first press clears, second leaves). Esc does it on the web.</li>
+        <li><b>3A in detail:</b> Back with two or more cells selected, or with Add on, clears and turns Add off; with one cell or none, Back leaves as today. A selection is not undoable work, so no confirmation.</li>
+        <li><b>Not 3B:</b> needs room above the tools: 36 px on a 390×844 phone, 8 px at 360×640, so it covers the bottom row there.</li>
+        <li><b>Not 3C:</b> the board is full width on phones; the only “outside” is the strip above the tools, 8 px tall on small phones, and a near-miss of the board wipes six taps of work.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="4" data-status="open">
+    <h3><b>4</b>Keyboard and mouse: which modifiers add?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q4" value="A"><span><b>4A</b> Ctrl/Cmd toggles, Shift adds <small>· ½ day</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q4" value="B"><span><b>4B</b> Ctrl/Cmd only <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 4A:</b> the same as SudokuPad and every file manager, so players’ hands already know it.
+      <span class="rv-principle">Jakob’s law</span></p>
+    <details><summary>What 4A gives up, and why not 4B</summary>
+      <ul class="rv-notes">
+        <li><b>4A gives up:</b> two modifiers to document instead of one (the table in Compare).</li>
+        <li><b>Not 4B:</b> Ctrl-drag over a selected cell has to choose between adding and removing; Shift gives “only add” a key of its own.</li>
+        <li>Either way: Esc clears (decision 3), a held Ctrl/Cmd/Shift works like Add on, and the Add toggle stays usable with a mouse.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="5" data-status="open">
+    <h3><b>5</b>Your partner selects scattered cells: what do you see?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q5" value="A"><span><b>5A</b> The same dashed outline <small>· nothing to build</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q5" value="B"><span><b>5B</b> Outline plus a count <small>· ½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 5A:</b> each dashed cell already shows where they are; a label on the board covers marks you are reading.
+      <span class="rv-principle">One focal point per screen</span></p>
+    <details><summary>What 5A gives up, and why not 5B</summary>
+      <ul class="rv-notes">
+        <li><b>5A gives up:</b> no quick count; five cells spread over the grid take a second to spot.</li>
+        <li><b>Not 5B:</b> the pill sits over a cell’s corner marks, and it moves every time their first cell changes.</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="rv-q" data-q="6" data-status="open">
+    <h3><b>6</b>With 1A, where does the Add toggle sit on phones?</h3>
+    <div class="rv-opts">
+      <label class="rec"><input type="radio" name="q6" value="A"><span><b>6A</b> Beside the hint; the lens moves to ⋯ <small>· with 1A</small></span><span class="rv-tag">Recommended</span></label>
+      <label><input type="radio" name="q6" value="B"><span><b>6B</b> A named chip under the board <small>· +½ day</small></span></label>
+    </div>
+    <p class="rv-why" data-why><b>Why 6A:</b> Add sits with the other on/off aids, one thumb-reach from the pad, and the board and tabs keep their size.
+      <span class="rv-principle">Fitts’s law</span><span class="rv-principle">Proximity</span></p>
+    <details><summary>What 6A gives up, and why not 6B</summary>
+      <ul class="rv-notes">
+        <li><b>6A gives up:</b> the pairs lens leaves the row on phones 380–430 wide and lives in ⋯, as it already does below 380. A third segment would push the six tabs under 44 px on every phone.</li>
+        <li><b>6A on tablets:</b> lens, hint and Add all in the row (portrait tablets have 200 px spare). Side by side at 1024×768 and on the open foldable the column is at its minimum, so there too the lens moves to ⋯ rather than the tabs losing their names.</li>
+        <li><b>6A’s label:</b> icon only (a dashed cell and a plus), named “Add to selection” for screen readers, filled in ink when on; turning it on shows “Add · tap cells to add or remove” for a moment, like a mode name.</li>
+        <li><b>Not 6B:</b> the gap is 36 px on a 390 phone and 8 px at 360, so the board shrinks 24 px and 52 px to make room for a 44 px chip.</li>
+      </ul>
+    </details>
+  </article>
+
+  <details><summary>Already decided (4)</summary><ul class="rv-notes">
+    <li>Any set of cells can be selected, and a key press applies to all of them as one undo step. <i>Built.</i></li>
+    <li>Long-press a cell selects every cell like it, replacing the selection. <i>design/long-press, 2026-12-09.</i></li>
+    <li>Two-finger tap pings a cell for your partner; it stays a ping. <i>design/long-press.</i></li>
+    <li>Six mode tabs keep at least 44 px on phones; the lens moves to ⋯ below 380. <i>design/hints, design/tablet-tools.</i></li>
+  </ul></details>
+
+  <div class="rv-answer"><output id="rv-answer">Pick above, then paste this in the chat</output><button id="rv-copy">Copy</button></div>
+</section>
+
+<section class="rv-view" id="compare">
+  <h2>1 · Adding a cell that isn’t connected</h2>
+  <div class="rv-strip" data-strip="1"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th>Now</th><th class="rec">1A Add toggle ★</th><th>1B Tap toggles</th><th>1C Grow</th></tr></thead>
+    <tbody>
+      <tr><th>Truly scattered cells</th><td class="worst">No</td><td class="best">Yes</td><td class="best">Yes</td><td class="worst">Only via a path</td></tr>
+      <tr><th>Tap still moves the selection</th><td class="best">Always</td><td>When Add is off</td><td class="worst">Only after clearing</td><td>Off the selection</td></tr>
+      <tr><th>Shows its state</th><td>—</td><td class="best">Toggle filled</td><td class="worst">Hidden</td><td class="worst">Hidden</td></tr>
+      <tr><th>New control</th><td>—</td><td class="worst">One toggle</td><td class="best">None</td><td class="best">None</td></tr>
+      <tr><th>Cost</th><td>—</td><td>1 day</td><td class="best">½ day</td><td class="best">½ day</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>2 · Holding a cell while adding</h2>
+  <div class="rv-strip" data-strip="2"></div>
+  <p class="rv-notes">2A keeps the three cells you had and adds the three 4s; 2B keeps only the 4s.</p>
+
+  <h2>3 · Clearing</h2>
+  <div class="rv-strip" data-strip="3"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">3A Back ★</th><th>3B Button</th><th>3C Tap outside</th></tr></thead>
+    <tbody>
+      <tr><th>Room on a 360×640 phone</th><td class="best">None needed</td><td class="worst">Covers the bottom row</td><td class="worst">An 8 px strip</td></tr>
+      <tr><th>Wipes work by accident</th><td class="best">Rarely</td><td class="best">Rarely</td><td class="worst">Near-misses</td></tr>
+      <tr><th>Discoverable</th><td class="worst">Hidden</td><td class="best">On screen</td><td>Hidden</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>4 · Keyboard and mouse</h2>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th>Action</th><th class="rec">4A ★</th><th>4B</th></tr></thead>
+    <tbody>
+      <tr><th>Click, drag</th><td colspan="2">New selection, as today</td></tr>
+      <tr><th>Ctrl/Cmd + click</th><td>Add or remove that cell</td><td>Add or remove that cell</td></tr>
+      <tr><th>Ctrl/Cmd + drag</th><td>Add or remove, by the first cell</td><td>Add or remove, by the first cell</td></tr>
+      <tr><th>Shift + click or drag</th><td class="best">Only adds</td><td class="worst">Same as a plain click</td></tr>
+      <tr><th>Esc</th><td colspan="2">Clears (with 3A)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5 · A partner’s scattered selection</h2>
+  <div class="rv-strip" data-strip="5"></div>
+
+  <h2>6 · Where Add sits (with 1A)</h2>
+  <div class="rv-strip" data-strip="6"></div>
+  <div class="rv-scroll"><table class="rv-matrix">
+    <thead><tr><th></th><th class="rec">6A Beside the hint ★</th><th>6B Chip under the board</th></tr></thead>
+    <tbody>
+      <tr><th>Board at 390 / 360 wide</th><td class="best">374 / 318, unchanged</td><td class="worst">350 / 266</td></tr>
+      <tr><th>Named on screen</th><td class="worst">Icon only</td><td class="best">“Add”</td></tr>
+      <tr><th>Pairs lens on phones</th><td class="worst">In ⋯</td><td class="best">In the row (380+)</td></tr>
+      <tr><th>Next to the other toggles</th><td class="best">Yes</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <h3>6A on a 768 portrait tablet: all three aids in the row</h3>
+  {{tablet}}
+</section>
+
+{{views}}
+
+<section class="rv-view" id="appendix">
+  <details><summary>What exists today</summary><ul class="rv-notes">
+    <li>The selection is already any set of cells (useSolve.ts, Board.tsx); the outline (edgesPath) draws scattered sets.</li>
+    <li>opsForKey / opsForDelete in packages/core/src/input.ts apply to any set; each key press is one undo step.</li>
+    <li>Partners receive the selection as a list of cells in presence and draw it dashed. No protocol change for any option.</li>
+    <li>The gap: every touch replaces the selection (Board.tsx onBegin), and so does long-press smart select.</li>
+  </ul></details>
+  <details><summary>For engineering</summary><ul class="rv-notes">
+    <li><b>Core first:</b> a pure toggle/extend function in packages/core (select.ts) with tests: toggle(selection, cell), extend(selection, cells), and the “drag decides add or remove by its first cell” rule.</li>
+    <li><b>1A:</b> an `adding` flag in useSolve; Board’s onBegin reads it (or a held Ctrl/Cmd/Shift on web) to extend instead of replace; long-press unions the matches (2A). Turn it off on Back, on leaving, and on the toggle.</li>
+    <li><b>3A:</b> Android BackHandler: when the selection has ≥ 2 cells or adding is on, clear and return true. iOS: the top bar’s ‹ does the same. Web: Esc.</li>
+    <li><b>6A:</b> Tools’ aids list gets an Add segment (role switch, label “Add to selection”); SolveScreen passes the lens only where three aids keep tabs ≥ 44 (phones ≥ 430) or ≥ 60 (side by side), else the lens goes to ⋯ as it does below 380.</li>
+    <li>The caption “Add · tap cells to add or remove” reuses the mode-name caption above the bar.</li>
+  </ul></details>
+  <details><summary>Design system, contrast and labels</summary><p class="rv-notes">design/_kit/kit.css (theme.ts paper palette), unchanged. One new icon (Add: a dashed cell and a plus), drawn in ink; no new colour tokens. Pairs checked: Add on, bg on ink 15.8:1 light, 14.8:1 dark; Add off, ink on surface 17.4 / 13.5; idle tabs ink-2 on surface-2 5.9 / 6.5; selection edge against the board 3.9 / 7.9 (3:1 needed); 5B pill, bg on partner 4.9 / 7.0; aids border line-strong 3.6 / 3.7. Every icon-only control is named: each tab, “Highlight pairs and triples”, “Hint”, “Add to selection” (a switch with its state), “Back to puzzles”, “More”, “Invite a friend”. The fingertip circles and the Back arrow are annotations, not UI.</p></details>
+  <details><summary>Sizes</summary><p class="rv-notes">From ui/solveLayout.ts with Android insets (24 top, 16 bottom): 390×844 board 374, keys 80, gap under the board 36; 360×640 board 318, keys 48, gap 8. Six tabs at 390 with two aids: 44 px; with three: 36 px, hence 6A’s swap. Three aids keep 44 px tabs from about 430 wide.</p></details>
+</section>
+
+</main>
