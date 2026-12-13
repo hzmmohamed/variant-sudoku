@@ -62,7 +62,7 @@ import { PauseCover } from "./solve/PauseCover"
 import { SolvedPanel } from "./solve/SolvedPanel"
 import type { SavedPuzzle, Settings } from "./storage/types"
 import { font, radius, space, type Theme } from "./theme"
-import { ADD_NOTE, CAPTION_ROOM, padHeight, Tools } from "./Tools"
+import { CAPTION_ROOM, padHeight, Tools } from "./Tools"
 import { Sheet, SheetFloor } from "./ui/Sheet"
 import { SnackbarSlot, useSnackbar } from "./ui/Snackbar"
 import { COL_GAP, solveLayout, TOP_BAR } from "./ui/solveLayout"
@@ -692,12 +692,9 @@ export function SolveScreen(props: Props) {
         {...(layout.lensInRow ? { lens: { on: lensOn, onToggle: () => onPairs(!settings.pairs) } } : {})}
         add={{
           on: solve.adding,
-          onToggle: () => {
-            const on = !solve.adding
-            solve.setAdding(on)
-            // no room above the bar for the note: say it in the snackbar instead
-            if (on && caption === "inside") snack.show({ text: ADD_NOTE })
-          },
+          // the note shows above the bar only where a mode name would; a snackbar on a small phone floats over
+          // the tools and would cover the toggle itself, so there the filled segment says it alone
+          onToggle: () => solve.setAdding(!solve.adding),
         }}
         bulb={{
           on: hint.panel && !solved,

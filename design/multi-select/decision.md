@@ -42,6 +42,26 @@ The rules live in `packages/core/src/select.ts` (`toggleCell`, `addCells`,
   panel is up, in every selection mode (the touched cell is checked, not the
   resulting set).
 
+## As built (deviations from the page)
+
+- **The "Add · tap cells…" note shows only where a mode name would show
+  above the bar** (the gap under the board holds it: 390×844 and up). At
+  360×640 there is no such gap; the snackbar there floats over the tools and
+  covered the Add toggle itself in the web check, so on small phones the
+  filled segment (and the switch's announced state) is the only feedback.
+- **Lens rule, computed:** the lens stays in the row where six tabs keep 42 px
+  drawn (44 to the touch, the existing rule) in a column, or 60 px side by
+  side and on stacked tablets (`solveLayout.lensInRow`). That puts it in ⋯
+  on phones under ~425 wide (360, 390, 412), at 1024×768 and 1104×884; it
+  stays at 430+ phones, landscape phones (tabs ≥ 60), 1366×1024 and every
+  portrait tablet. Aid order follows the mockup: Add, Hint without the lens;
+  lens, Hint, Add with it.
+- **The iOS ‹** clears first only on iOS (Android has Back; the web has Esc);
+  while it would clear, its label reads "Clear selection".
+- **Esc** clears any selection (one cell too) and turns Add off; it never
+  leaves the puzzle.
+- No keyboard digit entry exists, so on the web the keys still come from the pad.
+
 ## Contrast and labels (WCAG 2.x AA, both themes)
 
 From `theme.ts`, as on the page: Add on, bg on ink 15.8:1 light, 14.8:1 dark;

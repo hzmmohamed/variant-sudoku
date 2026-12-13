@@ -8,7 +8,8 @@
  *   with a 1 px side slop), and >= 60 side by side; where three aids would
  *   break that (ui/solveLayout `lensInRow`) the lens moves to the ⋯ menu and
  *   Add takes its place before the bulb. Turning Add on shows "Add · tap
- *   cells to add or remove" above the bar for a moment, like a mode name.
+ *   cells to add or remove" above the bar for a moment, like a mode name,
+ *   where the gap under the board holds it (caption "above").
  *   Where every name fits (measured, at the font scale; see ui/tabLabels)
  *   and the tabs are at least 60 wide (design/tablet-tools 3), the tabs show
  *   their names, beside the icon or under it, and the caption stays away.
@@ -155,7 +156,7 @@ const SLIDE = { duration: 180, easing: ease.out }
 const NAME_MS = 1200
 const NAME_W = 80
 /** What turning Add on says, and for how long (a little longer than a mode name: it's a sentence). */
-export const ADD_NOTE = "Add · tap cells to add or remove"
+const ADD_NOTE = "Add · tap cells to add or remove"
 const ADD_NOTE_MS = 1800
 
 /**
